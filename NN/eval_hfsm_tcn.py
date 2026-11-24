@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
@@ -18,7 +19,16 @@ from l2_path_planner.planner import Candidate, FrenetPlanner, Quintic
 from l2_path_planner.scenario import load_all
 from l2_path_planner.simulation import ClosedLoopSimulation
 
-from tcn_runtime import TCN40HzAdapter
+from tcn_runtime import TCN40HzAdapter, evaluate_ego_quintic
+
+
+@dataclass(slots=True)
+class _PolyLaneLine:
+    c0: float
+    c1: float
+    c2_inv_km: float
+    c3: float
+    existence_probability: float
 
 
 class TCNHybridPlanner(FrenetPlanner):
@@ -51,6 +61,46 @@ class TCNHybridPlanner(FrenetPlanner):
         self._last_yaw_rate = float(yaw_rate_rps)
         super().update_estimation(lane, speed_mps, yaw_rate_rps, lateral_acceleration_mps2)
 
+    def _lookahead_lane_lines(
+        self,
+        lane,
+        road_s: float,
+        ego_x_m: float,
+        ego_y_m: float,
+        ego_yaw_rad: float,
+    ) -> tuple[_PolyLaneLine | None, _PolyLaneLine | None]:
+        """Fit 5-60 m cubic lane polynomials in HFSM right-positive ego frame."""
+        s_grid = road_s + np.linspace(5.0, 60.0, 28)
+        if hasattr(self.road, "width_at"):
+            widths = np.array([self.road.width_at(float(s)) for s in s_grid], dtype=float)
+        else:
+            widths = np.full_like(s_grid, float(self.road.lane_width_m))
+        cos_y, sin_y = math.cos(ego_yaw_rad), math.sin(ego_yaw_rad)
+
+        def _fit_side(src_line, offset_sign: float) -> _PolyLaneLine | None:
+            if src_line is None:
+                return None
+            d_side = offset_sign * 0.5 * widths
+            wx, wy, _, _ = self.road.frenet_to_global(s_grid, d_side, np.zeros_like(s_grid), 1.0)
+            dx = wx - ego_x_m
+            dy = wy - ego_y_m
+            x_ego = dx * cos_y + dy * sin_y
+            y_right = -dx * sin_y + dy * cos_y
+            mask = x_ego >= 2.0
+            if int(np.sum(mask)) < 4:
+                return src_line
+            c3, c2, c1, c0 = np.polyfit(x_ego[mask], y_right[mask], deg=3)
+            conf = float(getattr(src_line, "existence_probability", getattr(src_line, "confidence", 1.0)))
+            return _PolyLaneLine(
+                c0=float(c0),
+                c1=float(c1),
+                c2_inv_km=float(c2) * 1000.0,
+                c3=float(c3),
+                existence_probability=conf,
+            )
+
+        return _fit_side(lane.left, -1.0), _fit_side(lane.right, +1.0)
+
     def _build_tcn_candidate(
         self,
         now_s: float,
@@ -63,10 +113,11 @@ class TCNHybridPlanner(FrenetPlanner):
         ego_yaw_rad: float,
         lateral_accel_mps2: float,
     ) -> Candidate:
+        left_line, right_line = self._lookahead_lane_lines(lane, road_s, ego_x_m, ego_y_m, ego_yaw_rad)
         pred = self.tcn.step(
             stamp_s=now_s,
-            left_line=lane.left,
-            right_line=lane.right,
+            left_line=left_line,
+            right_line=right_line,
             speed_mps=speed,
             yaw_rate_rps=self._last_yaw_rate,
             lateral_accel_mps2=lateral_accel_mps2,
@@ -74,14 +125,22 @@ class TCNHybridPlanner(FrenetPlanner):
         )
         y_T, y_dot_T, y_ddot_T, _ = [float(v) for v in pred]
         T = 2.5
-        # Convert ego-frame terminal (speed*T, y_T) to world -> Frenet d_T
-        cos_y, sin_y = math.cos(ego_yaw_rad), math.sin(ego_yaw_rad)
-        x_long = speed * T
-        wx = ego_x_m + x_long * cos_y - y_T * sin_y
-        wy = ego_y_m + x_long * sin_y + y_T * cos_y
-        _, d_T, _, _ = self.road.project(wx, wy)
 
-        poly = Quintic.from_boundary(*initial, d_T, y_dot_T, 0.0, T)
+        # Integrate longitudinal ego displacement along the predicted 2.5 s path
+        t_grid = np.linspace(0.0, T, 51)
+        _, y_dot_prof, _ = evaluate_ego_quintic(t_grid, y_T, y_dot_T, y_ddot_T, horizon_s=T)
+        vx_prof = np.sqrt(np.maximum(speed * speed - y_dot_prof * y_dot_prof, 0.0))
+        x_long = float(np.trapezoid(vx_prof, t_grid)) if hasattr(np, "trapezoid") else float(np.trapz(vx_prof, t_grid))
+
+        # Convert ego-frame (x_long, y_T [left-positive]) to HFSM world (y-right positive) -> Frenet d_T
+        cos_y, sin_y = math.cos(ego_yaw_rad), math.sin(ego_yaw_rad)
+        wx = ego_x_m + x_long * cos_y + y_T * sin_y
+        wy = ego_y_m + x_long * sin_y - y_T * cos_y
+        _, d_T, road_yaw_T, _ = self.road.project(wx, wy)
+        ego_heading_T = math.atan2(-y_dot_T, max(speed, 1.0))
+        d_dot_T = speed * math.sin(ego_yaw_rad + ego_heading_T - road_yaw_T)
+
+        poly = Quintic.from_boundary(*initial, d_T, d_dot_T, 0.0, T)
         eval_t = np.minimum(self.t, T)
         d, d_dot, d_ddot, jerk = poly.evaluate(eval_t)
         after = self.t >= T
@@ -137,10 +196,11 @@ class TCNHybridPlanner(FrenetPlanner):
                 self.last_trajectory = traj
         else:
             # Keep 40 Hz buffer updated even during LKA/ELK
+            left_line, right_line = self._lookahead_lane_lines(lane, road_s, ego_x_m, ego_y_m, ego_yaw_rad)
             self.tcn.step(
                 stamp_s=now_s,
-                left_line=lane.left,
-                right_line=lane.right,
+                left_line=left_line,
+                right_line=right_line,
                 speed_mps=speed_mps,
                 yaw_rate_rps=self._last_yaw_rate,
                 lateral_accel_mps2=lateral_acceleration_mps2,

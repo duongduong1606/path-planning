@@ -1,195 +1,81 @@
-# Local lateral-planning pipeline
+# Learned multi-horizon lateral-planning pipeline
 
-This directory contains a reproducible comma2k19 pipeline for predicting the
-2.5 s ego-frame terminal state:
+Reproducible multi-domain training, evaluation, and embedded C11 / Pure-NumPy deployment pipeline for predicting a 2.5 s multi-horizon ego-frame trajectory profile and uncertainty:
 
 ```text
-[y_T, y_dot_T, y_ddot_T, log_sigma_y]
+[y_T, y_dot_T, y_ddot_T, log_sigma_y, y_0.5s, y_1.0s, y_1.5s, y_2.0s]
 ```
 
-The runtime input is a causal `40 x 16` buffer sampled at 20 Hz. Lane geometry
-is an input/constraint; future global pose transformed into the current ego
-frame is the behavioral ground truth.
+The runtime input combines a causal `40 x 20` history buffer sampled at 20 Hz (16 ego/lane features + 4 tactical context features) with a `[4 x 7]` surrounding 3D object tensor. For closed-loop execution, neural predictions feed a zero-allocation C11 Vehicle-Aware Convex Frenet QP (`c_tcn_planner/`) or a 40 Hz Pure-NumPy hybrid adapter (`tcn_runtime.py`).
 
 ## Summary
 
-- **Goal** — predict the 2.5 s future ego lateral state
-  `[y_T, y_dot_T, y_ddot_T, log_sigma_y]` from 2 s of history, learning from human
-  driving only (comma2k19 future pose as truth).
-- **Approach** — comma2k19 clips → Polar R-CNN lane perception (CULane ResNet18
-  checkpoint, fine-tuned on 236 comma2k19 frames) → 16-feature buffer → causal
-  TCN (87,508 parameters, receptive field 61) with a Gaussian NLL head → model-only
-  acceptance gate on a route-level split. Bounded Frenet-quintic projection and
-  Openpilot/expert-teacher distillation are reported as separate diagnostics.
-- **Progress** — pipeline, training, evaluation, ONNX/MATLAB export and 5 test
-  modules are complete. Test split: lateral FDE **0.29 m** vs 0.85 m for the
-  lane-centre quintic (−66 %), coverage90 92.7 %, boundary violation 5.5 %.
-  The gate still **fails** "no boundary-violation regression" (0.5 % baseline);
-  the offline shield lowers it to 0.4 % but is excluded from acceptance. The
-  model-only MATLAB closed loop departs the lane on curve/recovery scenarios, so
-  the network is not yet accepted as a standalone tracker.
-- **Next** — lane-loss-aware boundary regression, intent/object inputs, and a
-  model-only closed-loop acceptance run.
-- **Perception audit** — 290 annotated frames: both-lane recall 0.75, median
-  pixel error 10.4 px, p95 65.7 px; perception is the current bottleneck.
+- **Goal** — learn natural multi-actor lateral trajectory placement and calibrated uncertainty from real-world driving while guaranteeing vehicle-footprint, actuator-delay, and $C^2$ kinematic constraints in closed loop.
+- **Data (~1.8M training windows)** — route-separated **comma2k19** highway segments (407 segments, 26/5/6 train/val/test routes, human-only filtered), **nuPlan** multi-city logs (`prepare_nuplan_dataset.py`: 4 cities, 1.37M training + 623,774 validation windows with HD-map cubics and 3D LiDAR boxes), and closed-loop **DAgger** boundary-recovery rollouts (`prepare_dagger_dataset.py`, 367k windows).
+- **Architecture (`LateralPlanningTCN`, 254,442 parameters)** — 4 dilated causal residual blocks with Gated SiLU activations (`channels = [48, 64, 96, 96]`, `dilations = [1, 2, 4, 8]`, kernel 3, causal `ChannelLayerNorm`, receptive field 61), Current-State Skip connection, Permutation-Invariant Object Set-Encoder (shared MLP + masked max-pooling, 32-D), MLP head `[128, 64, 32] -> 8`, and EMA weights (`0.996`). Trained with multi-horizon Gaussian NLL, confidence-weighted lane feasibility, differentiable clothoid rollout physics, and 4-mode sensor fault injection (`physics_closed_loop.py`).
+- **Perception audit (290 annotated comma2k19 frames)** — fine-tuned Polar R-CNN (`epoch 15`) reaches **86.55 %** both-lane recall (+11.55 pp over CULane pre-trained 75.00 %), **3.34 px** median pixel error (−67.9 %), **16.01 px** p95 error (−75.6 %), and **0.047 m / 0.372 m** geometric MAE at 10 m / 30 m.
+- **Offline multi-dataset evaluation** — **nuPlan Val** (623,774 windows, 4 cities): FDE **0.1490 m** (Las Vegas **0.1223 m**, −56.5 % vs geometric baseline). **comma2k19 Held-Out Test** (67,726 windows, 6 routes): 5-waypoint ADE **0.1725 m** (MAE `[0.066, 0.115, 0.157, 0.214, 0.311] m` at `0.5..2.5 s`), 2.5 s FDE **0.3109 m** (stay-lane FDE **0.2743 m**, −63.8 % vs 0.8596 m lane-center quintic), `coverage_90` **94.37 %** (within 85–95 % target). **Sensor-noise benchmark** (4,000 corrupted windows): noisy FDE **0.4868 m**, input-noise drift **0.3295 m**.
+- **Embedded C11 Hybrid Closed-Loop (`c_tcn_planner/`)** — static C11 TCN + Vehicle-Aware Convex Frenet QP (`Projected Gauss-Seidel`, 60 sweeps over 31 horizon points, Catmull-Rom $C^1$ reference, uncertainty-adaptive weight $w_{\text{nn}}(\sigma_y)$, asymmetric vehicle-width + $\tau_{\text{eps}}$ + obstacle corridors; PyTorch $\leftrightarrow$ C11 parity $7.1 \times 10^{-5}$). On the 2,085-run ASAM OpenSCENARIO/OpenDRIVE SIL suite (`B0`–`B8`, `VP-0..VP-5`), achieves **99.76 % BLOCKER-free execution** (**5 BLOCKER**, **0 MAJOR**, **43 MINOR**), passing **B0 Conformance (`C1`, `C2`)**, **B1 Nominal** (922 runs, 0 BLOCKER), **B6 Comfort** (922 runs, 0 BLOCKER), and **B7 Flexibility** (803 runs, 0 BLOCKER) at **p95/p99 ≤ 12.6 ms** (max 111 ms over 1.70M cycles).
 
 ## Install
-
-Use a dedicated CUDA environment for lane inference and training:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-Lane perception uses the official Polar R-CNN ResNet18 CULane checkpoint at
-`models/polarrcnn_culane_r18.pth` (SHA-256
-`7c537ab1dded83ea9bace02d3b6f79d6b44e36b2768f4fe919a47996a540dd05`).
-The upstream source is kept at `third_party/PolarRCNN`. Its NMS-free inference
-path does not require compiling the optional CUDA NMS extension.
-
-The comma2k19-adapted checkpoint selected at epoch 15 is stored at
-`models/polarrcnn_comma_finetuned_e15.pth` (SHA-256
-`63d0ae1651f024b7a40b9bda05490c4bfe6bbeac62d994a73b611a3c05600e8b`).
-It freezes the ResNet18 backbone and fine-tunes the FPN/RPN/ROI heads on the
-route-separated manual audit set (236/23/31 train/validation/test frames).
+Lane perception uses the official Polar R-CNN ResNet18 CULane checkpoint at `models/polarrcnn_culane_r18.pth` (SHA-256 `7c537ab1dded83ea9bace02d3b6f79d6b44e36b2768f4fe919a47996a540dd05`) with upstream code at `third_party/PolarRCNN`. The comma2k19-adapted checkpoint is stored at `models/polarrcnn_comma_finetuned_e15.pth` (SHA-256 `63d0ae1651f024b7a40b9bda05490c4bfe6bbeac62d994a73b611a3c05600e8b`), fine-tuning FPN/RPN/ROI heads on the route-separated audit split (236/23/31 frames).
 
 ## End-to-end workflow
 
 From `C:\Users\PC\Path_planning\NN`:
 
 ```powershell
-# Optional but required for a claim of human-only learning.
+# 1. Decode manual control state & run Polar R-CNN lane extraction on comma2k19
 python decode_controls.py --openpilot-root C:\path\to\compatible\openpilot
-
-# Polar R-CNN inference, resumable per segment, then route calibration.
-# Fine-tuned results go to data/lane_cache_polarrcnn_ft_e15, separate from
-# the original Polar R-CNN and UFLD caches.
 python prepare_lanes.py --model models\polarrcnn_comma_finetuned_e15.pth
-
-# Recreate the small domain-adaptation experiment when annotations change.
-python prepare_polarrcnn_finetune.py
-python finetune_polarrcnn.py --epochs 20
-
-# Deterministic route split, synchronization, truth and HDF5 generation.
 python build_dataset.py
 
-# Generate Openpilot teacher caches separately from immutable pose truth.
-# Start with a short recurrent smoke test, then audit coordinate sign/scale.
-python prepare_teacher.py generate --limit-segments 1 --max-frames 200
-python prepare_teacher.py audit
+# 2. Prepare multi-domain nuPlan (20-feature + 3D objects) and DAgger recovery datasets
+python prepare_nuplan_dataset.py --nuplan-root data\nuplan --db-subdir data\cache\train --output data\processed_nuplan_train_sg
+python prepare_dagger_dataset.py
 
-# After full teacher generation and audit, enable secondary distillation.
-# Validation/model selection still uses human pose truth only.
-python train_model.py --model tcn --teacher-loss-weight 0.10
+# 3. Train Multi-Horizon Gated SiLU TCN + Object Set-Encoder with physics & fault losses
+python train_model.py --model tcn --activation silu --gated --current-state-skip `
+  --use-object-encoder --multi-horizon --enable-aux-head `
+  --lane-loss-weight 1.0 --lane-margin 0.25 --apex-loss-weight 0.50 `
+  --rollout-loss-weight 0.35 --noise-consistency-weight 0.45 --fault-prob 0.15 `
+  --output artifacts/tcn_v10_multihorizon
 
-# Distillation defaults to terminal lateral position only. Openpilot plan
-# velocity/acceleration are not treated as equivalent to pose-fit derivatives.
+# 4. Export Pure-NumPy runtime (.npz) and zero-allocation C11 static weights
+python -c "from tcn_runtime import export_runtime_bundle; export_runtime_bundle('artifacts/tcn_v10_multihorizon/tcn.pt', 'artifacts/tcn_v10_multihorizon/normalization.json')"
+python export_c_tcn.py --bundle artifacts/tcn_v10_multihorizon/lateral_tcn_runtime.npz --out-dir c_tcn_planner
+python build_hfsm_tcn_planner.py --prefix libpp_hfsm_tcn_v10_opt --version-tag hfsm-tcn-v4-pure
 
-# Alternative teacher: minimally project human targets into a constrained
-# Frenet/quintic feasible set. This is offline supervision, not a shield.
-python prepare_expert_teacher.py generate
-python prepare_expert_teacher.py audit
-python train_model.py --model tcn --epochs 10 --learning-rate 1e-4 `
-  --initial-checkpoint artifacts/tcn_lane_safe/tcn.pt `
-  --teacher-cache data/teacher_frenet_expert --teacher-loss-weight 0.10 `
-  --teacher-max-pose-disagreement 4.0 `
-  --teacher-velocity-weight 0.5 --teacher-acceleration-weight 0.25 `
-  --output artifacts/tcn_frenet_expert
-
-# Evaluate raw model output, then make a paired A/B decision against model A.
-python run_evaluation.py artifacts/tcn_frenet_expert/tcn_test_predictions.npz `
-  --output artifacts/tcn_frenet_expert/tcn_metrics.json
-python compare_experiments.py `
-  artifacts/tcn_lane_safe/tcn_test_predictions.npz `
-  artifacts/tcn_frenet_expert/tcn_test_predictions.npz `
-  --output artifacts/tcn_frenet_expert/ab_vs_lane_safe.json
-
-# Create/score the independent 300-frame perception audit.
-python lane_audit.py sample
-python lane_audit.py annotate data/lane_audit/annotations.csv
-# Annotator keys: U undo, R reset current frame, B reopen previous frame,
-# S skip, Q save progress and quit.
-python lane_audit.py evaluate data/lane_audit/annotations.csv --output artifacts/lane_audit.json
-python quality_gate.py --lane-audit artifacts/lane_audit.json
-
-# Train and compare all learned models.
-python train_model.py --model tcn --lane-loss-weight 1.0 --lane-margin 0.20
-# Or fine-tune the existing behavioral checkpoint with the new safety loss:
-python train_model.py --model tcn --epochs 10 --learning-rate 3e-4 `
-  --lane-loss-weight 1.0 --lane-margin 0.20 `
-  --initial-checkpoint artifacts/tcn.pt --output artifacts/tcn_lane_safe
-python train_model.py --model mlp
-python train_model.py --model gru
-python run_evaluation.py artifacts/tcn_test_predictions.npz --output artifacts/tcn_metrics.json `
-  --projected-output artifacts/tcn_test_predictions_projected.npz
-
-# Export for MATLAB/Simulink after offline acceptance.
-python export_onnx.py artifacts/tcn.pt
-python export_parity_fixture.py
+# 5. Evaluate in Python 40 Hz LTV-MPC closed loop or export ONNX / MATLAB
+python eval_hfsm_tcn.py
+python export_onnx.py artifacts/tcn_v10_multihorizon/tcn.pt
 ```
-
-`prepare_lanes.py --backend classical --allow-default-calibration` exists only
-for smoke tests and geometric baseline work. UFLD-v2 remains available with
-`--backend ufldv2`, but neither cache is silently reused for Polar R-CNN.
 
 ## Fixed contracts
 
-- Features: left/right cubic coefficients `c0..c3`, two confidences, speed,
-  yaw rate, lateral acceleration, steering angle/rate, perception validity.
-- Polynomial: `y(x)=c0+c1*x+c2*x^2+c3*x^3`, x forward and y left, metres.
-- HDF5: one file per segment, plus `manifest.csv`, `pipeline_config.json`, and
-  train-only `normalization.json`.
-- Split: 26/5/6 routes for train/validation/test with seed 2026; no window split.
-- Manual window: all samples from the start of the 2 s history through the end
-  of the 2.5 s future have decoded lateral automation disabled. Unknown control
-  state is never relabeled as manual.
-- Model: causal TCN channels `[32,48,64,64]`, dilations `[1,2,4,8]`, kernel 3,
-  two convolutions/block, receptive field 61, head `[128,64,32]`, 87,508
-  trainable parameters.
-- Training adds a confidence-weighted lane-feasibility loss on the reconstructed
-  quintic path. Model acceptance always uses raw network predictions. The
-  bounded projection in `safety_shield.py` is reported separately as a future
-  shield diagnostic and cannot make a failing AI planner pass its gate.
-- Teacher: official Openpilot `big_driving_supercombo` ONNX, run offline with
-  the exact narrow/wide virtual-camera warp, I420 packing and recurrent state.
-  Teacher caches live under `data/teacher_openpilot`; they never overwrite
-  future-pose ground truth. The default desire is zero/no-request, so the
-  teacher does not invent lane-change labels absent from the recorded data.
-  Its right-positive lateral output is converted to the project's left-positive
-  convention (`lateral_sign=-1`), validated against future pose before use.
+- **History features (`40 x 20` @ 20 Hz)** — 16 core left-positive features (`left_c0..c3`, `right_c0..c3`, `left_confidence`, `right_confidence`, `speed_mps`, `yaw_rate_rps`, `lateral_accel_mps2`, `steering_angle_rad`, `steering_rate_rps`, `perception_validity`) + 4 context channels (`maneuver_intent`, `target_offset_m`, `left_actor_clearance_m`, `right_actor_clearance_m`); backward-compatible with `40 x 16` checkpoints.
+- **Object set (`4 x 7`)** — ego-frame `[x, y, vx, vy, length, width, valid]` encoded via a permutation-invariant shared MLP + masked max-pooling.
+- **Coordinate convention** — `y(x) = c0 + c1*x + c2*x^2 + c3*x^3`, `x` forward and `y` left in metres (`tcn_runtime.py` and `c_tcn_planner/` handle sign/unit conversion for right-positive host planners).
+- **Split & normalization** — strict route-level split (`26/5/6` routes on comma2k19, seed `2026`; city/log-separated split on nuPlan) with train-only feature clipping and standardization (`normalization.json`).
+- **Embedded C11 compliance (`c_tcn_planner/`)** — zero `malloc/free` (all state inside `pp_state_size()`), zero runtime file I/O (`static const float` arrays in `tcn_weights.c`), zero mutable globals, clean `gcc -std=c11 -O2 -Wall -Wextra` build.
 
-Run the test suite with:
+## Tests & standalone MATLAB diagnostics
+
+Run the Python test suites (7 unit/integration modules under `tests/` plus physics/fault tests):
 
 ```powershell
 python -m pytest -q -p no:cacheprovider
 ```
 
-MATLAB parity is checked after building the full dataset:
-
-```matlab
-addpath('matlab');
-validate_preprocessing_parity('artifacts/parity');
-```
-
-## Model-only closed-loop scenarios
-
-The MATLAB runner reuses the preview controller, steering-rate limit and
-kinematic bicycle equations from `Highway Lane Change Planner and Controller`.
-It compares raw TCN decisions with a Frenet lane-center baseline; the safety
-shield is intentionally excluded from model acceptance.
+Standalone model-only MATLAB closed-loop diagnostics (kinematic bicycle without Frenet QP or HFSM safety gating) remain reproducible via:
 
 ```powershell
 python export_matlab_tcn.py artifacts\tcn_lane_safe\tcn.pt
+matlab -batch "addpath('matlab'); validate_tcn_parity('artifacts/tcn_lane_safe/lateral_tcn_weights.mat'); run_tcn_closed_loop_scenarios;"
 ```
 
-```matlab
-addpath('matlab');
-validate_tcn_parity('artifacts/tcn_lane_safe/lateral_tcn_weights.mat');
-run_tcn_closed_loop_scenarios;
-```
-
-Outputs are written to `artifacts/closed_loop`: a CSV/JSON summary, complete
-MATLAB traces and a scenario comparison figure. The scenarios cover nominal
-straight/curved roads, lateral/heading recovery, deterministic departure and
-low lane confidence. Object avoidance and lane-change initiation are excluded
-because the 16-feature TCN has no object or intent input.

@@ -14,6 +14,13 @@ FEATURE_NAMES = (
     "lateral_accel_mps2", "steering_angle_rad", "steering_rate_rps",
     "perception_validity",
 )
+CONTEXT_FEATURE_NAMES = (
+    "maneuver_intent",
+    "target_offset_m",
+    "left_actor_clearance_m",
+    "right_actor_clearance_m",
+)
+EXTENDED_FEATURE_NAMES = FEATURE_NAMES + CONTEXT_FEATURE_NAMES
 TARGET_NAMES = ("y_T_m", "y_dot_T_mps", "y_ddot_T_mps2")
 
 

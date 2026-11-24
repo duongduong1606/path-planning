@@ -1,0 +1,5218 @@
+{
+  "summary": {
+    "baseline": {
+      "passed": 19,
+      "total": 22,
+      "pass_rate": 0.8636
+    },
+    "tcn_raw": {
+      "passed": 10,
+      "total": 22,
+      "pass_rate": 0.4545
+    },
+    "tcn_guarded": {
+      "passed": 19,
+      "total": 22,
+      "pass_rate": 0.8636
+    }
+  },
+  "cases": {
+    "baseline": [
+      {
+        "case": "S1-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.014981058307600395,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5253709821428572,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.611815,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.6968669999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.0587,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.17899597878567874,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.05720412808693551,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.006659512953374797,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 1120,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9990740740740741,
+          "ay_need_max": 0.625,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 0.625,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.009011117754797284,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.6399246162909731,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.1855585908051072,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.03002369942710755,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5177440624999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.58832,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.6681549999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.009,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.3578030737116933,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.12435825385734559,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.014427094041676766,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 960,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9989130434782608,
+          "ay_need_max": 1.25,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.017883396680035205,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.2797405991652187,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.3711520828080394,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.33160398766791405,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5240168181818181,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.5894949999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.7704210000000007,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.1056,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.7001800986472517,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.2616854071897705,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.030214822094558728,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 2.5,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 2.5,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.3167249915247367,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.5441603358667098,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.7112861115920248,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-d",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.030023701958550766,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5680925,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6056349999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.6953879999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 55.9889,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.3578030737116933,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.19713961339419983,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.022397933321969387,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 1200,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9991379310344828,
+          "ay_need_max": 1.25,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.018481254400331663,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.2843703814674405,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.37115208578465536,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-e",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.03659318946910477,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5162734090909091,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.556835,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.6479140000000004,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 0.8898999999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.3654758400005912,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.13610867242691468,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.010674656178027011,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 1.3040123150672445,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.304012345679012,
+          "speed_min_mps": 36.11111111111111,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.014033297896447135,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.3583038423829048,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.3910660480922886,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1b-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 2.432999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.91963893465139,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5518529411764705,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.66252,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.7743140000000012,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.1792,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.8758081821724772,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.34766483845918894,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.05503365546407087,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9984375,
+          "ay_need_max": 3.125,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 3.125,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0061948621577792235,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.0964915372248987,
+          "ay_vehicle_r79_over_sustained_s": 2.134999999999765,
+          "jerk_vehicle_r79_max": 0.8882300672181622,
+          "ay_vehicle_r79_within_limits": false
+        }
+      },
+      {
+        "case": "S1b-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 2.5330000000000004,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 3.7897562859735245,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5507060294117647,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6254899999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.7510360000000004,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 0.9328,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.2092827819287777,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.4013550075446493,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.0696740269344624,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9984375,
+          "ay_need_max": 4.166666666666667,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 4.166666666666667,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.003781614347650047,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.5187780957989383,
+          "ay_vehicle_r79_over_sustained_s": 5.888999999999351,
+          "jerk_vehicle_r79_max": 1.2578823724531707,
+          "ay_vehicle_r79_within_limits": false
+        }
+      },
+      {
+        "case": "S1b-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-008",
+            "metric": "Th\u1eddi gian t\u1eaft c\u1edd l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 1.963,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.9923411600429795,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5417361666666667,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.635245,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.721702,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 0.957,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.0671550195298778,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.400489427425727,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.052066829098129624,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9982142857142857,
+          "ay_need_max": 3.1121398745250315,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 3.112139917695473,
+          "speed_min_mps": 30.555555555555554,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.00856133476266527,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.121634025234432,
+          "ay_vehicle_r79_over_sustained_s": 1.688999999999814,
+          "jerk_vehicle_r79_max": 1.1261797260171738,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.2,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 1.9829999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.09404040611116216,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.517181,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.5771749999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.7142509999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.0212,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.17135693269665353,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.02827689718531588,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.008373975116753066,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.2,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.20000418721350802,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.08266621269014614,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.13674776649464426,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.4,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 3.283,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.1880781383079011,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5147502499999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.5769999999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.6441319999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.8534,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.34271211916347966,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.04298058660475865,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.08782101934540393,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.39912737967813583,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.4,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.4826306739375781,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.7283179424602606,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.8455258954200731,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 2.7929999999999997,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 1.0882261994993314,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.52323325,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.61501,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.6742299999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.8209,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.0408797243144363,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.26621873124527085,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.21403943375731688,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.501744974835125,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.0077299965107598,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.3397833761241913,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.8808364661439636,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S4-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5634008823529412,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6514199999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.735504,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.767,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.10588049672034505,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.275,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5608504411764705,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6535249999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.8451100000000004,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.9846,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.16129782790659242,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.3,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-090"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5606810294117647,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6444549999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.7373480000000007,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 0.9744999999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.009412751385089235,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.425,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-d",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.563089,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.667715,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.768243,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.0122,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.08435980617378669,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.3,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 800,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5606895,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6778999999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.850524,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.0598999999999998,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5717941666666667,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.673375,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.9921319999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 5.031899999999999,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5747661666666666,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.68465,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.8933819999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.1681999999999997,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 1.25,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S12-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.5015944758111461,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.006999999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.015415698726428673,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.6532520454545453,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6661949999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.746001000000001,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 61.886799999999994,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.8481903205392882,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.26793531138940047,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.03959087975016607,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.034,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 2.5,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 2.5,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.4767070690029469,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.5103492319007246,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.8774023928803795,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S12-b",
+        "passed": false,
+        "failed": [
+          "PP-SWR-032"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5836058823529411,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.74801,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 1.00912,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.725,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.029676306974149136,
+            "unit": "m"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8,
+          "no_impact": true
+        }
+      },
+      {
+        "case": "S13-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5619669117647058,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6626249999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 0.734109,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.2655999999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.017082744318428933,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.475,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S13-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.5682991176470589,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 0.6795199999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 1.0258970000000005,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 1.8691,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.02515217739711484,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.5249999999999995,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      }
+    ],
+    "tcn_raw": [
+      {
+        "case": "S1-a",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.3837695895145234,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2640840178571429,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0727049999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.234531999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.7943,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.6351285012206063,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.4772950880541704,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.03688199037250715,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 1120,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9990740740740741,
+          "ay_need_max": 0.625,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 0.625,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.3421580889016227,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.0083220295483797,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.473101440293403,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-b",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.9114806487366827,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.3213886458333335,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0250599999999994,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2116439999999993,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 74.1015,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 2.898773345805239,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.8894019624207713,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.10796883482932564,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 960,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9989130434782608,
+          "ay_need_max": 1.25,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.7860340254219516,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.25418528588718,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 2.104007230775903,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051",
+          "PP-SWR-100",
+          "PP-SWR-061"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 12.430945058175169,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2645752272727273,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0669349999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.6256330000000014,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.7218999999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 4.637316405933234,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.6656522182443467,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.07280797809157202,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 2.5,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 2.5,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 2.1741628477709725,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.3146076995502343,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.7725944639028266,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-d",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 2.0040886681668635,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2535670833333332,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0604349999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2266419999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 4.0183,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 2.8692439627775457,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.9206581958132686,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.10566563679216409,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 1200,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9991379310344828,
+          "ay_need_max": 1.25,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.7826179107314513,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.2607688421924563,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 2.0308445944074283,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-e",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051",
+          "PP-SWR-062"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.8419067484357052,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.025888643843825252,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.258340909090909,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.06841,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2319640000000014,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5422,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 2.8083874682563206,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.7108564312122451,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.04740860183017139,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 1.3040123150672445,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.304012345679012,
+          "speed_min_mps": 36.11111111111111,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.785210564473099,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.3640458451662165,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.4654912484182752,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1b-a",
+        "passed": false,
+        "failed": [
+          "PP-SWR-005",
+          "PP-SWR-100",
+          "PP-SWR-030",
+          "PP-SWR-061"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 2.4479999999999995,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 10.094450365294733,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2140485294117644,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.1024549999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2966170000000004,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 4.184,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 4.999995289836079,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 1.143704292619484,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.2941254267728512,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.946875,
+          "ay_need_max": 3.125,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 3.125,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.22002604285163757,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.3302963654316473,
+          "ay_vehicle_r79_over_sustained_s": 0.7609999999999162,
+          "jerk_vehicle_r79_max": 3.7449398469682746,
+          "ay_vehicle_r79_within_limits": false
+        }
+      },
+      {
+        "case": "S1b-b",
+        "passed": false,
+        "failed": [
+          "PP-SWR-018",
+          "PP-SWR-051",
+          "PP-SWR-005",
+          "PP-SWR-100",
+          "PP-SWR-030",
+          "PP-SWR-061"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 2.547999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 12.117076222484727,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.208643382352941,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.020695,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.121452000000001,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5172999999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 4.999995289836079,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 1.1975082632462506,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 1.2806246553511624,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.95625,
+          "ay_need_max": 4.166666666666667,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 4.166666666666667,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 2.4176244799388797,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 4.987059556309989,
+          "ay_vehicle_r79_over_sustained_s": 1.2509999999998622,
+          "jerk_vehicle_r79_max": 4.3378503682533935,
+          "ay_vehicle_r79_within_limits": false
+        }
+      },
+      {
+        "case": "S1b-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-005",
+          "PP-SWR-100",
+          "PP-SWR-030",
+          "PP-SWR-061"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-008",
+            "metric": "Th\u1eddi gian t\u1eaft c\u1edd l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 1.9879999999999995,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 13.234553083961842,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.015506230456071236,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2038928333333332,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0226849999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.096427999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.6176999999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 4.999995219579746,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 1.2083407757751632,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.22900241750551473,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9428571428571428,
+          "ay_need_max": 3.1121398745250315,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 3.112139917695473,
+          "speed_min_mps": 30.555555555555554,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.25390421154141635,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.185981242531154,
+          "ay_vehicle_r79_over_sustained_s": 0.6619999999999271,
+          "jerk_vehicle_r79_max": 3.706060294610661,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.2,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": Infinity,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.054858819567016326,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.230769,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.044605,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.1319079999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.3064999999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.10167531243610028,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.037334025611484856,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.0033196472162390785,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.2,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.20000174091642475,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.014058100072867027,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.023400446234493638,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.520118752477619,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 5.463,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.3970549369114451,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.24746075,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0914399999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2580089999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.9404,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.5819486796099227,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.1681900862856212,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.09290969382202291,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.39912737967813583,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.5477153861343411,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.646509229825953,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.0383132529641066,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.5833562232944165,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 1.903,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 1.1676936264848337,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.41930375,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.038155,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.200623,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 73.93719999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.4507547166431323,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.6647961491592698,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.24771651434299877,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.501744974835125,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.7023936422636594,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.7383753415043055,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 2.226672674880682,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S4-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.1505264705882354,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.06142,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.3959120000000027,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.3013,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.10588049672034505,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.275,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.1451636764705881,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0452999999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.150177000000001,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.5414,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.16129782790659242,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.3,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-090"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.0846292647058824,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0729599999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.375555000000002,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5582,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.009412751385089235,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.425,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-d",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.056552625,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.04702,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.450962999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 4.9544,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.08435980617378669,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.3,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 800,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2855513333333333,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.06668,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.1876159999999993,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.6018,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2876226666666666,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0992249999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.3134749999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.7765,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.3152935,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.1245899999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.396708999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5884,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 1.25,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S12-a",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051",
+          "PP-SWR-100",
+          "PP-SWR-061"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 13.721893200304322,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.006999999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.023000350211077603,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.3081281818181818,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0744399999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.299215,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.146,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 4.452845387277193,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.6568090822978063,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.06423059263102263,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.034,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 2.5,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 2.5,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 2.132257061274224,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.1136164915631683,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.6757305257916715,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S12-b",
+        "passed": false,
+        "failed": [
+          "PP-SWR-032"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.0813757352941176,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0931049999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2709070000000007,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.4189,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.10467931136185282,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.925,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8,
+          "no_impact": true
+        }
+      },
+      {
+        "case": "S13-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.0193639705882354,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0439599999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.128161,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5803,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.017082744318428933,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.475,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S13-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.9829217647058823,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.04758,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.138859,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5204,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.02515217739711484,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.5249999999999995,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      }
+    ],
+    "tcn_guarded": [
+      {
+        "case": "S1-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.1892534191243467,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.294453392857143,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0672149999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.229572999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 41.482,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.026863101287745,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.0857629887888473,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.012895678079522362,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 1120,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9990740740740741,
+          "ay_need_max": 0.625,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 0.625,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.1688527741284724,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.6312240045955597,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.32526526599071975,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.15279646882771702,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.3096306249999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.064005,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.1965039999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 50.287299999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.07512011709332,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.15261877109162722,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.021909720888796606,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 960,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9989130434782608,
+          "ay_need_max": 1.25,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.167422391732065,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.28824742296149,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.6941773984987276,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.3118376025717464,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.263298068181818,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0676550000000002,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.351757000000002,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.6218999999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.217936569446465,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.28596040326756256,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.03911592298218143,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 2.5,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 2.5,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.29783887928272545,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.5452281613290135,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.0279125091223413,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-d",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.4939190860147624,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2615260833333333,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.055055,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.237821,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5835999999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.1983489457634278,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.2326201438536453,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.04106914778432238,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 1200,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9991379310344828,
+          "ay_need_max": 1.25,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.4696207099728996,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.274393500289793,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.1681458765279253,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1-e",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.3159973604778861,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.025888643843825252,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2745526136363636,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.10857,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.737529000000007,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 4.4345,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.9069301175829779,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.13023257235626065,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.012151600172118446,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 1.3040123150672445,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 1.304012345679012,
+          "speed_min_mps": 36.11111111111111,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.3091610603184363,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.3250984310221696,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.5365877024222286,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S1b-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 2.432999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.918537961867635,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.278748088235294,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.080075,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2265460000000017,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.4993,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.2974456149095204,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.35251369646143943,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.05747344713395407,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9984375,
+          "ay_need_max": 3.125,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 3.125,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.1287611713417468,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.0980662843675613,
+          "ay_vehicle_r79_over_sustained_s": 2.142999999999764,
+          "jerk_vehicle_r79_max": 1.0415284414410906,
+          "ay_vehicle_r79_within_limits": false
+        }
+      },
+      {
+        "case": "S1b-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 2.5330000000000004,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 3.7990492976539585,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.03385508762221434,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2881641176470586,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0815649999999994,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.204878000000001,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.4551,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.3175322419556323,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.4055783059668941,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.07203800986407119,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9984375,
+          "ay_need_max": 4.166666666666667,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 4.166666666666667,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.1255225285510161,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.5189093514634764,
+          "ay_vehicle_r79_over_sustained_s": 5.877999999999353,
+          "jerk_vehicle_r79_max": 1.3958027526091887,
+          "ay_vehicle_r79_within_limits": false
+        }
+      },
+      {
+        "case": "S1b-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-008",
+            "metric": "Th\u1eddi gian t\u1eaft c\u1edd l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-064",
+            "metric": "Th\u1eddi gian b\u00e1o tr\u01b0\u1edbc nh\u1ecf nh\u1ea5t (\u00e2m l\u00e0 b\u00e1o mu\u1ed9n)",
+            "value": 1.963,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 1.9922755126453158,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.008,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.015506230456071236,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2816728333333334,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0853349999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2309939999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5555,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.1672980260211083,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.4050790877085991,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.05364323916578618,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "first_hwa_s": 1.033,
+          "hwa_share_after_request": 0.9982142857142857,
+          "ay_need_max": 3.1121398745250315,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 3.112139917695473,
+          "speed_min_mps": 30.555555555555554,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.02975388900611121,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 3.1219782137173873,
+          "ay_vehicle_r79_over_sustained_s": 1.6989999999998129,
+          "jerk_vehicle_r79_max": 1.2240665805195785,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.2,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": Infinity,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.054858819567016326,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2259054999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.01427,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.089941,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.1330999999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.10167531243610028,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.037334025611484856,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.0033196472162390785,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.2,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.20000174091642475,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.014058100072867027,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.023400446234493638,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.4911267028793137,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 5.452999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.3311716136522591,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2428009999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0652899999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2652219999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.5094999999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 0.5239020902081393,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.15222918634386645,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.09036347801605434,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.39912737967813583,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.5191466289239844,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 0.6270806057120958,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 0.9919175832410114,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S2-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-051"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.8448127597842625,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 2.6229999999999998,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 1.0898143955273554,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.24872875,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.1066049999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.3940989999999993,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.8609,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.0437828314024955,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.28679487628131284,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.21424198012796983,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 400,
+          "init_result": 0,
+          "first_hwa_s": 0.158,
+          "hwa_share_after_request": 0.985,
+          "ay_need_max": 0.0,
+          "offset_at_hwa_start_m": 0.501744974835125,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 1.006993989770193,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 1.3412278448804316,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.7763035082264942,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S4-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.1362549999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0454,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.140878,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.1748,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.10588049672034505,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.275,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.1453561764705882,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.047555,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.1724040000000002,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.7866,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.16129782790659242,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.3,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-c",
+        "passed": false,
+        "failed": [
+          "PP-SWR-090"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.0965799999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0815399999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2795000000000005,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.924,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.009412751385089235,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.425,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S4-d",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.12657125,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.05386,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2031009999999998,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 68.782,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": 0.08435980617378669,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 3.3,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 800,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.2784796666666667,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.07279,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2104459999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.6843999999999997,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.3156539999999999,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.2078999999999995,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.993523,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.6875999999999998,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 20.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S10-c",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.3020898333333333,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0968299999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.2535619999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 3.1746,
+            "unit": "ms"
+          }
+        ],
+        "info": {
+          "cycles": 600,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 1.25,
+          "ay_need_at_car_max": 1.25,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S12-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.48204352745154727,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": 0.006999999999999999,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.023000350211077603,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.409167840909091,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0908499999999997,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.1833180000000008,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 84.3069,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang l\u1edbn nh\u1ea5t c\u1ee7a path khi HWA l\u00e1i (trung b\u00ecnh 0,5 s)",
+            "value": 1.2339243221504148,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "Jerk ngang RMS c\u1ee7a path 0\u20131 s khi HWA l\u00e1i",
+            "value": 0.28022417657494253,
+            "unit": "m/s\u00b3"
+          },
+          {
+            "id": "PP-SWR-004",
+            "metric": "T\u1ed1c \u0111\u1ed9 quay v\u00f4 l\u0103ng RMS khi HWA l\u00e1i, v\u00f2ng k\u00edn",
+            "value": 0.040936040902639866,
+            "unit": "rad/s"
+          }
+        ],
+        "info": {
+          "cycles": 880,
+          "init_result": 0,
+          "first_hwa_s": 1.034,
+          "hwa_share_after_request": 0.9988095238095238,
+          "ay_need_max": 2.5,
+          "offset_at_hwa_start_m": 0.0,
+          "ay_need_at_car_max": 2.5,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.45775551127632846,
+          "free_space_each_side_m": 0.8,
+          "ay_vehicle_r79_max": 2.506646215330989,
+          "ay_vehicle_r79_over_sustained_s": 0.0,
+          "jerk_vehicle_r79_max": 1.1427284554063875,
+          "ay_vehicle_r79_within_limits": true
+        }
+      },
+      {
+        "case": "S12-b",
+        "passed": false,
+        "failed": [
+          "PP-SWR-032"
+        ],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.8609660294117646,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0087149999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.092286,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 99.1643,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.029676306974149136,
+            "unit": "m"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8,
+          "no_impact": true
+        }
+      },
+      {
+        "case": "S13-a",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 1.0180554411764706,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.0405749999999996,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.153715,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.5825,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.017082744318428933,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.475,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      },
+      {
+        "case": "S13-b",
+        "passed": true,
+        "failed": [],
+        "targets": [
+          {
+            "id": "PP-SWR-050",
+            "metric": "L\u1ec7ch ngang c\u1ee7a path so v\u1edbi t\u00e2m l\u00e0n th\u1eadt, 0\u20131 s, l\u1edbn nh\u1ea5t",
+            "value": 0.0,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-053",
+            "metric": "Th\u1eddi gian \u0111\u01b0a xe v\u1ec1 gi\u1eefa (l\u1ec7ch \u2264 0,1 m)",
+            "value": NaN,
+            "unit": "s"
+          },
+          {
+            "id": "PP-SWR-002",
+            "metric": "a_y th\u00eam v\u00e0o l\u1edbn nh\u1ea5t khi \u0111\u01b0a v\u1ec1 gi\u1eefa",
+            "value": 0.0,
+            "unit": "m/s\u00b2"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh trung b\u00ecnh",
+            "value": 0.974798088235294,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p95",
+            "value": 2.035295,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh p99",
+            "value": 2.144376,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-016",
+            "metric": "Th\u1eddi gian t\u00ednh l\u1edbn nh\u1ea5t",
+            "value": 2.3941,
+            "unit": "ms"
+          },
+          {
+            "id": "PP-SWR-087",
+            "metric": "DTLE LKA nh\u1ecf nh\u1ea5t",
+            "value": -0.02515217739711484,
+            "unit": "m"
+          },
+          {
+            "id": "PP-SWR-081",
+            "metric": "Th\u1eddi l\u01b0\u1ee3ng path LKA t\u1edbi COMPLETED",
+            "value": 4.5249999999999995,
+            "unit": "s"
+          }
+        ],
+        "info": {
+          "cycles": 680,
+          "init_result": 0,
+          "hwa_share_after_request": 0.0,
+          "ay_need_max": 0.0,
+          "ay_need_at_car_max": 0.0,
+          "speed_min_mps": 25.0,
+          "decel_max_mps2": -0.0,
+          "vehicle_offset_max_m": 0.0,
+          "free_space_each_side_m": 0.8
+        }
+      }
+    ]
+  }
+}

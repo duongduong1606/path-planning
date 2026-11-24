@@ -74,7 +74,7 @@ class ChannelLayerNorm(nn.Module):
 
 
 class TemporalResidualBlock(nn.Module):
-    """Residual TCN block containing two causal convolutions."""
+    """Residual TCN block containing two causal convolutions (optionally gated)."""
 
     def __init__(
         self,
@@ -84,8 +84,10 @@ class TemporalResidualBlock(nn.Module):
         dilation: int,
         dropout: float,
         activation: str,
+        gated: bool = False,
     ) -> None:
         super().__init__()
+        self.gated = bool(gated)
 
         self.conv1 = CausalConv1d(
             in_channels, out_channels, kernel_size, dilation
@@ -94,10 +96,11 @@ class TemporalResidualBlock(nn.Module):
         self.act1 = make_activation(activation)
         self.drop1 = nn.Dropout(dropout)
 
+        conv2_out = 2 * out_channels if self.gated else out_channels
         self.conv2 = CausalConv1d(
-            out_channels, out_channels, kernel_size, dilation
+            out_channels, conv2_out, kernel_size, dilation
         )
-        self.norm2 = ChannelLayerNorm(out_channels)
+        self.norm2 = ChannelLayerNorm(conv2_out)
         self.act2 = make_activation(activation)
         self.drop2 = nn.Dropout(dropout)
 
@@ -118,7 +121,11 @@ class TemporalResidualBlock(nn.Module):
 
         y = self.conv2(y)
         y = self.norm2(y)
-        y = self.act2(y)
+        if self.gated:
+            y_f, y_g = y.chunk(2, dim=1)
+            y = self.act2(y_f) * torch.sigmoid(y_g)
+        else:
+            y = self.act2(y)
         y = self.drop2(y)
 
         return self.out_activation(y + residual)
@@ -137,6 +144,12 @@ class LateralPlanningTCN(nn.Module):
         head_hidden: Sequence[int] = (128, 64, 32),
         dropout: float = 0.10,
         activation: str = "relu",
+        enable_aux_head: bool = False,
+        current_state_skip: bool = False,
+        gated: bool = False,
+        use_object_encoder: bool = False,
+        object_features: int = 7,
+        object_embed_dim: int = 32,
     ) -> None:
         super().__init__()
 
@@ -146,6 +159,11 @@ class LateralPlanningTCN(nn.Module):
             raise ValueError("dropout must be in [0, 1)")
         if kernel_size < 2:
             raise ValueError("kernel_size must be at least 2")
+
+        self.gated = bool(gated)
+        self.use_object_encoder = bool(use_object_encoder)
+        self.object_features = int(object_features)
+        self.object_embed_dim = int(object_embed_dim)
 
         blocks: list[nn.Module] = []
         in_channels = input_features
@@ -158,13 +176,29 @@ class LateralPlanningTCN(nn.Module):
                     dilation=dilation,
                     dropout=dropout,
                     activation=activation,
+                    gated=self.gated,
                 )
             )
             in_channels = out_channels
         self.tcn = nn.Sequential(*blocks)
 
+        if self.use_object_encoder:
+            self.obj_encoder: nn.Module | None = nn.Sequential(
+                nn.Linear(self.object_features, self.object_embed_dim),
+                make_activation(activation),
+                nn.Linear(self.object_embed_dim, self.object_embed_dim),
+                make_activation(activation),
+            )
+        else:
+            self.obj_encoder = None
+
+        self.current_state_skip = bool(current_state_skip)
         head_layers: list[nn.Module] = []
-        head_in = channels[-1]
+        head_in = (
+            channels[-1]
+            + (input_features if self.current_state_skip else 0)
+            + (self.object_embed_dim if self.use_object_encoder else 0)
+        )
         for head_out in head_hidden:
             head_layers.extend(
                 [
@@ -177,8 +211,21 @@ class LateralPlanningTCN(nn.Module):
         head_layers.append(nn.Linear(head_in, output_features))
         self.head = nn.Sequential(*head_layers)
 
+        self.enable_aux_head = bool(enable_aux_head)
+        if self.enable_aux_head:
+            # Auxiliary multi-task head: [yaw_bias_est_rad, lane_fault_logit]
+            self.aux_head: nn.Module | None = nn.Sequential(
+                nn.Linear(channels[-1], 32),
+                make_activation(activation),
+                nn.Linear(32, 2),
+            )
+        else:
+            self.aux_head = None
+
         self.input_features = input_features
         self.output_features = output_features
+        self.channels = tuple(int(c) for c in channels)
+        self.activation = str(activation)
         self.kernel_size = kernel_size
         self.dilations = tuple(dilations)
         self.convolutions_per_block = 2
@@ -189,7 +236,18 @@ class LateralPlanningTCN(nn.Module):
             self.dilations
         )
 
-    def forward(self, x: Tensor) -> Tensor:
+    def _encode_objects(self, objects: Tensor | None, batch_size: int, dtype: torch.dtype, device: torch.device) -> Tensor:
+        if self.obj_encoder is None or objects is None:
+            return torch.zeros((batch_size, self.object_embed_dim), dtype=dtype, device=device)
+        # objects: [B, K, 7], col 6 is valid_mask in {0, 1}
+        valid = (objects[..., 6:7] > 0.5).to(dtype)
+        emb = self.obj_encoder(objects.to(dtype=dtype, device=device))  # [B, K, D]
+        masked = emb.masked_fill(valid < 0.5, -1.0e9)
+        pooled = masked.amax(dim=1)  # [B, D]
+        any_valid = (valid.sum(dim=1) > 0.5).to(dtype)  # [B, 1]
+        return pooled * any_valid
+
+    def _encode_current(self, x: Tensor, objects: Tensor | None = None) -> Tensor:
         if x.ndim != 3:
             raise ValueError(
                 f"Expected [batch, time, features], received {tuple(x.shape)}"
@@ -200,12 +258,27 @@ class LateralPlanningTCN(nn.Module):
             )
 
         # Conv1d expects [batch, channels, time].
-        x = x.transpose(1, 2)
-        features = self.tcn(x)
+        curr_x = x[:, -1, :]
+        x_t = x.transpose(1, 2)
+        features = self.tcn(x_t)
 
         # Causal prediction at the current (last) timestep.
-        current_features = features[:, :, -1]
-        return self.head(current_features)
+        parts = [features[:, :, -1]]
+        if self.current_state_skip:
+            parts.append(curr_x)
+        if self.use_object_encoder:
+            parts.append(self._encode_objects(objects, x.shape[0], x.dtype, x.device))
+        return torch.cat(parts, dim=-1) if len(parts) > 1 else parts[0]
+
+    def forward(self, x: Tensor, objects: Tensor | None = None) -> Tensor:
+        return self.head(self._encode_current(x, objects=objects))
+
+    def forward_with_aux(self, x: Tensor, objects: Tensor | None = None) -> tuple[Tensor, Tensor | None]:
+        current_features = self._encode_current(x, objects=objects)
+        pred = self.head(current_features)
+        aux_in = current_features[:, : self.channels[-1]]
+        aux = self.aux_head(aux_in) if self.aux_head is not None else None
+        return pred, aux
 
 
 def count_trainable_parameters(model: nn.Module) -> int:

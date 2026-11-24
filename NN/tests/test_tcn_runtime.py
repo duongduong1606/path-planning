@@ -81,11 +81,14 @@ def test_hfsm_sign_unit_and_missing_lane_conversion() -> None:
         front_wheel_angle_rad=0.02,
         steering_ratio=15.0,
     )
-    assert np.isclose(feat[0], 1.85)   # left_c0 left-positive
-    assert np.isclose(feat[4], -1.85)  # right_c0 left-positive
-    assert np.isclose(feat[2], 0.0005) # c2_inv_m
-    assert np.isclose(feat[13], 0.30)  # steering wheel angle = 0.02 * 15
-    assert np.isclose(feat[15], 1.0)   # perception_validity
+    assert np.isclose(feat[0], 1.85)    # left_c0 left-positive
+    assert np.isclose(feat[1], -0.02)   # left_c1 left-positive
+    assert np.isclose(feat[2], -0.0005) # c2_inv_m left-positive
+    assert np.isclose(feat[4], -1.85)   # right_c0 left-positive
+    assert np.isclose(feat[11], -0.01)  # yaw_rate left-positive
+    assert np.isclose(feat[12], -0.2)   # lateral_accel left-positive
+    assert np.isclose(feat[13], -0.30)  # steering wheel angle = -0.02 * 15
+    assert np.isclose(feat[15], 1.0)    # perception_validity
 
 
 def test_40hz_adapter_and_quintic_end_to_end() -> None:

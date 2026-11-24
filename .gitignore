@@ -49,13 +49,23 @@ pytest-cache-files-*/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# --- Large binary formats (defence in depth) --------------------------------
+# --- Large binary formats & intermediate model/prediction artefacts ---------
 *.hevc
 *.mp4
 *.avi
 *.h5
 *.hdf5
 *.bag
+*.dll
+*.so
+*.dylib
+*.exe
+NN/artifacts/**/*.pt
+NN/artifacts/**/*.pth
+NN/artifacts/**/*.npz
+NN/artifacts/**/*.onnx
+NN/artifacts/**/*.mat
+NN/scratch/
 
 # --- OS / editor metadata ---------------------------------------------------
 .DS_Store

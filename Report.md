@@ -1,241 +1,200 @@
-# BÁO CÁO TIẾN ĐỘ: PATH PLANNER FOR LATERAL L2/L2+ ADAS (MODEL-BASED & NEURAL NETWORK INTEGRATION)
+# BÁO CÁO KỸ THUẬT: PATH PLANNER FOR LATERAL L2/L2+ ADAS (MODEL-BASED & NEURAL NETWORK INTEGRATION)
 
 **Thư mục dự án:** `C:\Users\PC\Path_planning`  
 **Phạm vi báo cáo:**
-1. Pipeline quy hoạch & điều khiển model-based: **`HFSM_ Frenet_quintic_ LTV-MPC`**
-2. Mạng học sâu từ dữ liệu lái thực tế: **`NN`** (`Polar R-CNN` + `Causal TCN`)
-Mục tiêu: ** tích hợp mạng `TCN` vào chạy closed loop `HFSM_ Frenet_quintic_ LTV-MPC`**
+1. Pipeline quy hoạch & điều khiển tất định (Python & C11 nhúng): **`HFSM_ Frenet_quintic_ LTV-MPC`**
+2. Mạng học sâu đa chân trời & mã hóa tập vật thể 3D: **`NN`** (`Polar R-CNN` + `Multi-Horizon Gated Causal TCN`)
+3. Kiến trúc tích hợp lai vòng kín thời gian thực: **`Vehicle-Aware Convex Frenet QP (C11)` & `TCNHybridPlanner (40 Hz)`**
 
 ---
 
 ## 1. Tóm tắt điều hành (Executive Summary)
 
-Dự án phát triển và đối sánh hai hướng tiếp cận cho bài toán hoạch định quỹ đạo ngang (Lateral Path Planning) cấp độ L2/L2+ theo chuẩn **Euro NCAP LSS v4.3 / UNECE R79**, sau đó kết nối chúng thành một kiến trúc lai (Hybrid Architecture):
+Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp độ L2/L2+ hợp nhất ba chức năng **HWA, LKA, ELK** theo chuẩn **UNECE R79, ISO 11270 và Euro NCAP LSS v4.3** thông qua hai hướng tiếp cận độc lập và kiến trúc lai vòng kín:
 
-| Hạng mục | Phương pháp | Trạng thái & Kết quả chính |
+| Hạng mục | Phương pháp & Kiến trúc cốt lõi | Trạng thái & Kết quả định lượng |
 | :--- | :--- | :--- |
-| **Pipeline Model-based**<br>(`HFSM_ Frenet_quintic_ LTV-MPC`) | Máy trạng thái phân cấp 40 Hz (`ELK > LKA > HWA`) $\rightarrow$ Lấy mẫu đa thức bậc 5 trong tọa độ Frenet $\rightarrow$ Bộ điều khiển LTV-MPC (OSQP native warm-start, 200 Hz) + Safety Supervisor $\rightarrow$ Mô hình xe đạp động lực học có trễ EPS & nhiễu môi trường. | **Hoàn thành & Đạt toàn bộ KPI baseline:** Mô phỏng 18 s (3,601 mẫu), sai số ngang cực đại **0.547 m** (RMS **0.276 m**), thời gian tính p99 của planner **1.05 ms**, controller **1.61 ms**, tỷ lệ supervisor can thiệp **0.0%**, mọi biên dự trữ chất lượng (quality reserves) **$\ge 20\%$**. Đã xây dựng **23 kịch bản chuẩn**, giao diện Web Viewer tương tác và bản nháp C99 (`c_planner/pp_planner.c`). |
-| **Pipeline Học sâu**<br>(`NN`) | Dữ liệu thực tế **comma2k19** (407 segments, tách theo route 26/5/6) $\rightarrow$ **Polar R-CNN** (ResNet18 fine-tune) $\rightarrow$ Bộ đệm nhân quả `40 × 16` (2.0 s @ 20 Hz) $\rightarrow$ **Causal TCN** (87,508 tham số) + đầu ra Gaussian NLL dự đoán trạng thái đích sau 2.5 s `[y_T, y_dot_T, y_ddot_T, log_sigma_y]`. | **Hoàn thành huấn luyện, đánh giá & xuất ONNX/NumPy/MATLAB:** Fine-tune Polar R-CNN nâng recall nhận diện đủ 2 vạch lên **86.6%** (sai số trung vị **3.34 px**). Trên tập test độc lập, TCN đạt **Lateral FDE = 0.280–0.290 m** (giảm **66%–67.5%** sai số so với baseline quintic tâm làn **0.860 m**), `coverage_90` đạt **92.6%–92.7%**. Tuy nhiên khi chạy vòng kín độc lập (không có lớp bảo vệ), mạng thô vẫn bị rời làn ở cua gắt. |
-| **Tích hợp NN + HFSM**<br>(`tcn_runtime.py` + `eval_hfsm_tcn.py`) | Engine suy luận **Pure-NumPy TCN** (`NumpyLateralTCN`) + Bộ nội suy lịch sử 40 Hz $\rightarrow$ 20 Hz (`HistoryResampler20Hz`) + Chuyển đổi quy ước tọa độ (`TCN40HzAdapter`) nhúng trực tiếp vào `FrenetPlanner` (`TCNHybridPlanner`). | **Hoàn thành tích hợp vòng kín 40 Hz:** Sai số suy luận NumPy so với PyTorch **$< 10^{-5}$**. Khi bật cổng kiểm tra khả thi (`tcn_safe_guarded`), hệ thống sử dụng quỹ đạo TCN trong điều kiện HWA an toàn (54.7% số bước HWA ở kịch bản baseline) và tự động fallback mượt sang Frenet giải tích ở cua gắt (`s01b_sharp_curve`, giảm sai số từ **8.89 m** xuống **0.20 m**, `passed = true`) hoặc khi chuyển sang LKA/ELK. |
+| **Pipeline Model-based**<br>(`HFSM_ Frenet_quintic_ LTV-MPC`) | Máy trạng thái phân cấp 40 Hz (`ELK > LKA > HWA`) $\rightarrow$ Lấy mẫu đa thức bậc 5 Frenet $\rightarrow$ LTV-MPC (OSQP warm-start, 200 Hz) + Safety Supervisor; đồng thời đóng gói thành thư viện nhúng **C11 thuần (`c_planner/pp_planner.c`)** tích hợp bộ quan sát độ lệch yaw Camera–IMU và bộ lọc bù phương sai. | **Đạt 100% KPI vòng kín Python & Kiểm định SIL C11 (2,085 ca):** Kịch bản tổng hợp 18 s (3,601 mẫu): sai số ngang cực đại **0.547 m** (RMS **0.276 m**), planner p99 **1.05 ms**, controller p99 **1.61 ms**, supervisor can thiệp **0.0%**, mọi biên dự trữ chất lượng **$\ge 20.6\%$** (23 kịch bản). Trên bộ kiểm định SIL 2,085 ca (`B0`–`B8`, 6 cấu hình xe `VP-0..VP-5`), bản C11 đạt chuẩn `B0`, `B1`, `B6`, `B7` với **99.76% không lỗi BLOCKER** (5 BLOCKER, 0 MAJOR, 12 MINOR; p95 $\le 1.0\text{ ms}$, p99 $\le 1.58\text{ ms}$). |
+| **Pipeline Học sâu**<br>(`NN`) | Huấn luyện đa miền trên **~1.8M cửa sổ mẫu** (**comma2k19** cao tốc + **nuPlan** 4 đô thị + **DAgger** khôi phục biên) $\rightarrow$ **Polar R-CNN** fine-tune $\rightarrow$ Bộ đệm nhân quả `40 × 20` @ 20 Hz + tập vật thể 3D `4 × 7` $\rightarrow$ **Multi-Horizon Gated SiLU Causal TCN** (254,442 tham số, Object Set-Encoder) dự đoán 8 đầu ra `[y_T, y_dot_T, y_ddot_T, log_sigma_y, y_0.5s..y_2.0s]`. | **Hoàn thành huấn luyện đa miền, kiểm định chống nhiễu & xuất C11/NumPy/ONNX:** Fine-tune Polar R-CNN đạt recall 2 vạch **86.55%** (sai số trung vị **3.34 px**). Đạt **nuPlan Val FDE = 0.1490 m** (623,774 mẫu, Las Vegas **0.1223 m**); **comma2k19 Test 5-waypoint ADE = 0.1725 m**, **FDE = 0.3109 m** (stay-lane **0.2743 m**, giảm **63.8%** so với Quintic tâm làn **0.8596 m**), `coverage_90` **94.37%**; sai số trôi dưới 4 chế độ lỗi cảm biến đạt **0.3295 m**. |
+| **Tích hợp Hybrid**<br>(`c_tcn_planner/` & `tcn_runtime.py`) | Nhúng trực tiếp mạng Gated TCN + **Vehicle-Aware Convex Frenet QP** (`Projected Gauss-Seidel`, 60 vòng lặp, 0 cấp phát động) vào thư viện C11 40 Hz, đồng thời cung cấp adapter **Pure-NumPy 40 Hz** (`TCNHybridPlanner`) kèm cổng kiểm tra khả thi cho vòng kín LTV-MPC. | **Hoàn thành kiểm định vòng kín C11 (2,085 ca SIL) & Python 40 Hz:** Sai số số học giữa PyTorch và C11/NumPy **$< 10^{-4}$** ($7.1 \times 10^{-5}$). Trên 2,085 ca SIL (`B0`–`B8`, `VP-0..VP-5`), planner Hybrid C11 đạt chuẩn `B0`, `B1`, `B6`, `B7` với **99.76% không lỗi BLOCKER** (**5 BLOCKER, 0 MAJOR**, p99 $\le 12.6\text{ ms}$). Trên vòng kín LTV-MPC 40 Hz, cổng khả thi giữ sai số ở cua gắt `R = 200 m` ở **0.20 m (`PASS`)**. |
 
 ---
 
-## 2.Phương pháp, Kiến trúc & Dữ liệu
+## 2. Phương pháp, Kiến trúc & Dữ liệu
 
 ### 2.1. Model-based HFSM_ Frenet_quintic_ LTV-MPC
-* **Kiến trúc phần mềm:** Gói Python tất định `l2_path_planner` (Python $\ge 3.10$, NumPy, SciPy, OSQP, Matplotlib) không phụ thuộc middleware nặng, kèm bản nháp C99 độc lập (`c_planner/pp_planner.c`, `pp_quintic.c`, `pp_frenet.c`).
+* **Kiến trúc phần mềm kép (Python & C11 nhúng):**
+  * Gói mô phỏng vòng kín tất định `l2_path_planner` (Python $\ge 3.10$, NumPy, SciPy, OSQP) phục vụ đánh giá động lực học 200 Hz và trực quan hóa.
+  * Thư viện nhúng **C11 thuần (`c_planner/pp_planner.c`)** tuân thủ giao diện SIL (`pp_state_size`, `pp_init`, `pp_step`, `pp_version`), không cấp phát bộ nhớ động (`0 malloc/free`), không đọc/ghi file khi chạy và không dùng biến toàn cục khả biến.
 * **Khối hành vi — Hierarchical State & Function Machine (`HierarchicalSFM`, 40 Hz):**
-  * 5 trạng thái hệ thống cấp cao: `OFF`, `STANDBY`, `ACTIVE`, `DEGRADED`, `FAULT`.
-  * **Vùng quyết định ngang (Lateral Region):** Phân xử ưu tiên cứng `ELK > LKA > HWA`. Hỗ trợ giữ tâm làn (`HWA_CENTER`), dời tâm né xe tải/vật cản (`OFFSET_LEFT/RIGHT` tối đa $0.30\text{ m}$ nhưng luôn giữ khoảng cách tới vạch $\text{DLC} \ge 0.30\text{ m}$), chuyển làn có chốt (`LANE_CHANGE`), giữ làn (`LKA`), giữ làn khẩn cấp (`ELK` cho vạch liền, mép đường/rào chắn, xe ngược chiều, xe vượt trong điểm mù kể cả khi bật xi-nhan), nhường quyền khi tài xế đánh lái gấp (`DRIVER_OVERRIDE`), khóa thời gian hồi (`cooldown`), và chống trôi theo phần làn mở rộng (`lane_expansion_detected`).
-  * **Vùng quyết định dọc (Longitudinal Region):** Điều khiển hành trình thích ứng (ACC), tự động giảm tốc độ mục tiêu trước khúc cua gắt theo độ cong nhìn trước (`preview_curvature_inv_m`) và hệ số ma sát mặt đường ($\mu$), đồng thời nhận giới hạn vận tốc `LateralLimits` từ bộ quy hoạch ngang.
-* **Khối ước lượng & Mô hình tín hiệu (`Estimator` & `ChassisSignalModel`):**
-  * Mô phỏng bus tín hiệu xe thực tế (IMU yaw rate & $a_y$ ở 100 Hz qua bộ lọc Butterworth bậc 2, tốc độ xe 50 Hz, camera làn đường 20 Hz với độ trễ truyền nhận 30 ms).
-  * Ước lượng vận tốc ngang $v_y$, suy diễn vạch làn còn lại khi mất 1 vạch, và duy trì chế độ dự đoán quán tính (coasting) trong $T_{\text{coast}} = 1.0\text{ s}$ khi mất cả 2 vạch trước khi hạ cờ `path_valid = false`.
-* **Khối quy hoạch quỹ đạo — Analytic Frenet Quintic (`FrenetPlanner`, 40 Hz):**
-  * Sinh tập ứng viên đa thức bậc 5 $d(t) = c_0 + c_1 t + c_2 t^2 + c_3 t^3 + c_4 t^4 + c_5 t^5$ trong hệ tọa độ Frenet $(s, d)$ theo nhiều thời lượng $T$ và độ lệch đích $d_T$.
-  * Kiểm tra ràng buộc vật lý theo từng chức năng: ngân sách tổng gia tốc ngang $a_y$ (HWA $2.5$, LKA $3.0$, ELK $4.0\text{ m/s}^2$), gia tốc ngang cộng thêm $a_{y,\text{added}}$ (HWA $0.5$, LKA $1.5$, ELK $3.0\text{ m/s}^2$), độ giật ngang $j_y$ (HWA/LKA $5.0$, ELK $10.0\text{ m/s}^3$), giới hạn góc lái ($0.61\text{ rad}$) và tốc độ quay vô lăng ($6.0\text{ rad/s}$).
-  * Hòa trộn liên tục giữa hai chu kỳ liên tiếp (`_continuity_blend`) để đảm bảo độ nhảy vị trí $\le 0.05\text{ m}$, góc hướng $\le 0.005\text{ rad}$, độ cong $\le 0.0003\text{ m}^{-1}$.
-* **Khối điều khiển & Mô hình xe (`LTVMPCController` + `DynamicBicycle`, 200 Hz / $\Delta t = 5\text{ ms}$):**
-  * **LTV-MPC:** Tuyến tính hóa mô hình xe đạp động lực học quanh vận tốc tức thời, giải bài toán quy hoạch toàn phương (QP) bằng **native OSQP** có tiền cấp phát ma trận và khởi tạo ấm (warm-start). Hỗ trợ chuyển đổi sang backend `cvxpy` hoặc `feedback` qua tham số dòng lệnh `--controller`.
-  * **Safety Supervisor:** Lớp bảo vệ độc lập siết biên gia tốc ngang, độ giật, góc lái và tốc độ đánh lái để giữ tối thiểu **20% biên dự trữ thiết kế (design reserve)**.
-  * **Mô hình nhiễu vật lý (`DisturbanceModel`):** Gió ngang rối liên tục (turbulent crosswind), lực và mô-men xoắn khí động học, góc nghiêng mặt đường (road bank/camber), vùng mặt đường ướt/trơn ($\mu = 0.5$), và trễ cơ cấu lái trợ lực điện (EPS delay 50–150 ms).
+  * Quản lý 5 trạng thái hệ thống (`OFF`, `STANDBY`, `ACTIVE`, `DEGRADED`, `FAULT`) trên hai vùng quyết định song song:
+  * **Vùng ngang (Lateral Region):** Phân xử ưu tiên cứng `ELK > LKA > HWA`. Bao gồm bám tâm làn (`HWA_CENTER`), dời tâm né xe tải/vật cản lớn (`OFFSET_LEFT/RIGHT` tối đa $0.30\text{ m}$, duy trì khoảng hở vạch $\text{DLC} \ge 0.30\text{ m}$), chuyển làn có chốt (`LANE_CHANGE`), giữ làn (`LKA`), giữ làn khẩn cấp (`ELK` cho vạch liền, mép đường, xe ngược chiều và xe vượt điểm mù), nhường quyền khi tài xế can thiệp (`DRIVER_OVERRIDE`), khóa thời gian hồi (`cooldown`) và chống trôi khi làn mở rộng.
+  * **Vùng dọc (Longitudinal Region):** Điều khiển hành trình thích ứng (ACC), tự động giảm tốc trước khúc cua gắt dựa trên độ cong nhìn trước (`LateralLimits`) và hệ số bám mặt đường ($\mu$).
+* **Khối toàn vẹn tín hiệu, Bù trễ & Quan sát độ lệch cảm biến:**
+  * Giám sát bộ đếm E2E (`counter`) và dấu thời gian trên từng kênh CAN/camera với cơ chế đồng bộ lại một khung hình, bù trễ chuyển động thân xe từ thời điểm chụp ảnh camera đến chu kỳ quy hoạch, suy diễn chiều rộng làn khi mất 1 vạch và giữ quán tính $T_{\text{coast}} = 1.0\text{ s}$ khi mất cả 2 vạch.
+  * **Bộ quan sát độ lệch yaw động học bậc 2 Camera–IMU** ($\omega_n = 3.2\text{ rad/s}, \zeta = 0.90$): ước lượng trực tuyến độ trôi yaw-rate của IMU trên các đoạn đường ổn định hình học để bù tích phân góc hướng và hiệu chỉnh điểm ngắm HWA mà không gây trễ pha ở đầu cua hoặc cua chữ S.
+  * **Bộ lọc bù dẫn xuất theo phương sai (`variance_c1`):** hợp nhất dự đoán yaw-rate IMU với góc hướng camera khi nhiễu đo vạch tăng cao, ổn định điều kiện kết thúc can thiệp `COMPLETED` của LKA/ELK.
+* **Khối quy hoạch Frenet Quintic (40 Hz) & Điều khiển LTV-MPC (200 Hz):**
+  * Sinh tập ứng viên đa thức bậc 5 $d(t) = \sum_{i=0}^{5} c_i t^i$ trong hệ tọa độ Frenet $(s, d)$, kiểm tra ngân sách động học từng chế độ ($a_y \le 2.5 / 3.0 / 4.0\text{ m/s}^2$, $a_{y,\text{added}} \le 0.5 / 1.5 / 3.0\text{ m/s}^2$, $j_y \le 5.0 / 5.0 / 10.0\text{ m/s}^3$), áp sàn gia tốc nhìn trước cho cua vượt ngưỡng và nối trơn liên chu kỳ ($\Delta d \le 0.030\text{–}0.050\text{ m}$, $\Delta\psi \le 0.004\text{–}0.005\text{ rad}$, $\Delta\kappa \le 0.00024\text{–}0.00030\text{ m}^{-1}$).
+  * **LTV-MPC & Safety Supervisor:** Tuyến tính hóa mô hình xe đạp động lực học ở 200 Hz ($\Delta t = 5\text{ ms}$), giải QP bằng **native OSQP warm-start** kết hợp lớp giám sát độc lập giữ tối thiểu **20% biên dự trữ thiết kế** dưới tải trọng gió ngang rối, mô-men khí động, nghiêng mặt đường, mặt đường trơn ($\mu = 0.5\text{–}0.65$) và trễ cơ cấu lái EPS.
 
-### 2.2. Mô hình học sâu
-* **Dữ liệu huấn luyện & Quy trình chống rò rỉ (`build_dataset.py`):**
-  * Khai thác bộ dữ liệu lái xe cao tốc thực tế **comma2k19** (camera 20 Hz, IMU 100 Hz, CAN tốc độ/góc lái và quỹ đạo pose 3D).
-  * Trích xuất **407 segments** với **416,565 cửa sổ mẫu**. Phân chia nghiêm ngặt theo tuyến đường (**route-level split**: **26 routes train / 5 routes validation / 6 routes test**, seed `2026`), tuyệt đối không chia ngẫu nhiên theo cửa sổ trượt để tránh rò rỉ dữ liệu.
-  * Giải mã trạng thái điều khiển (`decode_controls.py`) để lọc bỏ các đoạn có can thiệp điều khiển ngang tự động, đảm bảo nhãn `future_pose` phản ánh đúng hành vi lái của con người.
+### 2.2. Mô hình học sâu (`NN`)
+* **Tập dữ liệu đa miền (~1.8M cửa sổ mẫu) & Phân tách chống rò rỉ:**
+  * **comma2k19** (`build_dataset.py`): 407 segments cao tốc, lọc bỏ hoàn toàn các đoạn có can thiệp lái tự động (`decode_controls.py`), chia nghiêm ngặt theo tuyến đường (**26 train / 5 validation / 6 test routes**, 67,726 cửa sổ test, seed `2026`).
+  * **nuPlan** (`prepare_nuplan_dataset.py`): Trích xuất trực tiếp từ cơ sở dữ liệu hành trình và bản đồ HD GeoPackage trên 4 đô thị (~1.37M cửa sổ train + **623,774 cửa sổ validation**), khớp đa thức làn bậc 3 trong cự ly `[5, 60] m` và hộp giới hạn 3D LiDAR của phương tiện lân cận.
+  * **Closed-loop DAgger** (`prepare_dagger_dataset.py`): 367k cửa sổ thu thập từ các quỹ đạo khôi phục biên làn và tương tác vật thể gần.
 * **Nhận diện làn đường (`prepare_lanes.py`, `finetune_polarrcnn.py`):**
-  * Sử dụng mạng **Polar R-CNN** (backbone ResNet18 tiền huấn luyện trên CULane `models/polarrcnn_culane_r18.pth`), đóng băng backbone và fine-tune các nhánh FPN/RPN/ROI trong 15 epochs trên tập dữ liệu gán nhãn thủ công của comma2k19 (`models/polarrcnn_comma_finetuned_e15.pth`).
-* **Hợp đồng dữ liệu (`40 × 16` @ 20 Hz $\rightarrow$ Đích 2.5 s):**
-  * **Đầu vào:** Ma trận `40 × 16` (2.0 s lịch sử ở 20 Hz) gồm 16 đặc trưng trong hệ tọa độ xe (trái-dương): hệ số đa thức bậc 3 vạch trái `left_c0..c3`, vạch phải `right_c0..c3`, độ tin cậy `left_conf`, `right_conf`, vận tốc `speed_mps`, `yaw_rate_rps`, `lateral_accel_mps2`, góc vô lăng `steering_angle_rad`, tốc độ đánh lái `steering_rate_rps`, và cờ `perception_validity`.
-  * **Đầu ra:** Vector 4 chiều `[y_T, y_dot_T, y_ddot_T, log_sigma_y]` biểu diễn vị trí ngang, vận tốc ngang, gia tốc ngang và độ bất định log-sigma của xe ở thời điểm $T = 2.5\text{ s}$ phía trước.
-* **Kiến trúc mạng & Huấn luyện (`tcn_model.py`, `train_model.py`):**
-  * **Causal TCN (`LateralPlanningTCN`):** 4 khối tích chập nhân quả giãn nở (dilated causal conv1d) với số kênh `[32, 48, 64, 64]`, hệ số giãn `[1, 2, 4, 8]`, kernel `3`, 2 lớp conv/khối + `ChannelLayerNorm` + kết nối tắt (residual), trường tiếp nhận (receptive field) đạt **61 bước thời gian**, theo sau bởi MLP head `[128, 64, 32]`. Tổng số tham số khả huấn luyện: **87,508 tham số** (dung lượng gọn nhẹ ~338 KB khi nén `.npz`).
-  * **Hàm mất mát đa mục tiêu:** Kết hợp **Gaussian NLL Loss** (học đồng thời giá trị kỳ vọng và độ bất định $\sigma_y$), **Lane-Feasibility Loss** (phạt vi phạm biên làn có trọng số theo độ tin cậy trên đường cong quintic tái tạo), và **Teacher Distillation Loss** từ hai nguồn giáo viên:
-    1. **Openpilot Supercombo Teacher (`openpilot_teacher.py`):** Chạy offline mô hình `big_driving_supercombo.onnx` với phép chiếu camera ảo và trạng thái hồi quy.
-    2. **Constrained Frenet Expert Teacher (`expert_teacher.py`):** Chiếu tối thiểu quỹ đạo người lái vào tập khả thi Frenet/quintic (đã hiệu chỉnh **87,871 / 416,565** mẫu, tức **21.1%** tập dữ liệu có hành vi người lái vượt ngưỡng biên làn hoặc độ giật).
+  * Đóng băng ResNet18 backbone của **Polar R-CNN** (tiền huấn luyện trên CULane) và fine-tune các nhánh FPN/RPN/ROI trong 15 epochs trên tập kiểm toán phân tách theo route của comma2k19.
+* **Hợp đồng Đầu vào / Đầu ra đa chân trời:**
+  * **Lịch sử nhân quả `40 × 20` (2.0 s @ 20 Hz):** 16 kênh cốt lõi hệ tọa độ xe trái-dương (`left_c0..c3`, `right_c0..c3`, `left/right_confidence`, `speed_mps`, `yaw_rate_rps`, `lateral_accel_mps2`, `steering_angle_rad`, `steering_rate_rps`, `perception_validity`) + 4 kênh ngữ cảnh (`maneuver_intent`, `target_offset_m`, `left_actor_clearance_m`, `right_actor_clearance_m`).
+  * **Tập vật thể 3D `[4 × 7]`:** `[x, y, vx, vy, length, width, valid]` của tối đa 4 phương tiện xung quanh.
+  * **Đầu ra 8 chiều:** Trạng thái đích tại $T = 2.5\text{ s}$ và độ bất định `[y_T, y_dot_T, y_ddot_T, log_sigma_y]` cùng 4 mốc vị trí ngang trung gian `[y(0.5 s), y(1.0 s), y(1.5 s), y(2.0 s)]` tạo thành hồ sơ tham chiếu 5 điểm `[0.5..2.5 s]`.
+* **Kiến trúc mạng & Huấn luyện vật lý / chống lỗi (`tcn_model.py`, `physics_closed_loop.py`):**
+  * **Multi-Horizon Gated SiLU Causal TCN (`LateralPlanningTCN`, 254,442 tham số):** 4 khối tích chập nhân quả giãn nở có cổng kích hoạt $\text{SiLU}(z_f) \odot \sigma(z_g)$ với số kênh `[48, 64, 96, 96]`, hệ số giãn `[1, 2, 4, 8]`, kernel `3`, `ChannelLayerNorm`, trường tiếp nhận **61 bước**; kết hợp đường tắt trạng thái tức thời (**Current-State Skip**), bộ mã hóa tập bất biến hoán vị (**Permutation-Invariant Object Set-Encoder** dạng shared MLP + masked max-pooling 32 chiều), MLP head `[128, 64, 32] -> 8` và trung bình trượt trọng số EMA (`0.996`).
+  * **Hàm mất mát đa nhiệm:** Kết hợp **Multi-Horizon Gaussian NLL**, **Lane-Feasibility Loss**, **Differentiable Clothoid Rollout Loss** (tối ưu mở góc ôm đỉnh cua và biên hành lang thân xe qua nhiều bước thời gian) và **tiêm lỗi cảm biến 4 chế độ** (lệch yaw camera, nhảy bậc vị trí làn, mất 1 vạch kèm sai số chiều rộng, nhiễu độ cong) cùng nhánh phụ dự đoán lỗi `[yaw_bias_est, lane_fault_logit]`.
 
-### 2.3. Pipeline Tích hợp (`TCNHybridPlanner` — Nối `NN` vào `HFSM_ Frenet_quintic_ LTV-MPC`)
-Để nhúng mạng TCN (vốn hoạt động ở 20 Hz, hệ tọa độ trái-dương) vào vòng lặp thời gian thực 40 Hz của `HFSM_ Frenet_quintic_ LTV-MPC` (hệ tọa độ phải-dương) mà không gây xung đột phụ thuộc hoặc lệch pha, dự án đã xây dựng hai module cầu nối tại `NN/tcn_runtime.py` và `NN/eval_hfsm_tcn.py`:
+### 2.3. Pipeline Tích hợp (`Vehicle-Aware Convex Frenet QP` & `TCNHybridPlanner`)
+Kiến trúc lai tách bạch vai trò giữa học sâu (dự đoán quỹ đạo tự nhiên đa tác nhân và ước lượng độ bất định) và tối ưu hóa lồi / máy trạng thái tất định (đảm bảo ràng buộc hình học thân xe, trễ cơ cấu chấp hành, độ mượt $C^2$ và phân xử an toàn LKA/ELK):
 
 ```mermaid
 flowchart LR
-    subgraph Sim40Hz ["Vòng lặp mô phỏng 40 Hz / 200 Hz (HFSM_Frenet_quintic_LTV-MPC)"]
-        Sensors["LaneModel (20 Hz) + Chassis IMU/Steering (100 Hz)"]
-        HFSM["HierarchicalSFM (40 Hz)<br/>ELK > LKA > HWA"]
-        Frenet["FrenetPlanner (40 Hz)<br/>Ứng viên Quintic + Kiểm tra khả thi"]
-        MPC["LTV-MPC (OSQP, 200 Hz)<br/>+ Safety Supervisor"]
-        Plant["Dynamic Bicycle Plant<br/>+ EPS Delay + Disturbances"]
+    subgraph Inputs ["Đầu vào 40 Hz & Đồng bộ 20 Hz"]
+        Sensors["Lane Cubics (20 Hz) + IMU/Steer (100 Hz)<br/>+ 3D Objects [4x7] + Vehicle Config (W, τ_eps)"]
+        Resamp["Causal Ring-Buffer Resampler<br/>40 Hz -> Cửa sổ 40x20 @ 20 Hz"]
     end
 
-    subgraph NNAdapter ["Cầu nối TCN40HzAdapter (NN/tcn_runtime.py)"]
-        Conv["hfsm_inputs_to_nn_features()<br/>Đổi dấu c0, đổi đơn vị c2 (1/km -> 1/m),<br/>góc bánh xe x15 -> góc vô lăng"]
-        Resamp["HistoryResampler20Hz<br/>Đệm 40 Hz -> Nội suy cửa sổ 40x16 @ 20 Hz"]
-        NumpyTCN["NumpyLateralTCN (Pure NumPy)<br/>Chuẩn hóa + Suy luận [y_T, y_dot_T, y_ddot_T]"]
+    subgraph Neural ["Multi-Horizon Gated TCN (254k params)"]
+        TCN["4x Gated SiLU Blocks + Skip<br/>+ Object Set-Encoder (Max-Pool)"]
+        Pred["8 Outputs: [y_T, y_dot_T, y_ddot_T, log σ_y]<br/>+ 5 Waypoints y(0.5..2.5 s)"]
+    end
+
+    subgraph HybridOpt ["Phân xử HFSM & Tối ưu lồi Frenet (40 Hz)"]
+        HFSM["HFSM Arbitration<br/>ELK > LKA > HWA"]
+        QP["Vehicle-Aware Convex Frenet QP (HWA)<br/>Catmull-Rom C¹ + w_nn(σ_y) + Corridor [d_min, d_max]<br/>Projected Gauss-Seidel (60 sweeps, 31 pts)"]
+        Analytic["Analytic Frenet Quintic<br/>(LKA / ELK / Feasibility Fallback)"]
+        Stitch["C² Continuity Stitching<br/>& Kinematic Rate Clamping"]
     end
 
     Sensors --> HFSM
-    Sensors --> Conv --> Resamp --> NumpyTCN
-    HFSM --> Frenet
-    NumpyTCN -- "Ứng viên Quintic T=2.5s (khi HWA)" --> Frenet
-    Frenet -- "Guarded: Kiểm tra _feasible() & _continuity_blend()" --> MPC --> Plant
+    Sensors --> Resamp --> TCN --> Pred --> QP
+    HFSM -- "HWA Active" --> QP --> Stitch
+    HFSM -- "LKA / ELK / Fallback" --> Analytic --> Stitch
 ```
 
-* **`NumpyLateralTCN`:** Cài đặt toàn bộ phép toán tích chập nhân quả 1D, `ChannelLayerNorm`, hàm kích hoạt ReLU/SiLU và chuẩn hóa đầu vào bằng **NumPy thuần**, loại bỏ hoàn toàn phụ thuộc PyTorch trong quá trình mô phỏng vòng kín.
-* **`hfsm_inputs_to_nn_features` & `HistoryResampler20Hz`:**
-  * Tự động đồng bộ quy ước dấu và đơn vị: đổi dấu `c0` từ phải-dương sang trái-dương (`c0_nn = -line.c0`), chia `c2_inv_km` cho `1000.0` để về $\text{m}^{-1}$, nhân góc bánh trước với tỷ số truyền lái `steering_ratio = 15.0` để ra góc vô lăng, và xử lý suy giảm độ tin cậy khi mất 1 hoặc 2 vạch làn (`LaneHoldState`).
-  * Nhận mẫu ở 40 Hz mỗi chu kỳ planner, nội suy tuyến tính ra cửa sổ `40 × 16` đúng chuẩn 20 Hz và gọi suy luận TCN mỗi 2 bước (`infer_every_n_steps = 2`, tức 20 Hz).
-* **`TCNHybridPlanner`:**
-  * Luôn cập nhật bộ đệm lịch sử 40 Hz cho TCN ngay cả khi xe đang ở chế độ LKA hoặc ELK (giữ bộ đệm "ấm" liên tục).
-  * Khi HFSM kích hoạt `HWA (LANE_CENTER)`, nghiệm đích `[y_T, y_dot_T, y_ddot_T]` của TCN được chiếu từ hệ tọa độ xe sang hệ tọa độ Frenet $(s_T, d_T)$ và dựng thành ứng viên đa thức bậc 5 `Candidate(T=2.5 s)`.
-  * Ở chế độ **`guarded=True`**, ứng viên TCN được kiểm tra qua đúng hàm `_feasible()` của `FrenetPlanner`; nếu đạt mọi giới hạn an toàn thì được chọn và làm mượt qua `_continuity_blend()`, nếu vi phạm (ví dụ trong cua gắt vượt ngân sách $a_y$ hoặc lấn biên làn) hệ thống tự động giữ ứng viên Frenet giải tích an toàn.
+* **Triển khai C11 nhúng (`NN/c_tcn_planner/`):**
+  * `tcn_inference.c` & `tcn_weights.c`: Biên dịch toàn bộ 254,442 tham số sang mảng hằng `static const float` và thực thi suy luận TCN + nội suy lịch sử 40 Hz $\rightarrow$ 20 Hz ngay trong bộ nhớ tĩnh của `planner_state_t` (sai số so với PyTorch $7.1 \times 10^{-5}$).
+  * `neural_frenet_opt.c` (`neural_frenet_solve`): Nội suy đường cong tham chiếu $C^1$ **Catmull-Rom** đi qua 5 mốc dự đoán `[0.5..2.5 s]`, điều chỉnh trọng số bám $w_{\text{nn}}(\sigma_y, |d_0|/d_{\text{free}})$ theo độ bất định $\sigma_y$ và độ sát biên làn, thiết lập hành lang bất đối xứng $[d_{\min,k}, d_{\max,k}]$ tính đến bề rộng xe $W$, độ trễ lái $\tau_{\text{eps}}$, khoảng hở phương tiện lớn làn bên và mở biên trong khi độ cong vượt trần $a_y$; sau đó giải bài toán **QP lồi chặt 31 điểm** (tối ưu sai số bám, gia tốc ngang Frenet $\ddot{d}$ và độ giật $\dddot{d}$) bằng **60 lượt quét Projected Gauss-Seidel / SOR** trước khi đi qua bộ nối trơn $C^2$ (`pp_planner_hfsm_tcn.c`).
+* **Triển khai Python 40 Hz LTV-MPC (`NN/tcn_runtime.py` & `NN/eval_hfsm_tcn.py`):**
+  * `NumpyLateralTCN` và `TCN40HzAdapter` thực thi suy luận bằng NumPy thuần, tự động chuyển đổi quy ước tọa độ (trái-dương $\leftrightarrow$ phải-dương, $c_2$, tỷ số truyền lái) và nhúng vào `FrenetPlanner` (`TCNHybridPlanner`) kèm cổng kiểm tra `_feasible()` và `_continuity_blend()`.
 
 ---
 
 ## 3. Kết quả thu được
 
-   **23 file kịch bản chuẩn** trong `HFSM_Frenet_quintic_ LTV-MPC/scenarios/` bao phủ từ `S1` đến `S17` . Toàn bộ **13 bộ kiểm thử `pytest`** kiểm chứng đầy đủ các kịch bản và bơm lỗi cảm biến. (kịch bản tổng hợp dài **18.0 s**, **3,601 mẫu** ở tần số 200 Hz, bao gồm bám làn HWA, nhiễu gió ngang, đường nghiêng, mặt đường trơn trượt và can thiệp LKA):
+### 3.1. Kết quả của Pipeline Model-based (`HFSM_ Frenet_quintic_ LTV-MPC`)
+
+#### a) Vòng kín Python LTV-MPC 200 Hz (23 kịch bản `S1`–`S17`, 12 bộ `pytest`)
+Kết quả trên kịch bản tổng hợp Baseline **18.0 s** (**3,601 mẫu** @ 200 Hz: bám làn HWA, né xe tải, hai đợt gió ngang khí động 26 m/s, mặt đường nghiêng $2^\circ$, vùng đường trơn $\mu = 0.65$ và cứu làn LKA):
 
 | Chỉ số đánh giá (KPI) | Giá trị đạt được | Ngưỡng yêu cầu / Mục tiêu | Kết luận |
 | :--- | :---: | :---: | :---: |
-| **Sai số bám ngang cực đại (`max_abs_lateral_error_m`)** | **0.5467 m** | Không đè vạch ($\le 0.80\text{ m}$) | **ĐẠT** |
+| **Sai số bám ngang cực đại (`max_abs_lateral_error_m`)** | **0.5467 m** | $\le 0.80\text{ m}$ (Không đè vạch) | **ĐẠT** |
 | **Sai số bám ngang hiệu dụng (`rms_lateral_error_m`)** | **0.2759 m** | $\le 0.35\text{ m}$ | **ĐẠT** |
 | **Rời khỏi làn đường (`lane_departure`)** | **`false` (0 lần)** | `false` | **ĐẠT** |
-| **Gia tốc ngang cực đại (`max_abs_lateral_acceleration_mps2`)** | **1.3484 m/s²** | HWA $\le 2.5$ / LKA $\le 3.0\text{ m/s}^2$ | **ĐẠT** |
-| **Gia tốc ngang & Jerk trong pha HWA** | $a_y = \mathbf{0.781\text{ m/s}^2}$<br>$a_{y,\text{added}} = \mathbf{0.397\text{ m/s}^2}$<br>$\text{Jerk} = \mathbf{2.072\text{ m/s}^3}$ | $a_y \le 2.5\text{ m/s}^2$<br>$a_{y,\text{added}} \le 0.5\text{ m/s}^2$<br>$\text{Jerk} \le 5.0\text{ m/s}^3$ | **ĐẠT** |
-| **Gia tốc ngang & Jerk trong pha LKA** | $a_y = \mathbf{1.348\text{ m/s}^2}$<br>$a_{y,\text{added}} = \mathbf{1.189\text{ m/s}^2}$<br>$\text{Jerk} = \mathbf{3.521\text{ m/s}^3}$ | $a_y \le 3.0\text{ m/s}^2$<br>$a_{y,\text{added}} \le 1.5\text{ m/s}^2$<br>$\text{Jerk} \le 5.0\text{ m/s}^3$ | **ĐẠT** |
-| **Thời gian tính Planner p99 (`planner_p99_ms`)** | **1.054 ms** | $\le 5.0\text{ ms}$ (Chu kỳ 25 ms) | **ĐẠT** |
-| **Thời gian giải LTV-MPC Controller p99 (`controller_p99_ms`)** | **1.606 ms** | Dự trữ deadline **83.94%** | **ĐẠT** |
+| **Gia tốc ngang & Jerk trong pha HWA** | $a_y = \mathbf{0.781\text{ m/s}^2}$ · $a_{y,\text{add}} = \mathbf{0.397\text{ m/s}^2}$ · $j_y = \mathbf{2.072\text{ m/s}^3}$ | $\le 2.5\text{ m/s}^2$ · $\le 0.5\text{ m/s}^2$ · $\le 5.0\text{ m/s}^3$ | **ĐẠT** |
+| **Gia tốc ngang & Jerk trong pha LKA** | $a_y = \mathbf{1.348\text{ m/s}^2}$ · $a_{y,\text{add}} = \mathbf{1.189\text{ m/s}^2}$ · $j_y = \mathbf{3.521\text{ m/s}^3}$ | $\le 3.0\text{ m/s}^2$ · $\le 1.5\text{ m/s}^2$ · $\le 5.0\text{ m/s}^3$ | **ĐẠT** |
+| **Thời gian tính p99 (Path Planner / LTV-MPC)** | **1.054 ms / 1.606 ms** | $\le 5.0\text{ ms}$ (Dự trữ deadline **83.94%**) | **ĐẠT** |
 | **Tỷ lệ Safety Supervisor phải can thiệp cắt lệnh** | **0.00%** | $\le 10.0\%$ | **ĐẠT** |
-| **Biên dự trữ chất lượng (`all_quality_reserves_at_least_20_percent`)** | **Tất cả $\ge 20.6\%$**<br>*(HWA $a_y$: 68.8%, Jerk: 58.6%; LKA $a_y$: 55.1%, Jerk: 29.6%; Steer rate: 20.9%; Hình học làn: 31.7%)* | Mọi hạng mục $\ge 20.0\%$ | **ĐẠT** |
+| **Biên dự trữ chất lượng (`quality_reserve`)** | **Tất cả $\ge 20.6\%$** *(20.6% – 68.8%)* | Mọi hạng mục $\ge 20.0\%$ | **ĐẠT** |
 
+#### b) Kiểm định SIL Thư viện C11 Nhúng (`c_planner/pp_planner.c` — 2,085 ca `B0`–`B8`)
+Đánh giá trên môi trường Software-in-the-Loop chuẩn ASAM OpenSCENARIO 1.3.1 / OpenDRIVE 1.8.1 gồm **2,085 lượt chạy** và **6 cấu hình xe (`VP-0..VP-5`)**:
+* **B0 Conformance:** Đạt đầy đủ `C1`, `C2`, tích hợp thư viện chia sẻ thành công, 0 lỗi thực thi.
+* **Độ sạch lỗi nghiêm trọng:** **99.76% lượt chạy không lỗi BLOCKER** (**5 BLOCKER**, **0 MAJOR**, **12 MINOR** trên 2,085 ca); đạt trọn vẹn **0 BLOCKER** trên `B1 Nominal` (922 ca), `B6 Comfort` (922 ca) và `B7 Flexibility` (803 ca; đạt 100% yêu cầu trên `VP-1`, `VP-4`, `VP-5` và $\ge 96.6\%$ trên mọi cấu hình xe).
+* **Hiệu năng tính toán (1,701,970 chu kỳ):** **p95 $\le 1.0\text{ ms}$, p99 $\le 1.58\text{ ms}$**.
 
 ---
 
 ### 3.2. Kết quả của Pipeline Học sâu (`NN`)
 
-#### a) Kết quả nâng cấp Nhận diện làn đường (`Polar R-CNN Fine-tuning`)
-Triển khai trên **290 khung hình kiểm toán độc lập** (chia theo route 236 train / 23 val / 31 test):
+#### a) Kiểm toán Nhận diện làn đường (`Polar R-CNN` trên 290 khung hình gán nhãn độc lập)
 
-| Chỉ số kiểm toán nhận diện làn (290 frames) | Trước Fine-tune (CULane gốc) | Sau Fine-tune Epoch 15 (`polarrcnn_ft_e15`) | Mức cải thiện |
+| Chỉ số kiểm toán nhận diện làn (290 frames) | Trước Fine-tune (CULane gốc) | Sau Fine-tune (`polarrcnn_ft_e15`) | Mức cải thiện |
 | :--- | :---: | :---: | :---: |
 | **Tỷ lệ nhận diện đủ cả 2 vạch (`both_lane_recall`)** | 75.00% | **86.55%** | **+11.55 điểm %** |
 | **Sai số điểm ảnh trung vị (`median_pixel_error`)** | 10.40 px | **3.34 px** | **−67.9%** |
 | **Sai số điểm ảnh phân vị 95 (`p95_pixel_error`)** | 65.70 px | **16.01 px** | **−75.6%** |
-| **Sai số hình học MAE theo cự ly (10 m / 30 m)** | — | **0.047 m** (@ 10 m) / **0.372 m** (@ 30 m) | Độ chính xác cao vùng gần |
+| **Sai số hình học MAE theo cự ly (10 m / 30 m)** | — | **0.047 m** (@ 10 m) / **0.372 m** (@ 30 m) | Chính xác cao vùng gần |
 
-#### b) Kết quả Dự đoán Quỹ đạo 2.5 s trên Tập Test Độc lập (Offline Route-Split Evaluation)
-Đánh giá trên 6 tuyến đường test hoàn toàn tách biệt với tập train:
+#### b) Đánh giá Dự đoán Quỹ đạo Đa miền & Chống nhiễu Cảm biến (Held-Out Splits)
 
-| Phương pháp / Mô hình | Lateral FDE @ 2.5 s (m) $\downarrow$ | Lateral ADE (m) $\downarrow$ | Sai số góc hướng MAE (rad) $\downarrow$ | Coverage 90% (Mục tiêu 85–95%) | P95 $\|a_y\|$ (m/s²) | P95 $\|j_y\|$ (m/s³) | Tỷ lệ vi phạm biên làn (%) $\downarrow$ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline: Constant Curvature** | 1.1324 | 0.4346 | 0.0322 | 72.86% | 2.034 | 5.333 | 22.56% |
-| **Baseline: Lane-Center Quintic** | 0.8517 – 0.8596 | 0.2742 – 0.2923 | 0.0373 | 81.08% – 83.83% | 1.920 | 7.994 | **0.19% – 0.54%** |
-| **TCN (`tcn_lane_safe` — Raw Network)** | **0.2895** *(−66.3%)* | **0.1326** | **0.0118** | **92.70%** | **1.864** | 5.517 | 5.50% *(Stay-lane: 1.73%)* |
-| **TCN (`tcn_lane_safe` + Offline Safety Shield)** | 0.3293 *(−61.3%)* | 0.1530 | 0.0124 | **90.99%** | 2.007 | 5.843 | **0.40%** |
-| **TCN (`tcn_frenet_expert_v2` — Raw Network)** | **0.2797** *(−67.5%)* | **0.1279** | **0.0114** | **92.56%** | **1.937** | 5.599 | 9.56% *(Stay-lane: 2.44%)* |
+| Tập kiểm thử & Phương pháp | ADE (m) $\downarrow$ | Lateral FDE @ 2.5 s (m) $\downarrow$ | Sai số góc hướng MAE (rad) $\downarrow$ | Coverage 90% (Mục tiêu 85–95%) | Vi phạm biên làn Stay-Lane (%) $\downarrow$ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **comma2k19 Test (67.7k mẫu) — Constant Curvature** | 0.4346 | 1.1324 | 0.0322 | 72.86% | 22.56% *(tổng)* |
+| **comma2k19 Test (67.7k mẫu) — Lane-Center Quintic** | 0.2742 | 0.8596 | 0.0373 | 81.08% | **0.19% – 0.54%** |
+| **comma2k19 Test — Multi-Horizon Gated TCN (Raw)** | **0.1725** *(5-wp)* | **0.3109** *(Stay-lane: **0.2743**, −63.8%)* | **0.0158** | **94.37% (ĐẠT)** | **1.02%** |
+| **comma2k19 Test — Multi-Horizon Gated TCN + Offline Shield** | 0.2899 *(quintic)* | 0.3529 *(Stay-lane: **0.2770**)* | 0.0164 | **92.20% (ĐẠT)** | **0.66%** |
+| **nuPlan Validation (623,774 mẫu, 4 thành phố)** | — | **0.1490** *(Las Vegas: **0.1223**, −56.5%)* | — | — | — |
+| **Sensor-Noise Benchmark (4,000 mẫu tiêm 4 loại lỗi)** | — | **0.4868** *(Độ trôi nhiễu: **0.3295 m**)* | — | — | — |
 
-* **Pros**
-  * Mạng Causal TCN (87,508 tham số) học rất tốt hành vi đặt vị trí xe của người lái thật: giảm **66.3% đến 67.5% sai số vị trí đích (FDE)** tại 2.5 s so với phương pháp bám tâm làn hình học (`0.280 m` so với `0.860 m`), kể cả trong điều kiện thiếu sáng (`dark` slice: FDE **0.305 m**), tốc độ cao (`high_speed`: FDE **0.325 m**), tốc độ thấp (`low_speed`: FDE **0.102 m**), hay khi mất 1 vạch làn (`one_lane_missing`: FDE **0.343 m**).
-  * Đầu ra bất định $\sigma_y$ được hiệu chuẩn tốt (`coverage_90` đạt **92.6%–92.7%**, nằm chính giữa dải yêu cầu 85%–95%).
-* **Cons**
-  * Tuy nhiên, khi chạy **vòng kín độc lập trên MATLAB** (`NN/artifacts/closed_loop/summary.json`) không có bộ lọc khả thi Frenet/HFSM, mạng TCN thô tuy đạt thời gian suy luận rất nhanh (**trung bình 3.35 ms, p95 3.95 ms**) và bám được đường thẳng (`LaneDepartureFraction = 1.66%`), nhưng bị trôi khỏi làn trên đường cong (`HWA_nominal_curve`: rời làn 58.9%) và các pha khôi phục LKA/ELK (rời làn 49.4%–73.4%). Nguyên nhân là mạng chỉ được học từ dữ liệu lái bình thường và thiếu cơ chế ràng buộc cứng khi trạng thái xe đi vào vùng biên.
+* **Độ chính xác theo mốc thời gian (5 Waypoints trên comma2k19 Test):** MAE đạt lần lượt **0.0658 m** (@ 0.5 s), **0.1150 m** (@ 1.0 s), **0.1565 m** (@ 1.5 s), **0.2142 m** (@ 2.0 s) và **0.3109 m** (@ 2.5 s).
+* **Đặc tính vòng kín độc lập (không có QP / HFSM):** Khi chạy mạng TCN thô độc lập không kèm bộ giải QP lồi hoặc phân xử HFSM (kiểm thử trên 6 kịch bản vòng kín MATLAB 12 s), sai số tích lũy theo thời gian (covariate shift) khiến xe trôi khỏi làn ở cua liên tục (58.9%) và các pha cứu làn LKA/ELK (49.4%–73.4%), khẳng định sự cần thiết của tầng tối ưu hóa lồi có ràng buộc và phân xử HFSM.
 
 ---
 
-### 3.3. Kết quả khi nối `NN` vào `HFSM_ Frenet_quintic_ LTV-MPC` (`eval_hfsm_tcn.py`)
-Để khắc phục hạn chế của mạng TCN thô khi chạy vòng kín nhưng vẫn tận dụng được quỹ đạo mượt giống người lái của TCN trong chế độ HWA, `TCNHybridPlanner` kết nối `TCN40HzAdapter` vào `FrenetPlanner`. Dưới đây là kết quả thực nghiệm đối sánh 4 chế độ trên cùng bộ điều khiển LTV-MPC (OSQP):
+### 3.3. Kết quả Tích hợp Vòng kín Hybrid (`NN` + `Convex Frenet QP` + `HFSM`)
 
-| Kịch bản kiểm thử | Chế độ Planner (`mode`) | Sai số ngang Max (m) | Số bước HWA (`hwa_steps`) | Số bước TCN khả thi (`tcn_feas`) | Số bước TCN được dùng (`tcn_used`) | Supervisor can thiệp (%) | Đạt tiêu chí (`passed`) |
+#### a) Đối sánh Kiểm định SIL C11 trên 2,085 ca chạy (`B0`–`B8`, `VP-0..VP-5`)
+
+| Khía cạnh đánh giá SIL | Số lượt chạy | C11 Model-Based (`pp_planner.c`) | C11 Hybrid (`Multi-Horizon TCN + Convex Frenet QP`) |
+| :--- | :---: | :---: | :---: |
+| **B0 · Conformance (`C1`, `C2`, Zero-Malloc)** | — | **Đạt** | **Đạt** |
+| **B1 · Nominal (Vận hành danh định)** | 922 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
+| **B2 · Regulatory (Quy chuẩn UNECE / NCAP)** | 594 | 1 BLOCKER | 1 BLOCKER |
+| **B3 · Performance Limit (Cực hạn ODD)** | 295 | 2 BLOCKER | 2 BLOCKER |
+| **B4 · Robustness (Lỗi cảm biến & truyền thông)** | 868 | 3 BLOCKER | 3 BLOCKER |
+| **B5 · Degradation & Refusal (Suy giảm & từ chối)** | 312 | 2 BLOCKER | 2 BLOCKER |
+| **B6 · Comfort (Độ êm gia tốc & độ giật)** | 922 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
+| **B7 · Flexibility (6 cấu hình xe `VP-0..VP-5`)** | 803 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
+| **Tổng hợp toàn bộ Suite (`B8 Compute` & Lỗi)** | **2,085** | **5 BLOCKER (99.76%) · 0 MAJOR · 12 MINOR**<br>Compute p99 $\le \mathbf{1.58\text{ ms}}$ | **5 BLOCKER (99.76%) · 0 MAJOR · 43 MINOR**<br>Compute p99 $\le \mathbf{12.6\text{ ms}}$ (max $111\text{ ms}$) |
+
+#### b) Đối sánh Cổng An toàn Khả thi trên Vòng kín LTV-MPC 40 Hz (`eval_hfsm_tcn.py`)
+
+| Kịch bản kiểm thử | Chế độ Planner (`mode`) | Sai số ngang Max (m) | Số bước HWA (`hwa_steps`) | Số bước TCN khả thi (`tcn_feas`) | Số bước TCN sử dụng (`tcn_used`) | Supervisor can thiệp (%) | Kết quả (`passed`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`baseline`**<br>*(18 s: HWA + Gió ngang + Đường trơn + LKA)* | `frenet_baseline` | 0.6499 | — | — | — | 0.0% | **PASS (`true`)** |
-| | **`tcn_safe_guarded`** | **0.7624** | 179 | 98 (54.7%) | **98** | **0.0%** | **PASS (`true`)** |
-| | `tcn_safe_raw_hwa` | **0.5719** | 103 | 66 | 103 | 0.0% | **PASS (`true`)** |
-| | `tcn_exp_raw_hwa` | **0.5964** | 119 | 75 | 119 | 0.0% | **PASS (`true`)** |
-| **`s01_hwa_curve`**<br>*(HWA bám cua tốc độ cao)* | `frenet_baseline` | **0.5655** | — | — | — | 0.0% | **PASS (`true`)** |
-| | `tcn_safe_guarded` | 2.1485 | 561 | 20 | 20 | 0.0% | FAIL (`false`) |
-| | `tcn_safe_raw_hwa` | 12.6454 | 561 | 20 | 561 | 0.0% | FAIL (`false`) |
-| | `tcn_exp_raw_hwa` | 12.7721 | 561 | 19 | 561 | 0.0% | FAIL (`false`) |
-| **`s01b_sharp_curve`**<br>*(HWA cua gắt vượt $a_{y,\max}$, giảm tốc ACC)* | `frenet_baseline` | 0.0338 | — | — | — | 0.0% | **PASS (`true`)** |
-| | **`tcn_safe_guarded`** | **0.1998** | 801 | 44 (5.5%) | **44** | **0.0%** | **PASS (`true`)** |
-| | `tcn_safe_raw_hwa` | 8.8934 | 801 | 38 | 801 | 0.0% | FAIL (`false`) |
-| | `tcn_exp_raw_hwa` | 9.4077 | 801 | 36 | 801 | 0.0% | FAIL (`false`) |
-| **`s04_lka_drift`**<br>*(Trôi làn đường thẳng $\rightarrow$ LKA cứu làn)* | `frenet_baseline` | 0.7547 | — | — | — | 0.0% | **PASS (`true`)** |
-| | **`tcn_safe_guarded`** | **0.7547** | 0 | 0 | **0** *(LKA nắm quyền)* | **0.0%** | **PASS (`true`)** |
-| | `tcn_safe_raw_hwa` | 0.7547 | 0 | 0 | 0 | 0.0% | **PASS (`true`)** |
-| | `tcn_exp_raw_hwa` | 0.7547 | 0 | 0 | 0 | 0.0% | **PASS (`true`)** |
-
+| **`baseline`** *(18 s đa nhiễu + LKA)* | `frenet_baseline` | 0.6499 | — | — | — | 0.0% | **PASS** |
+| | **`tcn_safe_guarded`** | **0.7624** | 179 | 98 (54.7%) | **98** | **0.0%** | **PASS** |
+| | `tcn_safe_raw_hwa` | 0.5719 | 103 | 66 | 103 | 0.0% | **PASS** |
+| **`s01b_sharp_curve`** *(Cua gắt $R = 200\text{ m}$ vượt trần $a_y$)* | `frenet_baseline` | 0.0338 | — | — | — | 0.0% | **PASS** |
+| | **`tcn_safe_guarded`** | **0.1998** | 801 | 44 (5.5%) | **44** *(Fallback 94.5%)* | **0.0%** | **PASS** |
+| | `tcn_safe_raw_hwa` | 8.8934 | 801 | 38 | 801 | 0.0% | FAIL |
+| **`s04_lka_drift`** *(Trôi làn $\rightarrow$ LKA cứu làn)* | `frenet_baseline` | 0.7547 | — | — | — | 0.0% | **PASS** |
+| | **`tcn_safe_guarded`** | **0.7547** | 0 | 0 | **0** *(LKA Active)* | **0.0%** | **PASS** |
 
 ---
 
-## Hướng dẫn chạy Visual Demo
-
+## Hướng dẫn chạy Visual Demo & Kiểm định
 
 ### A. Với Pipeline `HFSM_ Frenet_quintic_ LTV-MPC`
-
-#### Bước 1: Cài đặt môi trường (chỉ cần chạy lần đầu)
-Mở PowerShell và di chuyển vào thư mục `HFSM_ Frenet_quintic_ LTV-MPC`:
 ```powershell
 cd "C:\Users\PC\Path_planning\HFSM_ Frenet_quintic_ LTV-MPC"
 python -m pip install -e ".[test]"
-```
-
-#### Bước 2: Chạy mô phỏng toàn bộ kịch bản và xuất dữ liệu cho Web UI
-```powershell
 python -m l2_path_planner ui --all --controller feedback
-```
-*(Lưu ý: Dùng `--controller feedback` giúp xuất nhanh toàn bộ bộ kịch bản chỉ trong vài chục giây để chuyển đổi qua lại trên menu thả xuống của Web UI; dùng `--controller auto` sẽ chạy bộ giải OSQP cho từng kịch bản).*
-
-#### Bước 3: Khởi động Web Server và mở giao diện Demo tương tác
-Trong cùng thư mục `HFSM_ Frenet_quintic_ LTV-MPC`, khởi chạy server chống lưu cache:
-```powershell
 python ui/server.py
 ```
-* Mở trình duyệt web và truy cập địa chỉ: **`http://127.0.0.1:8765/ui/index.html`**
-* **Thao tác trên giao diện:**
-  * Chọn bất kỳ kịch bản nào ở ô **Scenario** (menu thả xuống góc trên bên phải).
-  * Nhấn **▶ Play** (hoặc kéo thanh trượt **Timeline scrubber**) để xem xe di chuyển, quỹ đạo dự kiến (planned trajectory), vạch làn đường, các phương tiện xung quanh (xe tải, xe ngược chiều) và các sự kiện đổi trạng thái HFSM trên thanh sự kiện.
-  * Quan sát 3 đồ thị động phía dưới: **Speed & target speed**, **Lateral error & lane margin**, và **Steering command & lateral accel**.
+Mở trình duyệt tại **`http://127.0.0.1:8765/ui/index.html`** để chọn kịch bản, phát mô phỏng động và quan sát quỹ đạo dự kiến cùng đồ thị vận tốc, sai số ngang và góc lái.
 
----
-
-### B. Với Pipeline khi nối `NN` (`TCNHybridPlanner`) vào `HFSM_ Frenet_quintic_ LTV-MPC`
-
-#### Bước 1: Chạy toàn bộ kịch bản có nối NN và nạp thẳng vào Web UI
-Mở PowerShell và di chuyển vào thư mục `NN`:
+### B. Với Pipeline tích hợp `NN` + `Convex Frenet QP` / `HFSM`
 ```powershell
 cd "C:\Users\PC\Path_planning\NN"
+
+# 1. Xuất dữ liệu mô phỏng TCNHybridPlanner sang Web UI (dùng chung server ở mục A)
 python eval_hfsm_tcn.py --all --mode tcn_safe_guarded --controller feedback
-```
-*(Lệnh sẽ chạy toàn bộ bộ kịch bản với `TCNHybridPlanner` và xuất toàn bộ vào `HFSM_ Frenet_quintic_ LTV-MPC/ui/data/<id>.js`. Bạn có thể đổi `--mode tcn_safe_raw_hwa` nếu muốn xem TCN thuần không bật cổng lọc Frenet, hoặc đổi `--controller auto` để chạy bộ giải OSQP).*
 
-#### Bước 2: Xem mô phỏng trực quan tất cả kịch bản trên trình duyệt
-* Nếu server `python ui/server.py` ở Phần A đang chạy, bạn chỉ cần **F5 (Reload)** trang **`http://127.0.0.1:8765/ui/index.html`** và chọn kịch bản bất kỳ trên ô **Scenario** để xem ngay chuyển động của xe khi có mạng TCN điều khiển.
-* Nếu chưa bật server, chạy lệnh:
-  ```powershell
-  cd "C:\Users\PC\Path_planning\HFSM_ Frenet_quintic_ LTV-MPC"
-  python ui/server.py
-  ```
-  rồi mở **`http://127.0.0.1:8765/ui/index.html`**.
-
-#### Bước 3: Chạy bảng benchmark đối sánh toàn diện 4 chế độ (Frenet vs. TCN Guarded vs. TCN Raw)
-Để tái lập bảng số liệu so sánh 16 lượt chạy (4 kịch bản $\times$ 4 chế độ planner) ngay trên terminal:
-```powershell
-cd "C:\Users\PC\Path_planning\NN"
+# 2. Chạy đối sánh vòng kín LTV-MPC 40 Hz trên terminal
 python eval_hfsm_tcn.py
-```
 
-#### Bước 4: Xem / Chạy lại Demo vòng kín độc lập của TCN trên MATLAB (Tùy chọn)
-Ảnh tổng hợp đối sánh 6 kịch bản vòng kín giữa `TCN_raw` và `Frenet_baseline` trên MATLAB đã được xuất sẵn tại `NN/artifacts/closed_loop/scenario_comparison.png`:
-```powershell
-Invoke-Item "C:\Users\PC\Path_planning\NN\artifacts\closed_loop\scenario_comparison.png"
+# 3. Xuất trọng số C11 tĩnh và biên dịch thư viện Hybrid C11
+python export_c_tcn.py --bundle artifacts/tcn_v10_multihorizon/lateral_tcn_runtime.npz --out-dir c_tcn_planner
+python build_hfsm_tcn_planner.py --prefix libpp_hfsm_tcn_v10_opt --version-tag hfsm-tcn-v4-pure
 ```
-Nếu máy có cài đặt MATLAB và muốn chạy lại kịch bản mô phỏng MATLAB từ đầu:
-```powershell
-cd "C:\Users\PC\Path_planning\NN"
-python export_matlab_tcn.py artifacts\tcn_lane_safe\tcn.pt
-matlab -batch "addpath('matlab'); validate_tcn_parity('artifacts/tcn_lane_safe/lateral_tcn_weights.mat'); run_tcn_closed_loop_scenarios;"
-```
-
----

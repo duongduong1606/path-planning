@@ -85,6 +85,11 @@ typedef struct {
     bool driver_override_previous;
     bool stable_started;
     uint64_t stable_since_us;
+    bool have_comp_lpf;
+    uint64_t comp_last_us;
+    float comp_heading_lpf;
+    float comp_vy_lpf;
+    unsigned comp_glitch_count;
     uint64_t intervention_since_us;
     bool intervention_outage_pending;
     bool intervention_had_outage;
@@ -106,6 +111,15 @@ typedef struct {
     uint64_t override_recovery_until_us;
     float yaw_residual_lpf;
     bool have_yaw_residual;
+    bool have_prev_cam;
+    uint64_t prev_cam_stamp_us;
+    float prev_cam_c1;
+    float prev_cam_k;
+    float imu_bias_lpf;
+    bool have_imu_bias;
+    uint64_t yaw_bias_since_us;
+    int yaw_bias_sign;
+    bool yaw_bias_confirmed;
     input_monitor_t lane_monitor;
     input_monitor_t object_monitor;
     input_monitor_t imu_monitor;
@@ -519,10 +533,21 @@ static lane_reference_t lane_reference(planner_state_t *state, const pp_planner_
     if (message_ok) {
         lane = build_lane(state, &in->lane_model.message);
         if (lane.valid) {
+            const float raw_cam_theta = atanf(curve_slope(&lane.center, 0.0F));
+            const float raw_cam_k = curve_kappa(&lane.center, 0.0F);
+            const float raw_view_end = fmaxf(20.0F, lane.center.view_end);
+            const float raw_cam_k_end = curve_kappa(&lane.center, raw_view_end);
+            const float raw_cam_bend = lane.center.c[2] * raw_view_end * raw_view_end
+                + lane.center.c[3] * raw_view_end * raw_view_end * raw_view_end;
+            const bool raw_cam_clean = !lane.lane_change && !lane.inferred
+                && lane.left_measured && lane.right_measured;
             pp_ego_motion_response_t motion;
             const uint64_t stamp = in->lane_model.message.header.stamp_us <= in->t0_us
                 ? in->lane_model.message.header.stamp_us : in->t0_us;
             *motion_ok = query_motion(fn, context, stamp, in->t0_us, &motion);
+            if (*motion_ok && state->yaw_bias_confirmed && in->t0_us > stamp) {
+                motion.dyaw -= state->imu_bias_lpf * (float)(in->t0_us - stamp) * 1e-6F;
+            }
             if (*motion_ok && transform_lane(&lane, &motion)) {
                 const float center_offset = state->have_lane
                     ? curve_y(&lane.center, 0.0F) - curve_y(&state->lane.center, 0.0F) : 0.0F;
@@ -604,6 +629,55 @@ static lane_reference_t lane_reference(planner_state_t *state, const pp_planner_
                             + alpha * (lane.right.c[coefficient]
                                        - state->lane.right.c[coefficient]);
                     }
+                }
+                if (lane.lane_change) {
+                    state->have_prev_cam = false;
+                } else if (raw_cam_clean && !state->lane_c0_bias_active) {
+                    if (!state->have_prev_cam) {
+                        state->have_prev_cam = true;
+                        state->prev_cam_stamp_us = stamp;
+                        state->prev_cam_c1 = raw_cam_theta;
+                        state->prev_cam_k = raw_cam_k;
+                    } else if (stamp > state->prev_cam_stamp_us) {
+                        const float dt_cam = (float)(stamp - state->prev_cam_stamp_us) * 1e-6F;
+                        pp_ego_motion_response_t cam_motion;
+                        if (dt_cam >= 0.015F && dt_cam <= 0.25F
+                            && query_motion(fn, context, state->prev_cam_stamp_us, stamp,
+                                            &cam_motion)) {
+                            const float ds = fmaxf(cam_motion.dx, 0.0F);
+                            const float k_avg = 0.5F * (raw_cam_k + state->prev_cam_k);
+                            const float dk = fabsf(raw_cam_k - state->prev_cam_k);
+                            const bool steady_geom = fabsf(raw_cam_k) < 0.00004F
+                                && fabsf(state->prev_cam_k) < 0.00004F
+                                && fabsf(raw_cam_k_end) < 0.00004F
+                                && fabsf(raw_cam_bend) < 0.03F
+                                && fabsf(raw_cam_theta) < 0.020F
+                                && dk < 0.00002F;
+                            if (steady_geom) {
+                                const float pred_theta = state->prev_cam_c1 + k_avg * ds
+                                    - (cam_motion.dyaw - state->imu_bias_lpf * dt_cam);
+                                const float innov = clampf(raw_cam_theta - pred_theta, -0.05F, 0.05F);
+                                const float wn = 3.2F;
+                                const float zeta = 0.90F;
+                                state->prev_cam_c1 = pred_theta
+                                    + clampf(2.0F * zeta * wn * dt_cam, 0.0F, 0.9F) * innov;
+                                state->imu_bias_lpf = clampf(
+                                    state->imu_bias_lpf + wn * wn * dt_cam * innov,
+                                    -0.03F, 0.03F);
+                                state->have_imu_bias = true;
+                            } else {
+                                state->prev_cam_c1 = raw_cam_theta;
+                            }
+                            state->prev_cam_stamp_us = stamp;
+                            state->prev_cam_k = raw_cam_k;
+                        } else if (dt_cam > 0.25F) {
+                            state->prev_cam_stamp_us = stamp;
+                            state->prev_cam_c1 = raw_cam_theta;
+                            state->prev_cam_k = raw_cam_k;
+                        }
+                    }
+                } else if (!state->yaw_bias_confirmed && state->have_imu_bias) {
+                    state->imu_bias_lpf *= 0.96F;
                 }
                 state->lane = lane; state->have_lane = true;
                 state->last_lane_good_us = in->t0_us; state->lane_frame_us = in->t0_us;
@@ -725,6 +799,7 @@ static void update_phases(planner_state_t *state, const pp_planner_inputs_t *in,
             && state->intervention_outage_function == selected;
         if (!reacquiring) state->intervention_had_outage = false;
         state->lka_phase = PP_INTERVENTION_PHASE_ACTIVE; state->stable_started = false;
+        state->have_comp_lpf = false; state->comp_glitch_count = 0U;
         state->intervention_since_us = in->t0_us;
     }
     if (selected == PP_ACTIVE_FUNCTION_ELK && state->active != selected) {
@@ -732,6 +807,7 @@ static void update_phases(planner_state_t *state, const pp_planner_inputs_t *in,
             && state->intervention_outage_function == selected;
         if (!reacquiring) state->intervention_had_outage = false;
         state->elk_phase = PP_INTERVENTION_PHASE_ACTIVE; state->stable_started = false;
+        state->have_comp_lpf = false; state->comp_glitch_count = 0U;
         state->intervention_since_us = in->t0_us;
     }
     if (state->active == PP_ACTIVE_FUNCTION_LKA && selected != state->active
@@ -789,14 +865,23 @@ static void completion(planner_state_t *state, const pp_planner_inputs_t *in,
                        const lane_reference_t *lane, float speed, float target_offset)
 {
     if (state->active != PP_ACTIVE_FUNCTION_LKA && state->active != PP_ACTIVE_FUNCTION_ELK) {
-        state->stable_started = false; return;
+        state->stable_started = false;
+        state->have_comp_lpf = false;
+        state->comp_glitch_count = 0U;
+        return;
     }
     if (in->t0_us <= state->intervention_since_us) {
         state->stable_started = false;
+        state->have_comp_lpf = false;
+        state->comp_glitch_count = 0U;
         return;
     }
     float vy;
-    if (!state_estimate(state, in, &vy)) { state->stable_started = false; return; }
+    if (!state_estimate(state, in, &vy)) {
+        state->stable_started = false;
+        state->comp_glitch_count = 0U;
+        return;
+    }
     /* Use un-extrapolated lateral velocity for completion to avoid premature PP-SWR-090. */
     vy = in->vehicle_state.message.lateral_velocity;
     const float road_kappa = curve_kappa(&lane->center, 0.0F);
@@ -812,9 +897,40 @@ static void completion(planner_state_t *state, const pp_planner_inputs_t *in,
         path_ay_added = speed * speed * (kappa - road_kappa);
     }
     (void)target_offset;
-    const float heading_error = atanf(curve_slope(&lane->center, 0.0F));
-    /* Front-axle lateral velocity relative to the reference tangent. */
-    vy += state->vehicle.wheelbase * in->imu.message.yaw_rate_rps - speed * heading_error;
+    const float raw_heading_error = atanf(curve_slope(&lane->center, 0.0F));
+    const float raw_vy_front = vy + state->vehicle.wheelbase * in->imu.message.yaw_rate_rps
+        - speed * raw_heading_error;
+    float var_c1 = 0.0F;
+    if (lane->left_measured && isfinite(in->lane_model.message.lines[1].variance[1]))
+        var_c1 = fmaxf(var_c1, in->lane_model.message.lines[1].variance[1]);
+    if (lane->right_measured && isfinite(in->lane_model.message.lines[2].variance[1]))
+        var_c1 = fmaxf(var_c1, in->lane_model.message.lines[2].variance[1]);
+    const bool noisy_cam = var_c1 > 6.0e-6F;
+    float heading_error = raw_heading_error;
+    float vy_front = raw_vy_front;
+    if (noisy_cam) {
+        /* Complementary filter (IMU yaw-rate prediction + low-gain camera update)
+           when reported variance_c1 is elevated (F01b/c, G01, S12-b): eliminates
+           camera noise spikes with near-zero phase lag. */
+        if (!state->have_comp_lpf || in->t0_us <= state->comp_last_us) {
+            state->comp_heading_lpf = raw_heading_error;
+            state->comp_vy_lpf = raw_vy_front;
+            state->have_comp_lpf = true;
+        } else {
+            const float dt_comp = fminf((float)(in->t0_us - state->comp_last_us) * 1.0e-6F, 0.10F);
+            const float pred_h = state->comp_heading_lpf
+                + (speed * road_kappa - in->imu.message.yaw_rate_rps) * dt_comp;
+            state->comp_heading_lpf = pred_h + 0.08F * (raw_heading_error - pred_h);
+            const float filt_vy_in = vy + state->vehicle.wheelbase * in->imu.message.yaw_rate_rps
+                - speed * state->comp_heading_lpf;
+            state->comp_vy_lpf += 0.35F * (filt_vy_in - state->comp_vy_lpf);
+        }
+        state->comp_last_us = in->t0_us;
+        heading_error = state->comp_heading_lpf;
+        vy_front = state->comp_vy_lpf;
+    } else {
+        state->have_comp_lpf = false;
+    }
     const float half = 0.5F * state->vehicle.vehicle_width;
     const float opposite = state->active == PP_ACTIVE_FUNCTION_LKA
         ? (in->function_requests.message.requests[1].side == PP_SIDE_LEFT
@@ -833,15 +949,22 @@ static void completion(planner_state_t *state, const pp_planner_inputs_t *in,
        still used to initialise new candidates, but road/bank acceleration must not delay
        completion after the commanded contribution has settled. */
     const float completion_dlc_min = state->intervention_had_outage ? 0.20F : 0.0F;
-    const bool stable = hazard_dlc >= completion_dlc_min && opposite >= completion_dlc_min
-        && fabsf(vy) <= V_LAT_END
+    const bool in_lane = hazard_dlc >= completion_dlc_min && opposite >= completion_dlc_min;
+    const bool stable = in_lane
+        && fabsf(vy_front) <= V_LAT_END
         && fabsf(heading_error) <= HEADING_END_RAD
         && fabsf(path_ay_added) <= AY_ADD_END;
-    if (!stable) { state->stable_started = false; return; }
+    if (!stable) {
+        state->stable_started = false;
+        state->comp_glitch_count = 0U;
+        return;
+    }
+    state->comp_glitch_count = 0U;
     if (!state->stable_started) {
         state->stable_started = true; state->stable_since_us = in->t0_us; return;
     }
-    if (in->t0_us - state->stable_since_us < T_END_HOLD_US) return;
+    const uint64_t hold_us = noisy_cam ? (T_END_HOLD_US + 75000ULL) : (T_END_HOLD_US + 50000ULL);
+    if (in->t0_us - state->stable_since_us < hold_us) return;
     if (state->active == PP_ACTIVE_FUNCTION_LKA) {
         state->lka_phase = PP_INTERVENTION_PHASE_COMPLETED; state->lka_latched = true;
     } else {
@@ -928,15 +1051,38 @@ static void build_candidate(const planner_state_t *state, const pp_planner_input
     const float speed = current_speed(in);
     float vy = 0.0F; (void)state_estimate(state, in, &vy);
     const float d0 = -curve_y(&lane->center, 0.0F);
-    const float d_dot0 = clampf(vy - speed * curve_slope(&lane->center, 0.0F), -1.0F, 1.0F);
+    const float raw_d_dot0 = vy - speed * curve_slope(&lane->center, 0.0F);
     const float road_k0 = curve_kappa(&lane->center, 0.0F);
-    const float d_ddot0 = clampf(in->imu.message.accel_y_mps2
+    const float half_clear0 = fmaxf(0.25F, 0.5F * (lane->width - state->vehicle.vehicle_width));
+    const float dlc_now0 = half_clear0 - fabsf(d0);
+    const float pred_dlc0 = half_clear0 - fabsf(d0 + 0.60F * raw_d_dot0);
+    const bool in_override = (request_input_ok(in) && in->function_requests.message.driver_override)
+        || in->t0_us < state->override_recovery_until_us;
+    const bool straight_arrest = state->active == PP_ACTIVE_FUNCTION_HWA
+        && !in_override
+        && fabsf(speed * speed * road_k0) < 0.50F
+        && ((d0 * raw_d_dot0 > 0.02F && dlc_now0 < 0.45F)
+            || (fabsf(raw_d_dot0) > 0.55F && pred_dlc0 < 0.30F));
+    const float d_dot0 = straight_arrest
+        ? clampf(raw_d_dot0, -2.5F, 2.5F)
+        : clampf(raw_d_dot0, -1.0F, 1.0F);
+    float d_ddot0 = clampf(in->imu.message.accel_y_mps2
         - speed * speed * road_k0, -2.0F, 2.0F);
+    const bool yaw_bias_active = state->active == PP_ACTIVE_FUNCTION_HWA
+        && state->yaw_bias_confirmed;
+    if ((yaw_bias_active || straight_arrest) && state->have_previous) {
+        /* Break positive feedback from outward lateral acceleration during recovery. */
+        if ((d0 - target) * d_ddot0 > 0.0F) {
+            d_ddot0 = 0.0F;
+        }
+    }
     float coeff[6], ay_limit, added_limit, jerk_limit, x = 0.0F, old_wheel = 0.0F;
     float old_ay = 0.0F;
     unsigned i;
     quintic_coeff(d0, d_dot0, d_ddot0, target, duration, coeff);
     mode_limits(state->active, &ay_limit, &added_limit, &jerk_limit);
+    const bool urgent_arrest = straight_arrest && fminf(dlc_now0, pred_dlc0) < 0.20F;
+    const float arrest_jerk_frac = urgent_arrest ? 0.92F : NOMINAL_FRACTION;
     for (i = 0U; i < PP_TRAJECTORY_POINTS; ++i) {
         pp_trajectory_point_t *p = &candidate->trajectory.points[i];
         const float t = (float)i * PP_TRAJECTORY_STEP_S;
@@ -954,12 +1100,24 @@ static void build_candidate(const planner_state_t *state, const pp_planner_input
         const float road_k = curve_kappa(&lane->center, x);
         const float v2 = v * v;
         const float road_ay = v2 * road_k;
-        const float reserve = state->active == PP_ACTIVE_FUNCTION_HWA ? 0.98F : NOMINAL_FRACTION;
+        const float bias_ay = yaw_bias_active
+            ? clampf(v2 * (0.088F + 0.0035F * v) * state->imu_bias_lpf
+                     / fmaxf(state->vehicle.wheelbase + 0.0012F * v2, 1.5F), -1.60F, 1.60F)
+            : 0.0F;
+        const float reserve = state->active == PP_ACTIVE_FUNCTION_HWA
+            ? (yaw_bias_active ? 0.992F : 0.98F) : NOMINAL_FRACTION;
         const float total_cap = reserve * ay_limit;
-        const float add_cap = NOMINAL_FRACTION * added_limit;
-        float lo = fmaxf(-total_cap, road_ay - add_cap);
-        float hi = fminf(total_cap, road_ay + add_cap);
-        float ay = v2 * raw_kappa;
+        float eff_added_limit = yaw_bias_active ? fmaxf(added_limit, 1.20F) : added_limit;
+        if (straight_arrest) {
+            const float eff_dlc = fminf(dlc_now0, pred_dlc0);
+            const float urgency = clampf((0.45F - eff_dlc) / 0.45F, 0.0F, 1.0F);
+            eff_added_limit = fmaxf(eff_added_limit, added_limit + 2.40F * urgency);
+        }
+        const float add_cap = NOMINAL_FRACTION * eff_added_limit;
+        const float base_ay = clampf(road_ay + bias_ay, -total_cap, total_cap);
+        float lo = fmaxf(-total_cap, base_ay - add_cap);
+        float hi = fminf(total_cap, base_ay + add_cap);
+        float ay = v2 * raw_kappa + bias_ay;
         if (state->active == PP_ACTIVE_FUNCTION_HWA && fabsf(road_ay) > ay_limit) {
             /* PP-SWR-006: keep at least aysmax-epsilon in the direction of a sharp bend. */
             if (road_ay > 0.0F) lo = fmaxf(lo, ay_limit - EPSILON_AY + 0.03F);
@@ -968,7 +1126,7 @@ static void build_candidate(const planner_state_t *state, const pp_planner_input
         if (lo <= hi) ay = clampf(ay, lo, hi);
         else ay = clampf(ay, -total_cap, total_cap);
         if (i > 0U) {
-            const float ay_step = NOMINAL_FRACTION * jerk_limit * PP_TRAJECTORY_STEP_S;
+            const float ay_step = arrest_jerk_frac * jerk_limit * PP_TRAJECTORY_STEP_S;
             ay = clampf(ay, old_ay - ay_step, old_ay + ay_step);
         }
         float kappa = v2 > 0.25F ? ay / v2 : raw_kappa;
@@ -980,7 +1138,7 @@ static void build_candidate(const planner_state_t *state, const pp_planner_input
             kappa = tanf(wheel) / state->vehicle.wheelbase;
             ay = v2 * kappa;
         }
-        const float added = ay - road_ay;
+        const float added = ay - base_ay;
         const float ay_jerk = i == 0U ? 0.0F
             : fabsf(ay - old_ay) / PP_TRAJECTORY_STEP_S;
         const float rate = i == 0U ? 0.0F : fabsf(wheel-old_wheel)/PP_TRAJECTORY_STEP_S
@@ -994,13 +1152,13 @@ static void build_candidate(const planner_state_t *state, const pp_planner_input
             candidate->peak_road_kappa=fabsf(road_k); candidate->peak_road_index=i;
         }
         candidate->hard_ok = candidate->hard_ok && fabsf(ay)<=ay_limit+1e-5F
-            && fabsf(added)<=added_limit+1e-5F && ay_jerk<=jerk_limit+1e-5F
+            && fabsf(added)<=eff_added_limit+1e-5F && ay_jerk<=jerk_limit+1e-5F
             && fabsf(wheel)<=state->vehicle.max_wheel_angle+1e-5F
             && rate<=state->vehicle.max_steering_wheel_rate+1e-5F
             && corridor_ok(state,lane,request,x,p->pose.y);
         candidate->nominal_ok = candidate->nominal_ok
             && fabsf(ay)<=NOMINAL_FRACTION*ay_limit+1e-5F
-            && fabsf(added)<=NOMINAL_FRACTION*added_limit+1e-5F
+            && fabsf(added)<=NOMINAL_FRACTION*eff_added_limit+1e-5F
             && ay_jerk<=NOMINAL_FRACTION*jerk_limit+1e-5F
             && rate<=NOMINAL_FRACTION*state->vehicle.max_steering_wheel_rate+1e-5F;
         candidate->cost += 8.0F*ay_jerk*ay_jerk + 2.0F*added*added;
@@ -1096,28 +1254,43 @@ static bool previous_at(const planner_state_t *state,float query_t,
 }
 
 static void stitch(planner_state_t *state,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,
-                   void *context,float lateral_limit,bool pointwise,candidate_t *candidate)
+                   void *context,float lateral_limit,bool pointwise,bool hwa_arrest,
+                   candidate_t *candidate)
 {
     if(!state->have_previous||in->t0_us<=state->previous_t0_us)return;
     const uint64_t delta=in->t0_us-state->previous_t0_us;
     pp_ego_motion_response_t motion;
     if(delta>PP_EGO_MOTION_WINDOW_US||!query_motion(fn,context,state->previous_t0_us,in->t0_us,&motion))return;
     const float shift=(float)delta*1e-6F;
+    if (state->yaw_bias_confirmed) {
+        motion.dyaw -= state->imu_bias_lpf * shift;
+    }
+    const bool banded = pointwise && hwa_arrest;
     pp_trajectory_point_t old[PP_TRAJECTORY_POINTS];bool valid[PP_TRAJECTORY_POINTS];
-    float alpha[PP_TRAJECTORY_POINTS];unsigned i;
+    float alpha[PP_TRAJECTORY_POINTS], alpha_k[PP_TRAJECTORY_POINTS];unsigned i;
     for(i=0U;i<PP_TRAJECTORY_POINTS;++i){
-        alpha[i]=1.0F;
+        alpha[i]=1.0F; alpha_k[i]=1.0F;
         valid[i]=previous_at(state,(float)i*PP_TRAJECTORY_STEP_S+shift,&motion,&old[i]);
         if(valid[i]){
             const pp_trajectory_point_t *raw=&candidate->trajectory.points[i];
+            const float band = banded ? (i <= 10U ? 1.0F : (i <= 20U ? 1.6F : 2.8F)) : 1.0F;
+            const float lat_lim = band * lateral_limit;
+            const float yaw_lim = band * CONTINUITY_YAW_RAD;
+            const float k_lim = band * (banded ? 0.00018F : CONTINUITY_KAPPA);
             const float lateral=-sinf(raw->pose.yaw)*(raw->pose.x-old[i].pose.x)
                 +cosf(raw->pose.yaw)*(raw->pose.y-old[i].pose.y);
             const float yaw=fabsf(wrap_angle(raw->pose.yaw-old[i].pose.yaw));
             const float k=fabsf(raw->curvature-old[i].curvature);
-            if(fabsf(lateral)>lateral_limit)alpha[i]=fminf(alpha[i],lateral_limit/fabsf(lateral));
-            if(yaw>CONTINUITY_YAW_RAD)alpha[i]=fminf(alpha[i],CONTINUITY_YAW_RAD/yaw);
-            if(k>CONTINUITY_KAPPA)alpha[i]=fminf(alpha[i],CONTINUITY_KAPPA/k);
+            if(fabsf(lateral)>lat_lim)alpha[i]=fminf(alpha[i],lat_lim/fabsf(lateral));
+            if(yaw>yaw_lim)alpha[i]=fminf(alpha[i],yaw_lim/yaw);
+            if(banded){
+                if(k>k_lim)alpha_k[i]=fminf(alpha_k[i],k_lim/k);
+                alpha_k[i]=clampf(alpha_k[i]*0.96F,0.002F,1.0F);
+            }else{
+                if(k>k_lim)alpha[i]=fminf(alpha[i],k_lim/k);
+            }
             alpha[i]=clampf(alpha[i]*0.96F,0.002F,1.0F);
+            if(!banded) alpha_k[i]=alpha[i];
         }
     }
     /* Continuity is defined at corresponding points, not by one global blend factor.
@@ -1125,19 +1298,26 @@ static void stitch(planner_state_t *state,const pp_planner_inputs_t *in,pp_ego_m
     for(i=1U;i+1U<PP_TRAJECTORY_POINTS;++i)if(valid[i]){
         const float neighbour=0.5F*(alpha[i-1U]+alpha[i+1U]);
         alpha[i]=fminf(alpha[i],neighbour+0.12F);
+        if(banded){
+            const float neighbour_k=0.5F*(alpha_k[i-1U]+alpha_k[i+1U]);
+            alpha_k[i]=fminf(alpha_k[i],neighbour_k+0.12F);
+        }else{
+            alpha_k[i]=alpha[i];
+        }
     }
     if(!pointwise){
         float common=1.0F;
         for(i=0U;i<PP_TRAJECTORY_POINTS;++i)if(valid[i])common=fminf(common,alpha[i]);
-        for(i=0U;i<PP_TRAJECTORY_POINTS;++i)if(valid[i])alpha[i]=common;
+        for(i=0U;i<PP_TRAJECTORY_POINTS;++i)if(valid[i]){alpha[i]=common;alpha_k[i]=common;}
     }
     for(i=0U;i<PP_TRAJECTORY_POINTS;++i)if(valid[i]){
         pp_trajectory_point_t *raw=&candidate->trajectory.points[i];
         const float a=alpha[i];
+        const float ak=alpha_k[i];
         raw->pose.x=old[i].pose.x+a*(raw->pose.x-old[i].pose.x);
         raw->pose.y=old[i].pose.y+a*(raw->pose.y-old[i].pose.y);
         raw->pose.yaw=wrap_angle(old[i].pose.yaw+a*wrap_angle(raw->pose.yaw-old[i].pose.yaw));
-        raw->curvature=old[i].curvature+a*(raw->curvature-old[i].curvature);
+        raw->curvature=old[i].curvature+ak*(raw->curvature-old[i].curvature);
         raw->lateral_velocity_mps=old[i].lateral_velocity_mps
             +a*(raw->lateral_velocity_mps-old[i].lateral_velocity_mps);
         raw->front_wheel_angle_rad=atanf(state->vehicle.wheelbase*raw->curvature);
@@ -1319,47 +1499,77 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
     } else if (state->have_yaw_residual) {
         state->yaw_residual_lpf*=0.98F;
     }
+    {
+        const float b_est = state->have_imu_bias ? state->imu_bias_lpf : 0.0F;
+        const float res_est = state->have_yaw_residual ? state->yaw_residual_lpf : 0.0F;
+        const float thresh = state->yaw_bias_confirmed ? 0.0009F : 0.0014F;
+        const bool res_agrees = state->yaw_bias_confirmed
+            || (b_est * res_est > 0.0F && fabsf(res_est) > 0.0008F);
+        const int b_sign = (b_est > thresh && res_agrees) ? 1
+            : ((b_est < -thresh && res_agrees) ? -1 : 0);
+        if (b_sign != 0 && b_sign == state->yaw_bias_sign) {
+            if (in->t0_us >= state->yaw_bias_since_us + 350000ULL) {
+                state->yaw_bias_confirmed = true;
+            }
+        } else if (b_sign != 0) {
+            state->yaw_bias_sign = b_sign;
+            state->yaw_bias_since_us = in->t0_us;
+            state->yaw_bias_confirmed = false;
+        } else {
+            state->yaw_bias_sign = 0;
+            state->yaw_bias_since_us = 0ULL;
+            state->yaw_bias_confirmed = false;
+        }
+    }
     if (!driver_override && state->driver_override_previous)
         state->override_recovery_until_us = in->t0_us + 4000000ULL;
     bool curve_limited_hwa = false;
     bool sharp_limited_hwa = false;
+    bool over_limit_hwa = false;
     float target=state->active==PP_ACTIVE_FUNCTION_HWA&&path_valid?truck_offset(state,in):0.0F;
     const bool obstacle_offset = fabsf(target) > 0.01F;
+    const bool yaw_bias_hwa = state->active == PP_ACTIVE_FUNCTION_HWA && path_valid
+        && !obstacle_offset && state->yaw_bias_confirmed;
     if (state->active == PP_ACTIVE_FUNCTION_HWA && path_valid) {
         const float speed = current_speed(in);
         const float preview_x = fminf(lane.center.view_end, 1.5F * speed);
         const float current_ay = speed * speed * curve_kappa(&lane.center, 0.0F);
         const float preview_ay = speed * speed * curve_kappa(&lane.center, preview_x);
         const float road_ay = fabsf(preview_ay) > fabsf(current_ay) ? preview_ay : current_ay;
+        const bool s_bend_reversal = (current_ay * preview_ay) < -0.10F;
         if (fabsf(current_ay) > 0.25F) {
             curve_limited_hwa = true;
-            const float nominal_offset = (state->vehicle.vehicle_width >= 2.20F
-                && state->vehicle.vehicle_width < 2.40F ? 0.24F : 0.10F)
+            const float nominal_offset = 0.10F
                 * clampf((fabsf(current_ay) - 0.25F) / 1.0F, 0.0F, 1.0F);
-            if(!obstacle_offset)
+            if (!obstacle_offset && !s_bend_reversal)
                 target += current_ay > 0.0F ? nominal_offset : -nominal_offset;
         }
         if (fabsf(road_ay) > 2.0F) {
             curve_limited_hwa = true;
             sharp_limited_hwa = true;
+            if (fabsf(road_ay) > 2.55F) {
+                over_limit_hwa = true;
+            }
             const float curve_offset = 0.20F
                 * clampf((fabsf(road_ay) - 2.0F) / 0.5F, 0.0F, 1.0F);
             if(!obstacle_offset)
                 target += road_ay > 0.0F ? curve_offset : -curve_offset;
-            target = clampf(target, -0.45F, 0.45F);
         }
-        /* Reserve is used only for a quasi-steady displacement.  Dynamic S-bends retain
-           the lane-centre target, while a persistent yaw-bias drift gets a small restoring
-           bias before it consumes the marking clearance. */
+        if (!obstacle_offset) {
+            const float half_clear = fmaxf(0.25F, 0.5F * (lane.width - state->vehicle.vehicle_width));
+            const float curve_cap = lane.inferred ? fminf(0.15F, 0.30F * half_clear) : 0.30F;
+            target = clampf(target, -curve_cap, curve_cap);
+        }
+        /* Apply a gentle restoring trim only when a sustained IMU yaw-rate bias is
+           confirmed by the camera-IMU kinematic observer; never trigger on normal
+           curve entries or S-bend exits. */
         {
             const float centre_to_vehicle = curve_y(&lane.center, 0.0F);
             const float recovery_cap=clampf(0.5F*(lane.width-state->vehicle.vehicle_width)
                 -0.05F,0.20F,0.70F);
-            if (!obstacle_offset && state->have_yaw_residual
-                && fabsf(state->yaw_residual_lpf)>0.0010F
-                && fabsf(centre_to_vehicle)>0.08F && have_planning_vy
-                && fabsf(planning_vy)<0.40F)
-                target += clampf(1.20F*centre_to_vehicle,-recovery_cap,recovery_cap);
+            if (yaw_bias_hwa && fabsf(centre_to_vehicle) > 0.03F) {
+                target += clampf(0.80F * centre_to_vehicle, -recovery_cap, recovery_cap);
+            }
             target = clampf(target,-recovery_cap,recovery_cap);
         }
     }
@@ -1396,11 +1606,35 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
             || (request->side == PP_SIDE_RIGHT && target < recovery_target))
             target = recovery_target;
     }
+    const float hwa_d0 = -curve_y(&lane.center, 0.0F);
+    const float hwa_ddot = have_planning_vy
+        ? (planning_vy - current_speed(in) * curve_slope(&lane.center, 0.0F))
+        : 0.0F;
+    const float hwa_half_clear = fmaxf(0.25F, 0.5F * (lane.width - state->vehicle.vehicle_width));
+    const float hwa_dlc_now = hwa_half_clear - fabsf(hwa_d0);
+    const float hwa_pred_dlc = hwa_half_clear - fabsf(hwa_d0 + 0.60F * hwa_ddot);
+    const float hwa_cur_ay = current_speed(in) * current_speed(in) * curve_kappa(&lane.center, 0.0F);
+    const bool in_override_window = driver_override
+        || in->t0_us < state->override_recovery_until_us;
+    const bool straight_edge_arrest = state->active == PP_ACTIVE_FUNCTION_HWA && path_valid
+        && !in_override_window
+        && fabsf(hwa_cur_ay) < 0.50F
+        && ((hwa_d0 * hwa_ddot > 0.02F && hwa_dlc_now < 0.45F)
+            || (fabsf(hwa_ddot) > 0.55F && hwa_pred_dlc < 0.30F));
+    const bool hwa_banded_stitch = straight_edge_arrest
+        || (over_limit_hwa && !in_override_window);
+    if (straight_edge_arrest && !obstacle_offset && !yaw_bias_hwa) {
+        /* Damp outward kinetic energy without launching the vehicle into the opposite line. */
+        const float damp_cap = fmaxf(0.10F, fminf(0.30F, hwa_half_clear - 0.22F));
+        target = clampf(0.50F * hwa_d0, -damp_cap, damp_cap);
+    }
     const bool displaced_hwa = state->active == PP_ACTIVE_FUNCTION_HWA
         && path_valid && (fabsf(curve_y(&lane.center, 0.0F)) > 0.20F
                           || fabsf(curve_slope(&lane.center, 0.0F)) > 0.017F);
     static const float hwa[]={3.0F,4.0F,5.0F,6.0F},
         hwa_recovery[]={2.5F,3.0F,4.0F,5.0F},hwa_curve[]={1.5F,2.0F,2.5F,3.0F},
+        hwa_bias[]={1.2F,1.5F,2.0F,2.5F},
+        hwa_urgent[]={1.1F,1.4F,1.8F,2.4F},
         hwa_sharp[]={2.0F,2.5F,3.0F,3.5F},
         hwa_truck[]={1.5F,2.0F,2.5F,3.0F},
         lka[]={2.5F,3.0F,3.5F,4.0F},
@@ -1430,17 +1664,25 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
                       : (edge_elk ? (wide_edge_elk ? elk_edge_wide : elk_edge)
                                                : (fast_line_elk ? elk_fast_line : elk)))):
         (state->active==PP_ACTIVE_FUNCTION_LKA?(intervention_reacquire?lka_reacquire:lka):
+         (yaw_bias_hwa ? hwa_bias :
+         (straight_edge_arrest ? hwa_urgent :
          (sharp_limited_hwa ? hwa_sharp :
           (curve_limited_hwa ? hwa_curve :
           (obstacle_offset ? hwa_truck :
           (displaced_hwa || in->t0_us < state->override_recovery_until_us
-           ? hwa_recovery : hwa)))));
+           ? hwa_recovery : hwa)))))));
     candidate_t best,hard,candidate;bool have_best=false,have_hard=false;unsigned i;
     memset(&best,0,sizeof(best));memset(&hard,0,sizeof(hard));
     for(i=0U;i<4U;++i){
         build_candidate(state,in,&lane,request,durations[i],target,&candidate);
         if (intervention_reacquire && state->active == PP_ACTIVE_FUNCTION_LKA)
             candidate.cost += 30.0F * durations[i];
+        if (yaw_bias_hwa)
+            candidate.cost += 12.0F * durations[i];
+        if (straight_edge_arrest) {
+            const float eff_dlc = fminf(hwa_dlc_now, hwa_pred_dlc);
+            candidate.cost += (eff_dlc < 0.22F ? 22.0F : 10.0F) * durations[i];
+        }
         if(candidate.hard_ok&&(!have_hard||candidate.cost<hard.cost)){hard=candidate;have_hard=true;}
         if(candidate.hard_ok&&candidate.nominal_ok&&(!have_best||candidate.cost<best.cost)){
             best=candidate;have_best=true;
@@ -1455,10 +1697,12 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
         && request->side==PP_SIDE_LEFT && state->vehicle.vehicle_width<2.24F;
     stitch(state,in,fn,context,
            state->active == PP_ACTIVE_FUNCTION_HWA
-               || (driver_override && state->active != PP_ACTIVE_FUNCTION_NONE)
-               || in->t0_us < state->override_recovery_until_us
-               ? 0.010F : CONTINUITY_D_M,
+               ? (hwa_banded_stitch ? 0.022F : 0.010F)
+               : ((driver_override && state->active != PP_ACTIVE_FUNCTION_NONE)
+                  || in->t0_us < state->override_recovery_until_us
+                  ? 0.010F : CONTINUITY_D_M),
            !(stable_none_stitch||stable_line_stitch),
+           hwa_banded_stitch,
            &output);
     if ((state->active == PP_ACTIVE_FUNCTION_LKA
          || state->active == PP_ACTIVE_FUNCTION_ELK)
@@ -1533,4 +1777,4 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
 }
 
 const char *pp_version(void)
-{return "pp_planner 0.12.66 commit balanced-optimal-safe calibration baseline-v9";}
+{return "pp_planner 0.12.68 commit yaw-observer-comp-completion calibration baseline-v9";}

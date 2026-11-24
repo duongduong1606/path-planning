@@ -26,6 +26,10 @@ def _silu(x: np.ndarray) -> np.ndarray:
     return x / (1.0 + np.exp(-np.clip(x, -60.0, 60.0)))
 
 
+def _sigmoid(x: np.ndarray) -> np.ndarray:
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -60.0, 60.0)))
+
+
 def _layer_norm_channels(x: np.ndarray, weight: np.ndarray, bias: np.ndarray, eps: float = 1e-5) -> np.ndarray:
     """ChannelLayerNorm on [channels, time] independently at every timestep."""
     mean = x.mean(axis=0, keepdims=True)
@@ -65,10 +69,14 @@ class NumpyLateralTCN:
             self.mean = data["mean"].astype(np.float32)
             self.std = np.maximum(data["std"].astype(np.float32), 1e-6)
             self.activation = str(data["activation"].item()) if "activation" in data else "relu"
+            self.current_state_skip = bool(int(data["current_state_skip"].item())) if "current_state_skip" in data else False
+            self.gated = bool(int(data["gated"].item())) if "gated" in data else False
+            self.use_object_encoder = bool(int(data["use_object_encoder"].item())) if "use_object_encoder" in data else False
             self.sample_rate_hz = float(data["sample_rate_hz"].item())
             self.history_steps = int(data["history_steps"].item())
             self.horizon_seconds = float(data["horizon_seconds"].item())
 
+        self.num_features = int(len(self.mean))
         self._act = _silu if self.activation in {"silu", "swish"} else _relu
         self._block_indices = sorted(
             {int(k.split("__")[1].split(".")[1]) for k in self.weights if k.startswith("w__tcn.")}
@@ -78,16 +86,21 @@ class NumpyLateralTCN:
         return self.weights[f"w__{name}"]
 
     def normalize(self, window: np.ndarray) -> np.ndarray:
-        """Clip and standardize [40, 16] raw features using training-only stats."""
+        """Clip and standardize [40, F] raw features using training-only stats."""
         x = np.asarray(window, dtype=np.float32)
-        if x.shape != (self.history_steps, len(FEATURE_NAMES)):
-            raise ValueError(f"Expected shape ({self.history_steps}, {len(FEATURE_NAMES)}), got {x.shape}")
+        if x.shape != (self.history_steps, self.num_features):
+            raise ValueError(f"Expected shape ({self.history_steps}, {self.num_features}), got {x.shape}")
         clipped = np.clip(x, self.clip_low, self.clip_high)
         return (clipped - self.mean) / self.std
 
-    def forward_normalized(self, normalized_window: np.ndarray) -> np.ndarray:
-        """Run causal TCN on normalized [40, 16] window -> [y_T, y_dot_T, y_ddot_T, log_sigma_y]."""
-        x = np.asarray(normalized_window, dtype=np.float32).T  # [16, 40]
+    def forward_normalized(
+        self,
+        normalized_window: np.ndarray,
+        objects: np.ndarray | None = None,
+    ) -> np.ndarray:
+        """Run causal TCN on normalized [40, F] window (+ optional [K, 7] objects) -> [4]."""
+        curr_norm = np.asarray(normalized_window, dtype=np.float32)[-1]
+        x = np.asarray(normalized_window, dtype=np.float32).T  # [F, 40]
         for idx in self._block_indices:
             p = f"tcn.{idx}"
             dilation = 2**idx
@@ -100,27 +113,60 @@ class NumpyLateralTCN:
             y = self._act(y)
             y = _causal_conv1d(y, self._w(f"{p}.conv2.weight"), self._w(f"{p}.conv2.bias"), dilation)
             y = _layer_norm_channels(y, self._w(f"{p}.norm2.norm.weight"), self._w(f"{p}.norm2.norm.bias"))
-            y = self._act(y)
+            if self.gated:
+                half = y.shape[0] // 2
+                y = self._act(y[:half]) * _sigmoid(y[half:])
+            else:
+                y = self._act(y)
             x = self._act(y + res)
 
-        h = x[:, -1]  # final timestep [C]
+        parts = [x[:, -1]]  # final timestep [C]
+        if self.current_state_skip:
+            parts.append(curr_norm)
+        if self.use_object_encoder:
+            w0 = self._w("obj_encoder.0.weight")
+            b0 = self._w("obj_encoder.0.bias")
+            w2 = self._w("obj_encoder.2.weight")
+            b2 = self._w("obj_encoder.2.bias")
+            emb_dim = int(w2.shape[0])
+            if objects is None:
+                obj_emb = np.zeros(emb_dim, dtype=np.float32)
+            else:
+                objs = np.asarray(objects, dtype=np.float32)
+                valid = objs[:, 6] > 0.5
+                if np.any(valid):
+                    o_in = objs[valid]
+                    e1 = self._act(o_in @ w0.T + b0)
+                    e2 = self._act(e1 @ w2.T + b2)
+                    obj_emb = e2.max(axis=0).astype(np.float32)
+                else:
+                    obj_emb = np.zeros(emb_dim, dtype=np.float32)
+            parts.append(obj_emb)
+        h = np.concatenate(parts, axis=0) if len(parts) > 1 else parts[0]
         for layer_idx in (0, 3, 6):
             h = self._act(self._w(f"head.{layer_idx}.weight") @ h + self._w(f"head.{layer_idx}.bias"))
         out = self._w("head.9.weight") @ h + self._w("head.9.bias")
         return out.astype(np.float32)
 
-    def predict(self, raw_window: np.ndarray) -> np.ndarray:
-        """Normalize [40, 16] raw features and predict [y_T, y_dot_T, y_ddot_T, log_sigma_y]."""
-        return self.forward_normalized(self.normalize(raw_window))
+    def predict(self, raw_window: np.ndarray, objects: np.ndarray | None = None) -> np.ndarray:
+        """Normalize [40, F] raw features and predict [y_T, y_dot_T, y_ddot_T, log_sigma_y]."""
+        return self.forward_normalized(self.normalize(raw_window), objects=objects)
 
 
 class HistoryResampler20Hz:
     """Maintains causal sensor history at any input rate (e.g. 40 Hz) and resamples to 20 Hz."""
 
-    def __init__(self, target_hz: float = 20.0, history_steps: int = 40, max_buffer_s: float = 4.0) -> None:
+    def __init__(
+        self,
+        target_hz: float = 20.0,
+        history_steps: int = 40,
+        max_buffer_s: float = 4.0,
+        num_features: int = len(FEATURE_NAMES),
+    ) -> None:
         self.target_hz = float(target_hz)
         self.target_dt = 1.0 / self.target_hz
         self.history_steps = int(history_steps)
+        self.num_features = int(num_features)
         maxlen = max(history_steps * 4, int(round(max_buffer_s * 100)))
         self._stamps: deque[float] = deque(maxlen=maxlen)
         self._frames: deque[np.ndarray] = deque(maxlen=maxlen)
@@ -131,8 +177,8 @@ class HistoryResampler20Hz:
 
     def push(self, stamp_s: float, features: np.ndarray) -> None:
         vec = np.asarray(features, dtype=np.float32)
-        if vec.shape != (len(FEATURE_NAMES),):
-            raise ValueError(f"Expected ({len(FEATURE_NAMES)},) features, got {vec.shape}")
+        if vec.shape != (self.num_features,):
+            raise ValueError(f"Expected ({self.num_features},) features, got {vec.shape}")
         if self._stamps and stamp_s <= self._stamps[-1]:
             if abs(stamp_s - self._stamps[-1]) < 1e-9:
                 self._frames[-1] = vec
@@ -184,10 +230,10 @@ def hfsm_inputs_to_nn_features(
     """Convert HFSM_Frenet_quintic_LTV-MPC inputs into one 16-feature NN frame (left-positive).
 
     Coordinate mapping:
-    - HFSM LaneLine.c0 is right-positive (left < 0, right > 0); NN expects left-positive.
-    - HFSM LaneLine.c1 is (road_yaw - ego_yaw), already left-positive.
-    - HFSM LaneLine.c2_inv_km is 0.5 * kappa * 1000, already left-positive in 1/km -> /1000 for 1/m.
-    - NN steering_angle_rad is steering-wheel angle (front_wheel_angle_rad * steering_ratio).
+    - HFSM uses y-right positive for c0, c1, c2_inv_km, c3, yaw_rate, lateral_accel, and steering.
+    - NN expects y-left positive for all lateral/angular quantities, so all are negated.
+    - HFSM c2_inv_km is 0.5 * kappa * 1000 in 1/km -> /1000 for 1/m.
+    - NN steering_angle_rad is steering-wheel angle (-front_wheel_angle_rad * steering_ratio).
     """
     state = hold_state if hold_state is not None else LaneHoldState()
 
@@ -196,9 +242,9 @@ def hfsm_inputs_to_nn_features(
             return None
         conf = float(getattr(line, "existence_probability", getattr(line, "confidence", 1.0)))
         c0 = -float(line.c0)
-        c1 = float(line.c1)
-        c2 = float(getattr(line, "c2_inv_km", 0.0)) / 1000.0
-        c3 = float(getattr(line, "c3", 0.0))
+        c1 = -float(line.c1)
+        c2 = -float(getattr(line, "c2_inv_km", 0.0)) / 1000.0
+        c3 = -float(getattr(line, "c3", 0.0))
         return (c0, c1, c2, c3), float(np.clip(conf, 0.0, 1.0))
 
     left = _convert(left_line)
@@ -233,9 +279,9 @@ def hfsm_inputs_to_nn_features(
         l_conf = 0.25 * decay
         r_conf = 0.25 * decay
 
-    swa = float(front_wheel_angle_rad) * float(steering_ratio)
+    swa = -float(front_wheel_angle_rad) * float(steering_ratio)
     if front_wheel_rate_rps is not None:
-        sw_rate = float(front_wheel_rate_rps) * float(steering_ratio)
+        sw_rate = -float(front_wheel_rate_rps) * float(steering_ratio)
     elif state.prev_steering_wheel_rad is not None and state.prev_stamp_s is not None and stamp_s > state.prev_stamp_s:
         sw_rate = (swa - state.prev_steering_wheel_rad) / (stamp_s - state.prev_stamp_s)
     else:
@@ -248,7 +294,7 @@ def hfsm_inputs_to_nn_features(
             l_poly[0], l_poly[1], l_poly[2], l_poly[3],
             r_poly[0], r_poly[1], r_poly[2], r_poly[3],
             l_conf, r_conf,
-            float(speed_mps), float(yaw_rate_rps), float(lateral_accel_mps2),
+            float(speed_mps), -float(yaw_rate_rps), -float(lateral_accel_mps2),
             swa, sw_rate, float(validity),
         ],
         dtype=np.float32,
@@ -300,6 +346,7 @@ class TCN40HzAdapter:
         self.resampler = HistoryResampler20Hz(
             target_hz=self.model.sample_rate_hz,
             history_steps=self.model.history_steps,
+            num_features=self.model.num_features,
         )
         self.hold_state = LaneHoldState()
         self.steering_ratio = float(steering_ratio)
@@ -324,6 +371,10 @@ class TCN40HzAdapter:
         lateral_accel_mps2: float,
         front_wheel_angle_rad: float,
         front_wheel_rate_rps: float | None = None,
+        maneuver_intent: float = 0.0,
+        target_offset_m: float = 0.0,
+        left_actor_clearance_m: float = 5.0,
+        right_actor_clearance_m: float = 5.0,
     ) -> np.ndarray:
         """Push one 40 Hz sample and return [y_T, y_dot_T, y_ddot_T, log_sigma_y] (left-positive)."""
         features = hfsm_inputs_to_nn_features(
@@ -339,6 +390,12 @@ class TCN40HzAdapter:
             hold_state=self.hold_state,
             front_wheel_rate_rps=front_wheel_rate_rps,
         )
+        if self.model.num_features == 20:
+            ctx = np.array(
+                [maneuver_intent, target_offset_m, left_actor_clearance_m, right_actor_clearance_m],
+                dtype=np.float32,
+            )
+            features = np.concatenate([features, ctx])
         self.resampler.push(stamp_s, features)
         if self._last_prediction is None or (self._step_count % self.infer_every_n_steps == 0):
             window_20hz = self.resampler.window()
@@ -362,11 +419,41 @@ def export_runtime_bundle(
 
     checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=True)
     state = checkpoint["model"] if "model" in checkpoint else checkpoint
-    cfg_dict: dict[str, Any] = checkpoint.get("model_config", {})
-    activation = str(cfg_dict.get("activation", "relu"))
+    cfg_dict: dict[str, Any] = dict(checkpoint.get("model_config", {}))
+    inferred_in = int(checkpoint.get("input_features", state["tcn.0.conv1.weight"].shape[1]))
+    cfg_dict.setdefault("input_features", inferred_in)
+    if "output_features" not in cfg_dict and "head.9.weight" in state:
+        cfg_dict["output_features"] = int(state["head.9.weight"].shape[0])
+    if "channels" not in cfg_dict:
+        ch_list = []
+        bi = 0
+        while f"tcn.{bi}.conv1.weight" in state:
+            ch_list.append(int(state[f"tcn.{bi}.conv1.weight"].shape[0]))
+            bi += 1
+        if ch_list:
+            cfg_dict["channels"] = tuple(ch_list)
+    if "gated" not in cfg_dict:
+        c1_out = int(state["tcn.0.conv1.weight"].shape[0])
+        c2_out = int(state["tcn.0.conv2.weight"].shape[0])
+        cfg_dict["gated"] = bool(c2_out == 2 * c1_out)
+    if "use_object_encoder" not in cfg_dict:
+        cfg_dict["use_object_encoder"] = any(k.startswith("obj_encoder.") for k in state)
+    if "current_state_skip" not in cfg_dict:
+        head_in = int(state["head.0.weight"].shape[1])
+        last_ch = int(cfg_dict["channels"][-1])
+        obj_dim = int(state["obj_encoder.2.weight"].shape[0]) if cfg_dict["use_object_encoder"] else 0
+        cfg_dict["current_state_skip"] = bool(head_in == last_ch + inferred_in + obj_dim)
+    has_aux = any(k.startswith("aux_head.") for k in state)
+    if has_aux:
+        cfg_dict.setdefault("enable_aux_head", True)
+    activation = str(cfg_dict.get("activation", checkpoint.get("activation", "relu")))
+    cfg_dict["activation"] = activation
+    current_state_skip = bool(cfg_dict.get("current_state_skip", False))
+    gated = bool(cfg_dict.get("gated", False))
+    use_object_encoder = bool(cfg_dict.get("use_object_encoder", False))
 
     # Verify load against LateralPlanningTCN
-    model = LateralPlanningTCN(**cfg_dict) if cfg_dict else LateralPlanningTCN()
+    model = LateralPlanningTCN(**cfg_dict)
     model.load_state_dict(state)
     model.eval()
 
@@ -383,6 +470,10 @@ def export_runtime_bundle(
             "mean": np.asarray(norm["mean"], dtype=np.float32),
             "std": np.asarray(norm["std"], dtype=np.float32),
             "activation": np.array(activation),
+            "current_state_skip": np.array(1 if current_state_skip else 0, dtype=np.int32),
+            "gated": np.array(1 if gated else 0, dtype=np.int32),
+            "use_object_encoder": np.array(1 if use_object_encoder else 0, dtype=np.int32),
+            "channels": np.asarray(cfg_dict["channels"], dtype=np.int32),
             "sample_rate_hz": np.array(cfg.sample_rate_hz, dtype=np.float32),
             "history_steps": np.array(cfg.history_steps, dtype=np.int32),
             "horizon_seconds": np.array(cfg.horizon_seconds, dtype=np.float32),

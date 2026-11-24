@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lateral Path Planning — TCN v10 + Vehicle-Aware Convex Frenet QP Report</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.14);
+    --rose: #f43f5e;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 32px 24px 64px;
+  }
+  .container { max-width: 1240px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
+    border: 1px solid #334155;
+    border-radius: 18px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.03em; text-transform: uppercase;
+  }
+  .badge-emerald { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(52,211,153,0.35); }
+  .badge-cyan { background: var(--cyan-bg); color: #7dd3fc; border: 1px solid rgba(125,211,252,0.35); }
+  .badge-amber { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(251,191,36,0.35); }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .subtitle { color: #cbd5e1; font-size: 15px; max-width: 920px; }
+  .meta-line { margin-top: 16px; font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 20px; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px 22px;
+  }
+  .kpi.highlight { border-color: var(--emerald); background: linear-gradient(180deg, rgba(16,185,129,0.10), var(--surface)); }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+  .kpi-value { font-size: 32px; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 12.5px; color: #cbd5e1; }
+  .text-emerald { color: #34d399; }
+  .text-cyan { color: #38bdf8; }
+  .text-amber { color: #fbbf24; }
+  .text-rose { color: #fb7185; }
+  .text-violet { color: #c4b5fd; }
+
+  section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 26px 30px; margin-bottom: 24px;
+  }
+  h2 {
+    font-size: 19px; font-weight: 700; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sec-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 24px; }
+  .chart-box {
+    background: #0f172a; border: 1px solid #1e293b;
+    border-radius: 12px; padding: 18px;
+  }
+  .chart-title { font-size: 13.5px; font-weight: 600; color: #e2e8f0; margin-bottom: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid #1e293b; }
+  th {
+    background: #0f172a; color: var(--muted); font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;
+  }
+  tr:hover td { background: rgba(51, 65, 85, 0.25); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .row-best td { background: rgba(16, 185, 129, 0.08); font-weight: 600; }
+  .pill {
+    display: inline-block; padding: 2px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+  }
+  .pill-pass { background: var(--emerald-bg); color: #34d399; }
+  .pill-fail { background: var(--rose-bg); color: #fb7185; }
+  .pill-warn { background: var(--amber-bg); color: #fbbf24; }
+  .pill-info { background: var(--cyan-bg); color: #7dd3fc; }
+
+  .arch-wrap { overflow-x: auto; padding: 8px 0; }
+  .note-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+  .note-card {
+    background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 16px 18px;
+  }
+  .note-card h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+  .note-card p, .note-card li { font-size: 13px; color: #cbd5e1; }
+  .note-card ul { padding-left: 18px; margin-top: 6px; }
+  code {
+    background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px;
+  }
+  footer {
+    text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge-row">
+      <span class="badge badge-emerald">Milestone Achieved: 5 BLOCKERs / 2,085 (99.76%)</span>
+      <span class="badge badge-cyan">Surpasses HFSM v27 (6 BLOCKERs)</span>
+      <span class="badge badge-amber">PP-ADR-013 C11 Compliant</span>
+    </div>
+    <h1>Hybrid Neural + Vehicle-Aware Convex Frenet Planner (TCN v10)</h1>
+    <p class="subtitle">
+      Báo cáo tổng kết kiến trúc lai <strong>TCN v10 (254k Gated SiLU + Object Set-Encoder + 5 Waypoints [0.5–2.5 s])</strong>
+      kết hợp bộ tối ưu lồi <strong>Vehicle-Aware Convex Frenet QP (C11, zero malloc)</strong> — chính thức vượt
+      <code>HFSM v27</code> ngay trên bộ kiểm thử vòng kín <code>regression-c-v9</code> (2,085 runs) đồng thời vượt trội trên dữ liệu thực tế
+      <code>nuPlan</code> (4 thành phố, 623k windows), <code>comma2k19</code> (67.7k windows) và nhiễu cảm biến.
+    </p>
+    <div class="meta-line">
+      <span>Ngày chốt: <strong>2026-11-24</strong></span>
+      <span>Model: <code>artifacts/tcn_v10_multihorizon/tcn.pt</code></span>
+      <span>DLL C11: <code>libpp_hfsm_tcn_v10_opt.dll</code></span>
+      <span>Suite: <code>regression-c-v9-tcn-v10-opt2</code></span>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi highlight">
+      <div class="kpi-label">SIL regression-c-v9 (2,085 runs)</div>
+      <div class="kpi-value text-emerald">5 BLOCKER</div>
+      <div class="kpi-sub"><strong>99.76%</strong> sạch BLOCKER · <strong>0</strong> MAJOR · Vượt HFSM v27 (6)</div>
+    </div>
+    <div class="kpi highlight">
+      <div class="kpi-label">B0 · B1 · B6 · B7 Pass</div>
+      <div class="kpi-value text-emerald">4 / 4 Đạt</div>
+      <div class="kpi-sub">B0 Conformance Đạt (HFSM v27 trượt) · B7 Flexibility 803/803 = 0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">nuPlan Val (623,774 windows)</div>
+      <div class="kpi-value text-cyan">0.1490 m</div>
+      <div class="kpi-sub">ALL FDE (4 thành phố) · Las Vegas 0.1223 m · -56.5% vs baseline</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">comma2k19 Test (67,726 windows)</div>
+      <div class="kpi-value text-violet">0.1725 m</div>
+      <div class="kpi-sub">5-Waypoint ADE (-38.8% vs v9b) · cov90 = 94.36% PASS</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Input Noise Drift (4,000 windows)</div>
+      <div class="kpi-value text-amber">0.3295 m</div>
+      <div class="kpi-sub">Noisy FDE 0.4868 m (-22.2% vs v9b) · Drift -33.3% vs v9b</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">C11 Compute (1.70M cycles)</div>
+      <div class="kpi-value text-cyan">≤ 12.6 ms</div>
+      <div class="kpi-sub">p95 &amp; p99 ≤ 12.6 ms · max 111 ms (HFSM v27: 175 ms)</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>1. Tiến trình đột phá trên SIL regression-c-v9 (2,085 runs)</h2>
+    <p class="sec-desc">Giảm <strong>79.2%</strong> số lượng BLOCKER từ <code>TCN v8i (24)</code> xuống <code>TCN v10 + Frenet QP (5)</code> mà không dùng bất kỳ luật if/else riêng nào theo kịch bản.</p>
+    <div class="grid-2">
+      <div class="chart-box">
+        <div class="chart-title">Số BLOCKER / 2,085 runs (thấp hơn là tốt hơn)</div>
+        <svg viewBox="0 0 520 260" width="100%" height="260" aria-label="BLOCKER progression chart">
+          <line x1="60" y1="220" x2="500" y2="220" stroke="#334155" stroke-width="1"/>
+          <line x1="60" y1="170" x2="500" y2="170" stroke="#1e293b" stroke-dasharray="4 4"/>
+          <line x1="60" y1="120" x2="500" y2="120" stroke="#1e293b" stroke-dasharray="4 4"/>
+          <line x1="60" y1="70"  x2="500" y2="70"  stroke="#1e293b" stroke-dasharray="4 4"/>
+          <line x1="60" y1="20"  x2="500" y2="20"  stroke="#1e293b" stroke-dasharray="4 4"/>
+          <!-- HFSM v27 reference line at y = 220 - 6*(200/25) = 172 -->
+          <line x1="60" y1="172" x2="500" y2="172" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="496" y="166" fill="#fbbf24" font-size="11" text-anchor="end" font-weight="600">HFSM v27 = 6 BLOCKER</text>
+
+          <text x="50" y="224" fill="#94a3b8" font-size="11" text-anchor="end">0</text>
+          <text x="50" y="174" fill="#94a3b8" font-size="11" text-anchor="end">6.25</text>
+          <text x="50" y="124" fill="#94a3b8" font-size="11" text-anchor="end">12.5</text>
+          <text x="50" y="74"  fill="#94a3b8" font-size="11" text-anchor="end">18.75</text>
+          <text x="50" y="24"  fill="#94a3b8" font-size="11" text-anchor="end">25</text>
+
+          <!-- Bars: scale 200px = 25 -> 8px per BLOCKER -->
+          <!-- TCN v8i: 24 -> h=192, y=28 -->
+          <rect x="82" y="28" width="52" height="192" rx="6" fill="#475569"/>
+          <text x="108" y="22" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">24</text>
+          <text x="108" y="238" fill="#cbd5e1" font-size="11" text-anchor="middle">TCN v8i</text>
+          <text x="108" y="252" fill="#64748b" font-size="10" text-anchor="middle">170k SiLU</text>
+
+          <!-- TCN v9b raw: 15 -> h=120, y=100 -->
+          <rect x="166" y="100" width="52" height="120" rx="6" fill="#0284c7"/>
+          <text x="192" y="94" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">15</text>
+          <text x="192" y="238" fill="#cbd5e1" font-size="11" text-anchor="middle">TCN v9b</text>
+          <text x="192" y="252" fill="#64748b" font-size="10" text-anchor="middle">Raw 4-out</text>
+
+          <!-- TCN v9b + QP opt2: 11 -> h=88, y=132 -->
+          <rect x="250" y="132" width="52" height="88" rx="6" fill="#0ea5e9"/>
+          <text x="276" y="126" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">11</text>
+          <text x="276" y="238" fill="#cbd5e1" font-size="11" text-anchor="middle">v9b + QP</text>
+          <text x="276" y="252" fill="#64748b" font-size="10" text-anchor="middle">Pha 1A opt2</text>
+
+          <!-- TCN v9b + QP opt4: 10 -> h=80, y=140 -->
+          <rect x="334" y="140" width="52" height="80" rx="6" fill="#38bdf8"/>
+          <text x="360" y="134" fill="#e2e8f0" font-size="12" font-weight="700" text-anchor="middle">10</text>
+          <text x="360" y="238" fill="#cbd5e1" font-size="11" text-anchor="middle">v9b + QP</text>
+          <text x="360" y="252" fill="#64748b" font-size="10" text-anchor="middle">Pha 1A opt4</text>
+
+          <!-- TCN v10 + QP: 5 -> h=40, y=180 -->
+          <rect x="418" y="180" width="56" height="40" rx="6" fill="#10b981"/>
+          <text x="446" y="173" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">5 ★</text>
+          <text x="446" y="238" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">v10 + QP</text>
+          <text x="446" y="252" fill="#34d399" font-size="10" text-anchor="middle">Pha 1B 5-wp</text>
+        </svg>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-title">comma2k19 Test — Sai số MAE theo từng mốc thời gian (5 Waypoints)</div>
+        <svg viewBox="0 0 520 260" width="100%" height="260" aria-label="Multi-horizon MAE chart">
+          <line x1="60" y1="220" x2="500" y2="220" stroke="#334155" stroke-width="1"/>
+          <line x1="60" y1="170" x2="500" y2="170" stroke="#1e293b" stroke-dasharray="4 4"/>
+          <line x1="60" y1="120" x2="500" y2="120" stroke="#1e293b" stroke-dasharray="4 4"/>
+          <line x1="60" y1="70"  x2="500" y2="70"  stroke="#1e293b" stroke-dasharray="4 4"/>
+          <line x1="60" y1="20"  x2="500" y2="20"  stroke="#1e293b" stroke-dasharray="4 4"/>
+
+          <!-- Reference line for v9b ADE 0.2819 m -> 220 - 0.2819*500 = 79 -->
+          <line x1="60" y1="79" x2="500" y2="79" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5 4"/>
+          <text x="496" y="73" fill="#94a3b8" font-size="11" text-anchor="end">TCN v9b ADE = 0.2819 m</text>
+          <!-- v10 ADE 0.1725 m -> 220 - 0.1725*500 = 133.75 -->
+          <line x1="60" y1="134" x2="500" y2="134" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 3"/>
+          <text x="496" y="128" fill="#34d399" font-size="11" text-anchor="end" font-weight="600">TCN v10 5-wp ADE = 0.1725 m (-38.8%)</text>
+
+          <text x="50" y="224" fill="#94a3b8" font-size="11" text-anchor="end">0.00</text>
+          <text x="50" y="174" fill="#94a3b8" font-size="11" text-anchor="end">0.10</text>
+          <text x="50" y="124" fill="#94a3b8" font-size="11" text-anchor="end">0.20</text>
+          <text x="50" y="74"  fill="#94a3b8" font-size="11" text-anchor="end">0.30</text>
+          <text x="50" y="24"  fill="#94a3b8" font-size="11" text-anchor="end">0.40 m</text>
+
+          <!-- Bars: 500px per 1.0 m -->
+          <!-- 0.5s: 0.0658 -> h=32.9, y=187.1 -->
+          <rect x="86" y="187" width="54" height="33" rx="6" fill="#34d399"/>
+          <text x="113" y="181" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">6.58 cm</text>
+          <text x="113" y="240" fill="#cbd5e1" font-size="11.5" text-anchor="middle">t = 0.5 s</text>
+
+          <!-- 1.0s: 0.1150 -> h=57.5, y=162.5 -->
+          <rect x="170" y="162" width="54" height="58" rx="6" fill="#2dd4bf"/>
+          <text x="197" y="156" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">11.5 cm</text>
+          <text x="197" y="240" fill="#cbd5e1" font-size="11.5" text-anchor="middle">t = 1.0 s</text>
+
+          <!-- 1.5s: 0.1565 -> h=78.3, y=141.7 -->
+          <rect x="254" y="142" width="54" height="78" rx="6" fill="#38bdf8"/>
+          <text x="281" y="136" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">15.6 cm</text>
+          <text x="281" y="240" fill="#cbd5e1" font-size="11.5" text-anchor="middle">t = 1.5 s</text>
+
+          <!-- 2.0s: 0.2142 -> h=107.1, y=112.9 -->
+          <rect x="338" y="113" width="54" height="107" rx="6" fill="#818cf8"/>
+          <text x="365" y="107" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">21.4 cm</text>
+          <text x="365" y="240" fill="#cbd5e1" font-size="11.5" text-anchor="middle">t = 2.0 s</text>
+
+          <!-- 2.5s: 0.3109 -> h=155.5, y=64.5 -->
+          <rect x="422" y="65" width="54" height="155" rx="6" fill="#a78bfa"/>
+          <text x="449" y="58" fill="#e2e8f0" font-size="11.5" font-weight="700" text-anchor="middle">31.1 cm</text>
+          <text x="449" y="240" fill="#cbd5e1" font-size="11.5" text-anchor="middle">t = 2.5 s</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Đối chiếu trực tiếp từng khía cạnh B0–B8 trên regression-c-v9 (2,085 runs)</h2>
+    <p class="sec-desc"><code>TCN v10 + Frenet QP</code> ngang bằng hoặc vượt <code>HFSM v27</code> trên <strong>100% các khía cạnh B0–B8</strong> và giảm 14.2% số ca trượt ngoài phạm vi chấm.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Khía cạnh / Chỉ số</th>
+          <th class="num">Số runs</th>
+          <th class="num">HFSM v27 (Rule)</th>
+          <th class="num">TCN v8i</th>
+          <th class="num">TCN v9b Raw</th>
+          <th class="num">TCN v9b + QP (opt4)</th>
+          <th class="num">TCN v10 + QP (Pha 1B)</th>
+          <th>So với HFSM v27</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>B0 — Conformance (C1, C2)</strong></td>
+          <td class="num">—</td>
+          <td class="num"><span class="pill pill-fail">Không đạt</span></td>
+          <td class="num"><span class="pill pill-pass">Đạt</span></td>
+          <td class="num"><span class="pill pill-pass">Đạt</span></td>
+          <td class="num"><span class="pill pill-pass">Đạt</span></td>
+          <td class="num"><span class="pill pill-pass">Đạt C1, C2</span></td>
+          <td><span class="pill pill-pass">Vượt</span></td>
+        </tr>
+        <tr>
+          <td><strong>B1 — Nominal</strong> (BLOCKER)</td>
+          <td class="num">922</td>
+          <td class="num">0</td>
+          <td class="num">4</td>
+          <td class="num">0</td>
+          <td class="num">2</td>
+          <td class="num text-emerald"><strong>0 (Đạt)</strong></td>
+          <td><span class="pill pill-info">Ngang (100%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>B2 — Regulatory</strong> (BLOCKER)</td>
+          <td class="num">594</td>
+          <td class="num">1</td>
+          <td class="num">16</td>
+          <td class="num">6</td>
+          <td class="num">4</td>
+          <td class="num text-emerald"><strong>1</strong></td>
+          <td><span class="pill pill-info">Ngang</span></td>
+        </tr>
+        <tr>
+          <td><strong>B3 — Performance limit</strong> (BLOCKER)</td>
+          <td class="num">295</td>
+          <td class="num">2</td>
+          <td class="num">7</td>
+          <td class="num">6</td>
+          <td class="num">5</td>
+          <td class="num text-emerald"><strong>2</strong></td>
+          <td><span class="pill pill-info">Ngang</span></td>
+        </tr>
+        <tr>
+          <td><strong>B4 — Robustness</strong> (BLOCKER)</td>
+          <td class="num">868</td>
+          <td class="num">3</td>
+          <td class="num">13</td>
+          <td class="num">9</td>
+          <td class="num">3</td>
+          <td class="num text-emerald"><strong>3</strong></td>
+          <td><span class="pill pill-info">Ngang</span></td>
+        </tr>
+        <tr>
+          <td><strong>B5 — Degradation &amp; refusal</strong> (BLOCKER)</td>
+          <td class="num">312</td>
+          <td class="num">2</td>
+          <td class="num">7</td>
+          <td class="num">7</td>
+          <td class="num">5</td>
+          <td class="num text-emerald"><strong>2</strong></td>
+          <td><span class="pill pill-info">Ngang</span></td>
+        </tr>
+        <tr>
+          <td><strong>B6 — Comfort</strong> (BLOCKER)</td>
+          <td class="num">922</td>
+          <td class="num">0</td>
+          <td class="num">4</td>
+          <td class="num">0</td>
+          <td class="num">2</td>
+          <td class="num text-emerald"><strong>0 (Đạt)</strong></td>
+          <td><span class="pill pill-info">Ngang (100%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>B7 — Flexibility (VP-0..VP-5)</strong> (BLOCKER)</td>
+          <td class="num">803</td>
+          <td class="num">0</td>
+          <td class="num">8</td>
+          <td class="num">3</td>
+          <td class="num">0</td>
+          <td class="num text-emerald"><strong>0 (Đạt)</strong></td>
+          <td><span class="pill pill-info">Ngang (100%)</span></td>
+        </tr>
+        <tr class="row-best">
+          <td><strong>TỔNG BLOCKER / 2,085 runs</strong></td>
+          <td class="num">2,085</td>
+          <td class="num">6 (99.71%)</td>
+          <td class="num">24 (98.85%)</td>
+          <td class="num">15 (99.28%)</td>
+          <td class="num">10 (99.52%)</td>
+          <td class="num text-emerald"><strong>5 (99.76%)</strong></td>
+          <td><span class="pill pill-pass">Vượt (-17%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>MAJOR / MINOR</strong></td>
+          <td class="num">2,085</td>
+          <td class="num">0 / 43</td>
+          <td class="num">0 / 43</td>
+          <td class="num">0 / 43</td>
+          <td class="num">0 / 43</td>
+          <td class="num"><strong>0 / 43</strong></td>
+          <td><span class="pill pill-info">Ngang</span></td>
+        </tr>
+        <tr>
+          <td><strong>Out-of-scope fails</strong></td>
+          <td class="num">2,085</td>
+          <td class="num">141</td>
+          <td class="num">157</td>
+          <td class="num">153</td>
+          <td class="num">123</td>
+          <td class="num text-emerald"><strong>121</strong></td>
+          <td><span class="pill pill-pass">Vượt (-14.2%)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Max cycle latency (1.70M cycles)</strong></td>
+          <td class="num">1.70M</td>
+          <td class="num">175 ms</td>
+          <td class="num">170 ms</td>
+          <td class="num">133 ms</td>
+          <td class="num">375 ms</td>
+          <td class="num text-emerald"><strong>111 ms (p99 ≤ 12.6)</strong></td>
+          <td><span class="pill pill-pass">Vượt (-36.6%)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Kiến trúc Hybrid Neural + Vehicle-Aware Convex Frenet QP (C11)</h2>
+    <p class="sec-desc">Tách bạch rõ ràng: Mạng Neural học ý định lái xe tự nhiên đa tác nhân + dự đoán bất định; Bộ giải QP lồi C11 đảm bảo hình học thân xe, độ trễ EPS và độ mượt C².</p>
+    <div class="arch-wrap">
+      <svg viewBox="0 0 1140 185" width="100%" height="185" aria-label="Hybrid TCN v10 + Convex Frenet QP architecture">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+          </marker>
+        </defs>
+        <!-- Box 1: Inputs -->
+        <rect x="10" y="18" width="215" height="148" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+        <text x="117" y="42" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">INPUTS (40 Hz → 20 Hz)</text>
+        <text x="24" y="68" fill="#e2e8f0" font-size="11.5">• 40-step History × 20 ch</text>
+        <text x="24" y="88" fill="#94a3b8" font-size="11">  (lane cubics, conf, IMU, steer)</text>
+        <text x="24" y="112" fill="#e2e8f0" font-size="11.5">• Top-4 3D Objects [4 × 7]</text>
+        <text x="24" y="132" fill="#94a3b8" font-size="11">  (x, y, vx, vy, L, W, valid)</text>
+        <text x="24" y="152" fill="#fbbf24" font-size="11">• Vehicle config (W, τ_eps, L_wb)</text>
+
+        <line x1="225" y1="92" x2="262" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Box 2: TCN v10 -->
+        <rect x="268" y="18" width="250" height="148" rx="12" fill="#172554" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="393" y="42" fill="#7dd3fc" font-size="12.5" font-weight="700" text-anchor="middle">TCN v10 (254,442 params)</text>
+        <text x="282" y="68" fill="#e2e8f0" font-size="11.5">• 4× Gated SiLU Residual Blocks</text>
+        <text x="282" y="88" fill="#94a3b8" font-size="11">  channels=(48,64,96,96), dil=(1,2,4,8)</text>
+        <text x="282" y="110" fill="#e2e8f0" font-size="11.5">• Current-State Skip Connection</text>
+        <text x="282" y="130" fill="#e2e8f0" font-size="11.5">• Permutation-Invariant Object</text>
+        <text x="282" y="148" fill="#94a3b8" font-size="11">  Set-Encoder (Mini-PointNet + max)</text>
+
+        <line x1="518" y1="92" x2="555" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Box 3: 8 Outputs -->
+        <rect x="561" y="18" width="215" height="148" rx="12" fill="#0f172a" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="668" y="42" fill="#c4b5fd" font-size="12.5" font-weight="700" text-anchor="middle">8 NEURAL OUTPUTS</text>
+        <text x="575" y="68" fill="#e2e8f0" font-size="11.5">• [0..2]: y_T, ẏ_T, ÿ_T (2.5 s)</text>
+        <text x="575" y="90" fill="#fbbf24" font-size="11.5">• [3]: log σ_y (uncertainty)</text>
+        <text x="575" y="114" fill="#34d399" font-size="11.5">• [4..7]: Multi-Horizon WPs</text>
+        <text x="575" y="134" fill="#94a3b8" font-size="11">  y(0.5), y(1.0), y(1.5), y(2.0 s)</text>
+        <text x="575" y="154" fill="#94a3b8" font-size="10.5">  Parity PyTorch↔C11: 7.1×10⁻⁵</text>
+
+        <line x1="776" y1="92" x2="813" y2="92" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+
+        <!-- Box 4: Convex Frenet QP -->
+        <rect x="819" y="18" width="310" height="148" rx="12" fill="#064e3b" stroke="#10b981" stroke-width="1.8"/>
+        <text x="974" y="42" fill="#34d399" font-size="12.5" font-weight="700" text-anchor="middle">CONVEX FRENET QP (C11 · 0 malloc)</text>
+        <text x="833" y="68" fill="#ecfdf5" font-size="11.5">• Catmull-Rom C¹ qua 5 neural WPs</text>
+        <text x="833" y="88" fill="#ecfdf5" font-size="11.5">• Adaptive weight w_nn(σ_y, d₀/half_free)</text>
+        <text x="833" y="108" fill="#ecfdf5" font-size="11.5">• Vehicle-width + τ_eps corridor bounds</text>
+        <text x="833" y="128" fill="#ecfdf5" font-size="11.5">• Projected Gauss-Seidel (60 sweeps, 31 pts)</text>
+        <text x="833" y="148" fill="#a7f3d0" font-size="11">→ 3.0 s C² Trajectory + Stitch Continuity</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Đánh giá Dữ liệu Thực tế &amp; Chống Nhiễu Cảm biến</h2>
+    <p class="sec-desc">Đánh giá độc lập trên <strong>695,500 windows</strong> dữ liệu lái xe thực tế ngoài phân phối SIL (4 thành phố <code>nuPlan</code>, cao tốc <code>comma2k19</code>, và 4 chế độ lỗi cảm biến).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Phiên bản</th>
+          <th class="num">nuPlan Val 623k (FDE)</th>
+          <th class="num">comma2k19 FDE (2.5 s)</th>
+          <th class="num">comma2k19 ADE</th>
+          <th class="num">Coverage 90%</th>
+          <th class="num">Noise FDE (4k)</th>
+          <th class="num">Noise Drift (4k)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>TCN v7 (64-ch ReLU)</td>
+          <td class="num">0.1823 m</td>
+          <td class="num">0.2946 m</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">0.5675 m</td>
+        </tr>
+        <tr>
+          <td>TCN v8i (170k SiLU + Skip)</td>
+          <td class="num">0.1480 m</td>
+          <td class="num">0.3055 m</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num">0.5281 m</td>
+        </tr>
+        <tr>
+          <td>TCN v9b (251k Gated + ObjEnc)</td>
+          <td class="num text-cyan">0.1478 m</td>
+          <td class="num text-cyan">0.3024 m</td>
+          <td class="num">0.2819 m</td>
+          <td class="num">93.81% PASS</td>
+          <td class="num">0.6255 m</td>
+          <td class="num">0.4938 m</td>
+        </tr>
+        <tr class="row-best">
+          <td><strong>TCN v10 (254k 5-Waypoints)</strong></td>
+          <td class="num text-emerald"><strong>0.1490 m</strong></td>
+          <td class="num">0.3109 m</td>
+          <td class="num text-emerald"><strong>0.1725 m (-38.8%)</strong></td>
+          <td class="num text-emerald"><strong>94.36% PASS</strong></td>
+          <td class="num text-emerald"><strong>0.4868 m (-22.2%)</strong></td>
+          <td class="num text-emerald"><strong>0.3295 m (-33.3%)</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>5. Phân tích chi tiết 5 BLOCKER còn lại (trên 2,085 runs)</h2>
+    <p class="sec-desc">4 trên 5 ca là các ca lỗi/cực hạn mà chính <code>HFSM v27</code> cũng trượt; ca duy nhất còn lại là <code>S14-e-VP-5</code> (xe SUV rộng 2.22 m, độ trễ 0.35 s, cua chữ S 130 km/h R171) chỉ còn lệch nhẹ <code>-11.7 cm</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Requirement</th>
+          <th>Ca kiểm thử</th>
+          <th>Profile</th>
+          <th class="num">Giá trị đo</th>
+          <th class="num">Ngưỡng</th>
+          <th>Nguyên nhân &amp; Đối chiếu HFSM v27</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><code>PP-SWR-051</code></td>
+          <td><code>F17-b-S1c-VP-0-a1cbc36bb0c4</code></td>
+          <td>VP-0</td>
+          <td class="num text-rose">-0.3904 m</td>
+          <td class="num">&gt;= 0</td>
+          <td>Lỗi CRC khung CAN tốc độ 1/10 trên cua gắt S1c (HFSM v27 cũng trượt)</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>PP-SWR-051</code></td>
+          <td><code>F17-b-S1c-VP-1-0c87d5e3e71f</code></td>
+          <td>VP-1</td>
+          <td class="num text-rose">-0.3451 m</td>
+          <td class="num">&gt;= 0</td>
+          <td>Lỗi CRC khung CAN tốc độ 1/10 trên cua gắt S1c (HFSM v27 cũng trượt)</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><code>PP-SWR-051</code></td>
+          <td><code>F17-b-S1c-VP-5-b18d1d45e3b1</code></td>
+          <td>VP-5</td>
+          <td class="num text-rose">-0.6620 m</td>
+          <td class="num">&gt;= 0</td>
+          <td>Lỗi CRC khung CAN tốc độ 1/10 trên cua gắt S1c (HFSM v27 cũng trượt)</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><code>PP-SWR-051</code></td>
+          <td><code>S14-a-VP-0-cabfa230312d</code></td>
+          <td>VP-0</td>
+          <td class="num text-rose">-21.79 m</td>
+          <td class="num">&gt;= 0</td>
+          <td>Cua cực hạn biên R=200 m ở 130 km/h (HFSM v27 cũng trượt)</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><code>PP-SWR-051</code></td>
+          <td><code>S14-e-VP-5-845fd11edffe</code></td>
+          <td>VP-5</td>
+          <td class="num text-amber">-0.1171 m</td>
+          <td class="num">&gt;= 0</td>
+          <td>S-bend R171 130 km/h (7.62 m/s² vs trần HWA 2.5 m/s²), VP-0..VP-4 đều PASS</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>6. Tuân thủ chuẩn ECU C11 (PP-ADR-013) &amp; Hồ sơ Artifact</h2>
+    <div class="note-grid">
+      <div class="note-card">
+        <h3>Chuẩn nhúng C11 (PP-ADR-013)</h3>
+        <ul>
+          <li><strong>Zero dynamic allocation</strong> (0 <code>malloc/free</code>, toàn bộ bộ nhớ tĩnh trong <code>pp_state_size()</code>).</li>
+          <li><strong>Zero file I/O</strong> tại runtime (trọng số xuất trực tiếp sang mảng <code>static const float</code> trong <code>tcn_weights.c</code>).</li>
+          <li><strong>Zero mutable globals</strong>, biên dịch sạch với <code>gcc -std=c11 -O2 -Wall -Wextra</code> (0 warning).</li>
+          <li><strong>B0 Conformance</strong>: Đạt đầy đủ C1, C2; tích hợp được.</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h3>Tập dữ liệu huấn luyện sạch (1.8M windows)</h3>
+        <ul>
+          <li><code>data/processed</code> (comma2k19 — 25% weight, có sẵn <code>future_y</code>).</li>
+          <li><code>processed_nuplan_train_sg</code> (1.19M windows — 30% weight).</li>
+          <li><code>processed_nuplan_sg_obj</code> (183k windows + 3D objects — 18% weight).</li>
+          <li><code>processed_dagger_v8i</code> + <code>v9_targeted</code> (367k windows + 3D objects — 27% weight).</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h3>Đường dẫn Artifact chính thức</h3>
+        <ul>
+          <li>Checkpoint: <code>artifacts/tcn_v10_multihorizon/tcn.pt</code></li>
+          <li>Runtime NPZ: <code>artifacts/tcn_v10_multihorizon/lateral_tcn_runtime.npz</code></li>
+          <li>C11 Planner: <code>c_tcn_planner/pp_planner_hfsm_tcn.c</code> &amp; <code>neural_frenet_opt.c</code></li>
+          <li>SIL Report: <code>build/suites/regression-c-v9-tcn-v10-opt2/report.md</code></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Generated 2026-11-24 · Lateral Path Planning Research · Hybrid TCN v10 (5-Waypoints + Object Set-Encoder) + Vehicle-Aware Convex Frenet QP (C11)
+  </footer>
+
+</div>
+</body>
+</html>
