@@ -4,15 +4,17 @@ Model-based, data-driven, and hybrid L2/L2+ lateral path-planning stacks unifyin
 
 | Folder | Goal | Approach | Status |
 | --- | --- | --- | --- |
-| [`NN/`](NN/README.md) | Learn a 2.5 s multi-horizon lateral trajectory profile and calibrated uncertainty from real-world driving (`comma2k19`, `nuPlan`, `DAgger`) | Fine-tuned Polar R-CNN lanes → `40 × 20` buffer (2 s @ 20 Hz) + `4 × 7` 3D objects → Multi-Horizon Gated SiLU TCN (254k params, Object Set-Encoder) + C11 Vehicle-Aware Convex Frenet QP & 40 Hz NumPy runtime | `nuPlan` val FDE **0.149 m** (623.8k windows), `comma2k19` 5-waypoint ADE **0.173 m** / FDE **0.311 m** (`coverage_90` **94.4 %**); embedded C11 hybrid planner passes `B0`/`B1`/`B6`/`B7` with **99.76 % BLOCKER-free** execution (5 BLOCKER, 0 MAJOR / 2,085 SIL runs, p99 ≤ 12.6 ms) |
-| [`HFSM_ Frenet_quintic_ LTV-MPC/`](HFSM_%20Frenet_quintic_%20LTV-MPC/README.md) | Deterministic, verifiable lateral planning and control stack for L2/L2+ | 40 Hz `HierarchicalSFM` (`ELK > LKA > HWA`) → Frenet quintic candidates → 200 Hz LTV-MPC (OSQP warm start) + safety supervisor → EPS delay + bicycle plant; zero-allocation C11 planner (`c_planner/pp_planner.c`) | Python closed-loop KPIs met (18 s run: max error **0.547 m**, RMS **0.276 m**, planner p99 **1.05 ms**, controller p99 **1.61 ms**, supervisor **0.0 %**, reserves **≥ 20.6 %** across 23 scenarios); C11 planner passes `B0`/`B1`/`B6`/`B7` with **99.76 % BLOCKER-free** execution (5 BLOCKER, 0 MAJOR, 12 MINOR / 2,085 SIL runs, p99 ≤ 1.58 ms) |
+| [`NN/`](NN/README.md) | Learn a 2.5 s multi-horizon lateral trajectory profile and calibrated uncertainty from real-world driving (`comma2k19`, `nuPlan`, `DAgger`) | Fine-tuned Polar R-CNN lanes → `40 × 20` buffer (2 s @ 20 Hz) + `4 × 7` 3D objects → Multi-Horizon Gated SiLU TCN (254k params) + strided C11 Fast+Comfort Convex Frenet QP | `comma2k19` 5-wp ADE **0.162 m** / FDE **0.310 m** (`coverage_90` **94.3 %**); C11 DLL beats HFSM across all 5 holistic pillars (4-city `nuPlan` FDE **0.300–0.532 m**, latency **397 µs**); SIL passes `B0`/`B1`/`B6`/`B7` (**10 BLOCKER, 0 MAJOR, 12 MINOR / 2,085 runs, p99 ≤ 3.98 ms**) |
+| [`CILQR/`](CILQR/README.md) | Enforce nonlinear bicycle + EPS-delay dynamics and 2D obstacle avoidance on top of the learned neural planner | Strided C11 Multi-Horizon Gated TCN + 5D Augmented Lagrangian Constrained iLQR (`AL-iLQR`, zero-malloc C11) inside 40 Hz HFSM | C11 DLL beats HFSM across all 5 holistic pillars (`comma2k19` FDE **1.327 m**, 4-city `nuPlan` **0.324–0.635 m**, latency **376 µs**); SIL passes `B0`/`B1`/`B6`/`B7` with **99.76 % BLOCKER-free** execution (**5 BLOCKER, 0 MAJOR, 12 MINOR / 2,085 runs, p99 ≤ 3.98 ms**) |
+| [`HFSM_ Frenet_quintic_ LTV-MPC/`](HFSM_%20Frenet_quintic_%20LTV-MPC/README.md) | Deterministic, verifiable lateral planning and control stack for L2/L2+ | 40 Hz `HierarchicalSFM` (`ELK > LKA > HWA`) → Frenet quintic candidates → 200 Hz LTV-MPC (OSQP warm start) + safety supervisor → EPS delay + bicycle plant; zero-allocation C11 planner (`c_planner/pp_planner.c`) | Python closed-loop KPIs met (18 s run: max error **0.547 m**, RMS **0.276 m**, planner p99 **1.05 ms**, controller p99 **1.61 ms**, supervisor **0.0 %**, reserves **≥ 20.6 %** across 23 scenarios); C11 planner passes `B0`/`B1`/`B6`/`B7` with **99.76 % BLOCKER-free** execution (**5 BLOCKER, 0 MAJOR, 12 MINOR / 2,085 runs, p99 ≤ 1.58 ms**) |
 
 ## Repository layout
 
 ```text
 README.md                              this file
-Report.md / Report.pdf                 technical report (model-based, deep learning & hybrid C11/Python stacks)
-NN/                                    learned multi-horizon planner + C11 Convex Frenet QP, NumPy, ONNX & MATLAB export
+Report.md / Report.pdf                 technical report (model-based, deep learning & hybrid QP/CILQR stacks)
+NN/                                    learned multi-horizon planner + C11 Fast+Comfort Convex Frenet QP, NumPy, ONNX & MATLAB export
+CILQR/                                 hybrid C11 Multi-Horizon TCN + Augmented Lagrangian Constrained iLQR (AL-iLQR) planner
 HFSM_ Frenet_quintic_ LTV-MPC/          model-based Python closed-loop package (`l2_path_planner`) & embedded C11 planner
 ```
 

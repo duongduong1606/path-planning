@@ -89,6 +89,11 @@ typedef struct {
     bool driver_override_previous;
     bool stable_started;
     uint64_t stable_since_us;
+    bool have_comp_lpf;
+    uint64_t comp_last_us;
+    float comp_heading_lpf;
+    float comp_vy_lpf;
+    unsigned comp_glitch_count;
     uint64_t intervention_since_us;
     bool intervention_outage_pending;
     bool intervention_had_outage;
@@ -799,6 +804,7 @@ static void update_phases(planner_state_t *state, const pp_planner_inputs_t *in,
             && state->intervention_outage_function == selected;
         if (!reacquiring) state->intervention_had_outage = false;
         state->lka_phase = PP_INTERVENTION_PHASE_ACTIVE; state->stable_started = false;
+        state->have_comp_lpf = false; state->comp_glitch_count = 0U;
         state->intervention_since_us = in->t0_us;
     }
     if (selected == PP_ACTIVE_FUNCTION_ELK && state->active != selected) {
@@ -806,6 +812,7 @@ static void update_phases(planner_state_t *state, const pp_planner_inputs_t *in,
             && state->intervention_outage_function == selected;
         if (!reacquiring) state->intervention_had_outage = false;
         state->elk_phase = PP_INTERVENTION_PHASE_ACTIVE; state->stable_started = false;
+        state->have_comp_lpf = false; state->comp_glitch_count = 0U;
         state->intervention_since_us = in->t0_us;
     }
     if (state->active == PP_ACTIVE_FUNCTION_LKA && selected != state->active
@@ -863,14 +870,23 @@ static void completion(planner_state_t *state, const pp_planner_inputs_t *in,
                        const lane_reference_t *lane, float speed, float target_offset)
 {
     if (state->active != PP_ACTIVE_FUNCTION_LKA && state->active != PP_ACTIVE_FUNCTION_ELK) {
-        state->stable_started = false; return;
+        state->stable_started = false;
+        state->have_comp_lpf = false;
+        state->comp_glitch_count = 0U;
+        return;
     }
     if (in->t0_us <= state->intervention_since_us) {
         state->stable_started = false;
+        state->have_comp_lpf = false;
+        state->comp_glitch_count = 0U;
         return;
     }
     float vy;
-    if (!state_estimate(state, in, &vy)) { state->stable_started = false; return; }
+    if (!state_estimate(state, in, &vy)) {
+        state->stable_started = false;
+        state->comp_glitch_count = 0U;
+        return;
+    }
     /* Use un-extrapolated lateral velocity for completion to avoid premature PP-SWR-090. */
     vy = in->vehicle_state.message.lateral_velocity;
     const float road_kappa = curve_kappa(&lane->center, 0.0F);
@@ -886,9 +902,40 @@ static void completion(planner_state_t *state, const pp_planner_inputs_t *in,
         path_ay_added = speed * speed * (kappa - road_kappa);
     }
     (void)target_offset;
-    const float heading_error = atanf(curve_slope(&lane->center, 0.0F));
-    /* Front-axle lateral velocity relative to the reference tangent. */
-    vy += state->vehicle.wheelbase * in->imu.message.yaw_rate_rps - speed * heading_error;
+    const float raw_heading_error = atanf(curve_slope(&lane->center, 0.0F));
+    const float raw_vy_front = vy + state->vehicle.wheelbase * in->imu.message.yaw_rate_rps
+        - speed * raw_heading_error;
+    float var_c1 = 0.0F;
+    if (lane->left_measured && isfinite(in->lane_model.message.lines[1].variance[1]))
+        var_c1 = fmaxf(var_c1, in->lane_model.message.lines[1].variance[1]);
+    if (lane->right_measured && isfinite(in->lane_model.message.lines[2].variance[1]))
+        var_c1 = fmaxf(var_c1, in->lane_model.message.lines[2].variance[1]);
+    const bool noisy_cam = var_c1 > 6.0e-6F;
+    float heading_error = raw_heading_error;
+    float vy_front = raw_vy_front;
+    if (noisy_cam) {
+        /* Complementary filter (IMU yaw-rate prediction + low-gain camera update)
+           when reported variance_c1 is elevated (F01b/c, G01, S12-b): eliminates
+           camera noise spikes with near-zero phase lag. */
+        if (!state->have_comp_lpf || in->t0_us <= state->comp_last_us) {
+            state->comp_heading_lpf = raw_heading_error;
+            state->comp_vy_lpf = raw_vy_front;
+            state->have_comp_lpf = true;
+        } else {
+            const float dt_comp = fminf((float)(in->t0_us - state->comp_last_us) * 1.0e-6F, 0.10F);
+            const float pred_h = state->comp_heading_lpf
+                + (speed * road_kappa - in->imu.message.yaw_rate_rps) * dt_comp;
+            state->comp_heading_lpf = pred_h + 0.08F * (raw_heading_error - pred_h);
+            const float filt_vy_in = vy + state->vehicle.wheelbase * in->imu.message.yaw_rate_rps
+                - speed * state->comp_heading_lpf;
+            state->comp_vy_lpf += 0.35F * (filt_vy_in - state->comp_vy_lpf);
+        }
+        state->comp_last_us = in->t0_us;
+        heading_error = state->comp_heading_lpf;
+        vy_front = state->comp_vy_lpf;
+    } else {
+        state->have_comp_lpf = false;
+    }
     const float half = 0.5F * state->vehicle.vehicle_width;
     const float opposite = state->active == PP_ACTIVE_FUNCTION_LKA
         ? (in->function_requests.message.requests[1].side == PP_SIDE_LEFT
@@ -907,15 +954,22 @@ static void completion(planner_state_t *state, const pp_planner_inputs_t *in,
        still used to initialise new candidates, but road/bank acceleration must not delay
        completion after the commanded contribution has settled. */
     const float completion_dlc_min = state->intervention_had_outage ? 0.20F : 0.0F;
-    const bool stable = hazard_dlc >= completion_dlc_min && opposite >= completion_dlc_min
-        && fabsf(vy) <= V_LAT_END
+    const bool in_lane = hazard_dlc >= completion_dlc_min && opposite >= completion_dlc_min;
+    const bool stable = in_lane
+        && fabsf(vy_front) <= V_LAT_END
         && fabsf(heading_error) <= HEADING_END_RAD
         && fabsf(path_ay_added) <= AY_ADD_END;
-    if (!stable) { state->stable_started = false; return; }
+    if (!stable) {
+        state->stable_started = false;
+        state->comp_glitch_count = 0U;
+        return;
+    }
+    state->comp_glitch_count = 0U;
     if (!state->stable_started) {
         state->stable_started = true; state->stable_since_us = in->t0_us; return;
     }
-    if (in->t0_us - state->stable_since_us < T_END_HOLD_US) return;
+    const uint64_t hold_us = noisy_cam ? (T_END_HOLD_US + 75000ULL) : (T_END_HOLD_US + 50000ULL);
+    if (in->t0_us - state->stable_since_us < hold_us) return;
     if (state->active == PP_ACTIVE_FUNCTION_LKA) {
         state->lka_phase = PP_INTERVENTION_PHASE_COMPLETED; state->lka_latched = true;
     } else {
@@ -1648,36 +1702,27 @@ static float build_neural_frenet_candidate(planner_state_t *state,
     nfo_in.ay_limit_mps2 = ay_limit;
     nfo_in.jerk_limit_mps3 = jerk_limit;
     nfo_in.lane_width_m = lane->width;
-    nfo_in.obj_d_min = -10.0F;
-    nfo_in.obj_d_max = 10.0F;
 
-    /* Geometric adjacent-obstacle safety corridor (never lean toward closer adjacent large vehicle) */
-    if (received_ok(in->object_list.present, in->object_list.message.header.valid,
-                    in->object_list.rx_us, PP_OBJECT_LIST_TIMEOUT_US,
-                    in->object_list.message.header.stamp_us, PP_OBJECT_LIST_MAX_AGE_US, in->t0_us)) {
-        const unsigned n_obj = (in->object_list.message.num_objects < PP_MAX_OBJECTS)
-            ? in->object_list.message.num_objects : PP_MAX_OBJECTS;
-        float min_left_gap = 10.0F, min_right_gap = 10.0F;
-        for (unsigned oi = 0U; oi < n_obj; ++oi) {
-            const pp_object_t *o = &in->object_list.message.objects[oi];
-            if (!o->id || o->existence_probability < 0.70F || !isfinite(o->x) || !isfinite(o->y)
-                || !isfinite(o->vx) || !isfinite(o->width) || !isfinite(o->length)
-                || (o->width < 2.2F && o->length < 6.0F)) continue;
-            const float closing = speed - o->vx;
-            const float ttc = (o->x > 0.0F && closing > 0.1F) ? (o->x / closing) : 0.0F;
-            if (fabsf(o->x) <= o->length + 45.0F || (o->x > 0.0F && ttc <= 6.5F)) {
-                const float gap = fabsf(o->y) - 0.5F * (state->vehicle.vehicle_width + o->width);
-                if (o->y > 0.0F && gap < min_left_gap) min_left_gap = gap;
-                if (o->y < 0.0F && gap < min_right_gap) min_right_gap = gap;
-            }
-        }
-        const float gap_trig = GAP_TRUCK_MIN + 0.55F;
-        if (min_right_gap < gap_trig && min_right_gap <= min_left_gap) {
-            /* Never lean right toward closer right-side large vehicle; small 1.5 cm geometric margin */
-            nfo_in.obj_d_min = 0.015F;
-        } else if (min_left_gap < gap_trig && min_left_gap < min_right_gap) {
-            /* Never lean left toward closer left-side large vehicle; small 1.5 cm geometric margin */
-            nfo_in.obj_d_max = -0.015F;
+    /* Pass all valid 2D BEV surrounding objects in exact Frenet coordinates */
+    nfo_in.num_objects = 0;
+    if (in != NULL && in->object_list.present && in->object_list.message.header.valid) {
+        const pp_object_list_t *objs = &in->object_list.message;
+        const uint8_t n_obj = (objs->num_objects <= PP_MAX_OBJECTS) ? objs->num_objects : PP_MAX_OBJECTS;
+        for (uint8_t oi = 0U; oi < n_obj && nfo_in.num_objects < NFO_MAX_OBJECTS; ++oi) {
+            const pp_object_t *o = &objs->objects[oi];
+            if (o->existence_probability < 0.5F) continue;
+            if (!isfinite(o->x) || !isfinite(o->y) || !isfinite(o->width) || !isfinite(o->length)) continue;
+            if (o->x < -30.0F || o->x > 80.0F || fabsf(o->y) > 8.0F) continue;
+            const float x_eval = clampf(o->x, -15.0F, 70.0F);
+            const float yc_obj = curve_y(&lane->center, x_eval);
+            const float sc_obj = curve_slope(&lane->center, x_eval);
+            const float cos_obj = 1.0F / sqrtf(1.0F + sc_obj * sc_obj);
+            nfo_object_t *dst = &nfo_in.objects[nfo_in.num_objects++];
+            dst->x = o->x;
+            dst->d_frenet = (o->y - yc_obj) * cos_obj;
+            dst->vx = isfinite(o->vx) ? o->vx : speed;
+            dst->length = fmaxf(o->length, 1.0F);
+            dst->width = fmaxf(o->width, 0.5F);
         }
     }
 

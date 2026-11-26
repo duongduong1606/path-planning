@@ -1,0 +1,252 @@
+{
+  "pillar1_comma2k19": {
+    "HFSM v28": {
+      "n": 964,
+      "valid_pct": 94.92,
+      "fde": 1.5145,
+      "p90": 4.8122,
+      "ay_smooth": 3.0846,
+      "lat_mean_us": 23.0,
+      "lat_p50_us": 23.2,
+      "lat_p95_us": 24.7,
+      "lat_p99_us": 32.9,
+      "ade5": 1.7639,
+      "per_h": [
+        2.0046,
+        1.907,
+        1.7705,
+        1.6229,
+        1.5145
+      ]
+    },
+    "TCN v11 + Unified QP": {
+      "n": 964,
+      "valid_pct": 94.92,
+      "fde": 1.3178,
+      "p90": 4.1906,
+      "ay_smooth": 2.9246,
+      "lat_mean_us": 396.9,
+      "lat_p50_us": 395.9,
+      "lat_p95_us": 417.8,
+      "lat_p99_us": 498.8,
+      "ade5": 1.6253,
+      "per_h": [
+        1.9076,
+        1.7934,
+        1.6449,
+        1.4629,
+        1.3178
+      ]
+    },
+    "TCN v11 + CILQR": {
+      "n": 964,
+      "valid_pct": 94.92,
+      "fde": 1.3266,
+      "p90": 4.2394,
+      "ay_smooth": 2.9767,
+      "lat_mean_us": 375.7,
+      "lat_p50_us": 363.1,
+      "lat_p95_us": 493.7,
+      "lat_p99_us": 583.2,
+      "ade5": 1.6446,
+      "per_h": [
+        1.9239,
+        1.8193,
+        1.6693,
+        1.4837,
+        1.3266
+      ]
+    }
+  },
+  "pillar2_nuplan": {
+    "las_vegas": {
+      "HFSM v28": {
+        "n": 842,
+        "valid_pct": 100.0,
+        "fde": 0.3681,
+        "p90": 1.2788,
+        "ay_smooth": 0.3896,
+        "lat_mean_us": 25.0,
+        "lat_p50_us": 23.3,
+        "lat_p95_us": 35.8,
+        "lat_p99_us": 42.3
+      },
+      "TCN v11 + Unified QP": {
+        "n": 842,
+        "valid_pct": 100.0,
+        "fde": 0.3002,
+        "p90": 0.9698,
+        "ay_smooth": 0.305,
+        "lat_mean_us": 410.0,
+        "lat_p50_us": 392.8,
+        "lat_p95_us": 495.0,
+        "lat_p99_us": 644.7
+      },
+      "TCN v11 + CILQR": {
+        "n": 842,
+        "valid_pct": 100.0,
+        "fde": 0.3235,
+        "p90": 1.1086,
+        "ay_smooth": 0.4398,
+        "lat_mean_us": 397.3,
+        "lat_p50_us": 365.8,
+        "lat_p95_us": 542.8,
+        "lat_p99_us": 683.5
+      }
+    },
+    "sg-one-north": {
+      "HFSM v28": {
+        "n": 787,
+        "valid_pct": 100.0,
+        "fde": 0.5037,
+        "p90": 1.1178,
+        "ay_smooth": 0.3931,
+        "lat_mean_us": 24.2,
+        "lat_p50_us": 23.3,
+        "lat_p95_us": 32.3,
+        "lat_p99_us": 42.1
+      },
+      "TCN v11 + Unified QP": {
+        "n": 787,
+        "valid_pct": 100.0,
+        "fde": 0.3494,
+        "p90": 0.7935,
+        "ay_smooth": 0.3586,
+        "lat_mean_us": 403.4,
+        "lat_p50_us": 392.4,
+        "lat_p95_us": 480.5,
+        "lat_p99_us": 572.0
+      },
+      "TCN v11 + CILQR": {
+        "n": 787,
+        "valid_pct": 100.0,
+        "fde": 0.4104,
+        "p90": 1.1604,
+        "ay_smooth": 0.535,
+        "lat_mean_us": 399.9,
+        "lat_p50_us": 366.7,
+        "lat_p95_us": 532.1,
+        "lat_p99_us": 665.3
+      }
+    },
+    "us-ma-boston": {
+      "HFSM v28": {
+        "n": 828,
+        "valid_pct": 100.0,
+        "fde": 0.6629,
+        "p90": 1.668,
+        "ay_smooth": 0.6248,
+        "lat_mean_us": 23.4,
+        "lat_p50_us": 23.2,
+        "lat_p95_us": 25.4,
+        "lat_p99_us": 35.6
+      },
+      "TCN v11 + Unified QP": {
+        "n": 828,
+        "valid_pct": 100.0,
+        "fde": 0.5315,
+        "p90": 1.1446,
+        "ay_smooth": 0.5763,
+        "lat_mean_us": 394.5,
+        "lat_p50_us": 390.8,
+        "lat_p95_us": 423.8,
+        "lat_p99_us": 486.4
+      },
+      "TCN v11 + CILQR": {
+        "n": 828,
+        "valid_pct": 100.0,
+        "fde": 0.6349,
+        "p90": 1.7352,
+        "ay_smooth": 0.733,
+        "lat_mean_us": 385.5,
+        "lat_p50_us": 362.2,
+        "lat_p95_us": 521.9,
+        "lat_p99_us": 589.7
+      }
+    },
+    "us-pa-pittsburgh-hazelwood": {
+      "HFSM v28": {
+        "n": 486,
+        "valid_pct": 100.0,
+        "fde": 0.5229,
+        "p90": 1.2149,
+        "ay_smooth": 0.3895,
+        "lat_mean_us": 23.8,
+        "lat_p50_us": 23.2,
+        "lat_p95_us": 31.5,
+        "lat_p99_us": 36.9
+      },
+      "TCN v11 + Unified QP": {
+        "n": 486,
+        "valid_pct": 100.0,
+        "fde": 0.4277,
+        "p90": 1.4117,
+        "ay_smooth": 0.4363,
+        "lat_mean_us": 396.5,
+        "lat_p50_us": 390.6,
+        "lat_p95_us": 436.1,
+        "lat_p99_us": 473.0
+      },
+      "TCN v11 + CILQR": {
+        "n": 486,
+        "valid_pct": 100.0,
+        "fde": 0.4952,
+        "p90": 1.2595,
+        "ay_smooth": 0.7049,
+        "lat_mean_us": 385.2,
+        "lat_p50_us": 361.8,
+        "lat_p95_us": 545.9,
+        "lat_p99_us": 559.6
+      }
+    }
+  },
+  "pillar3_lane_faults": {
+    "HFSM v28": {
+      "n": 110,
+      "noisy_valid_pct": 93.64,
+      "clean_fde": 1.3902,
+      "noisy_fde": 1.8278,
+      "drift": 1.0357,
+      "max_step_jump_m": 0.0811
+    },
+    "TCN v11 + Unified QP": {
+      "n": 110,
+      "noisy_valid_pct": 93.64,
+      "clean_fde": 1.2163,
+      "noisy_fde": 1.5385,
+      "drift": 0.8307,
+      "max_step_jump_m": 0.1
+    },
+    "TCN v11 + CILQR": {
+      "n": 110,
+      "noisy_valid_pct": 93.64,
+      "clean_fde": 1.2404,
+      "noisy_fde": 1.5811,
+      "drift": 0.8155,
+      "max_step_jump_m": 0.0901
+    }
+  },
+  "pillar4_obj_noise": {
+    "HFSM v28": {
+      "n": 501,
+      "clean_obj_fde": 0.5971,
+      "noisy_obj_fde": 0.6224,
+      "obj_noise_drift": 0.0653,
+      "noisy_ade5": 0.4215
+    },
+    "TCN v11 + Unified QP": {
+      "n": 501,
+      "clean_obj_fde": 0.4561,
+      "noisy_obj_fde": 0.452,
+      "obj_noise_drift": 0.0215,
+      "noisy_ade5": 0.3212
+    },
+    "TCN v11 + CILQR": {
+      "n": 501,
+      "clean_obj_fde": 0.5378,
+      "noisy_obj_fde": 0.5263,
+      "obj_noise_drift": 0.0369,
+      "noisy_ade5": 0.4532
+    }
+  }
+}

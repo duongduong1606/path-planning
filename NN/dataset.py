@@ -148,6 +148,74 @@ def curvature_sample_weights(
     return np.clip(weights, 1.0, max_weight)
 
 
+def augment_objects_perception_noise(
+    objs: np.ndarray,
+    values: np.ndarray,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Simulate realistic production L2 Camera + Radar object-list perception noise.
+
+    objs layout (4, 7):
+      [x/30, y/5, vx_rel/15, vy_rel/5, length/10, width/3, valid]
+    """
+    o = np.array(objs, dtype=np.float32, copy=True)
+    v = values
+    # 5% complete object-list dropout (CAN timeout / perception fallback)
+    if rng.random() < 0.05:
+        o[:] = 0.0
+        if v.shape[1] >= 20:
+            v = np.array(v, dtype=np.float32, copy=True)
+            v[:, 18:20] = 5.0
+        return o, v
+
+    any_valid = False
+    for k in range(o.shape[0]):
+        if o[k, 6] <= 0.5:
+            continue
+        # 12% per-track temporary dropout / occlusion
+        if rng.random() < 0.12:
+            o[k, :] = 0.0
+            continue
+        any_valid = True
+        x_m = float(o[k, 0]) * 30.0
+        y_m = float(o[k, 1]) * 5.0
+        vx_m = float(o[k, 2]) * 15.0
+        vy_m = float(o[k, 3]) * 5.0
+        len_m = float(o[k, 4]) * 10.0
+        wid_m = float(o[k, 5]) * 3.0
+
+        # Range-dependent Camera+Radar position & velocity noise
+        ax = abs(x_m)
+        x_m += float(rng.normal(0.0, 0.25 + 0.015 * ax))
+        y_m += float(rng.normal(0.0, 0.12 + 0.008 * ax))
+        vx_m += float(rng.normal(0.0, 0.30))
+        vy_m += float(rng.normal(0.0, 0.35))
+        wid_m = max(0.5, wid_m + float(rng.normal(0.0, 0.18)))
+
+        # Rear-view occlusion: front camera cannot measure exact length of distant leading vehicles
+        if x_m > 12.0 and rng.random() < 0.60:
+            len_m = float(rng.normal(4.6, 0.4)) if len_m < 7.0 else float(rng.normal(10.5, 1.5))
+        else:
+            len_m += float(rng.normal(0.0, 0.50))
+        len_m = max(1.0, len_m)
+
+        o[k, 0] = np.float32(np.clip(x_m / 30.0, -2.0, 2.5))
+        o[k, 1] = np.float32(np.clip(y_m / 5.0, -2.5, 2.5))
+        o[k, 2] = np.float32(np.clip(vx_m / 15.0, -3.0, 3.0))
+        o[k, 3] = np.float32(np.clip(vy_m / 5.0, -2.5, 2.5))
+        o[k, 4] = np.float32(np.clip(len_m / 10.0, 0.0, 2.5))
+        o[k, 5] = np.float32(np.clip(wid_m / 3.0, 0.0, 2.0))
+
+    if any_valid and v.shape[1] >= 20:
+        v = np.array(v, dtype=np.float32, copy=True)
+        for col in (18, 19):
+            active = v[:, col] < 4.95
+            if np.any(active):
+                noise = float(rng.normal(0.0, 0.15))
+                v[active, col] = np.clip(v[active, col] + noise, 0.0, 5.0)
+    return o, v
+
+
 class HDF5WindowDataset(Dataset):
     def __init__(
         self, root: Path, split: str, manual_only: bool | None = None,
@@ -159,6 +227,8 @@ class HDF5WindowDataset(Dataset):
         perturb_lat_std_m: float = 0.35,
         perturb_yaw_std_rad: float = 0.015,
         fault_prob: float = 0.0,
+        obj_noise_prob: float = 0.0,
+        fault_on_extra: bool = False,
         cache_in_memory: bool = True,
         seed: int = 2026,
     ) -> None:
@@ -173,6 +243,8 @@ class HDF5WindowDataset(Dataset):
         self.perturb_lat_std_m = float(perturb_lat_std_m)
         self.perturb_yaw_std_rad = float(perturb_yaw_std_rad)
         self.fault_prob = float(fault_prob)
+        self.obj_noise_prob = float(obj_noise_prob)
+        self.fault_on_extra = bool(fault_on_extra)
         self.cache_in_memory = bool(cache_in_memory)
         self._rng = np.random.default_rng(seed)
 
@@ -226,7 +298,9 @@ class HDF5WindowDataset(Dataset):
                         extra_flags.append(np.full(len(anchors), is_extra, dtype=bool))
                         source_id_list.append(np.full(len(anchors), source_id, dtype=np.int32))
                     objs = file["objects"][:].astype(np.float32, copy=False) if "objects" in file else None
-                    if "future_y" in file and file["future_y"].shape[1] >= 41:
+                    if "wp4" in file and file["wp4"].shape[1] == 4:
+                        wp4_seg = file["wp4"][:].astype(np.float32, copy=False)
+                    elif "future_y" in file and file["future_y"].shape[1] >= 41:
                         wp4_seg = file["future_y"][:, [10, 20, 30, 40]].astype(np.float32, copy=False)
                     else:
                         wp4_seg = reconstruct_wp4_from_kinematics(feats, targs)
@@ -278,7 +352,9 @@ class HDF5WindowDataset(Dataset):
                 target = file["target"][anchor]
                 route = str(file.attrs["route"])
                 objs = np.array(file["objects"][anchor], dtype=np.float32, copy=True) if "objects" in file else np.zeros((4, 7), dtype=np.float32)
-                if "future_y" in file and file["future_y"].shape[1] >= 41:
+                if "wp4" in file and file["wp4"].shape[1] == 4:
+                    wp4 = np.array(file["wp4"][anchor], dtype=np.float32, copy=True)
+                elif "future_y" in file and file["future_y"].shape[1] >= 41:
                     wp4 = np.array(file["future_y"][anchor, [10, 20, 30, 40]], dtype=np.float32, copy=True)
                 else:
                     wp4 = np.asarray(target[0], dtype=np.float32) * WP4_QUAD_FRAC
@@ -316,9 +392,12 @@ class HDF5WindowDataset(Dataset):
         fault_label = 0.0
         yaw_bias_label = 0.0
         is_extra_sample = key.startswith("extra")
-        if not is_extra_sample and self.fault_prob > 0.0 and self._rng.random() < self.fault_prob:
+        if (self.fault_on_extra or not is_extra_sample) and self.fault_prob > 0.0 and self._rng.random() < self.fault_prob:
             from physics_closed_loop import inject_sensor_faults
             values, fault_label, yaw_bias_label, _ = inject_sensor_faults(values, self._rng)
+
+        if self.obj_noise_prob > 0.0 and self._rng.random() < self.obj_noise_prob:
+            objs, values = augment_objects_perception_noise(objs, values, self._rng)
 
         metadata["teacher_target"] = np.asarray(t_target, np.float32)
         metadata["teacher_std"] = np.asarray(t_std, np.float32)

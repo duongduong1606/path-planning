@@ -5,6 +5,15 @@
 
 #define NFO_HORIZON_STEPS 30
 #define NFO_NUM_POINTS    (NFO_HORIZON_STEPS + 1)
+#define NFO_MAX_OBJECTS   8
+
+typedef struct {
+    float x;        /* longitudinal center [m] in ego frame at t=0 */
+    float d_frenet; /* exact Frenet lateral offset [m] relative to road centerline at x */
+    float vx;       /* longitudinal velocity [m/s] (absolute, ego-aligned) */
+    float length;   /* bounding-box length [m] */
+    float width;    /* bounding-box width [m] */
+} nfo_object_t;
 
 typedef struct {
     /* Initial Frenet state at t = 0 */
@@ -31,13 +40,15 @@ typedef struct {
 
     /* Road geometry sampled along the 31 trajectory points (t = 0.0 .. 3.0 s) */
     float lane_width_m;
-    float obj_d_min;      /* geometric obstacle lower bound (-10 if unconstrained) */
-    float obj_d_max;      /* geometric obstacle upper bound (+10 if unconstrained) */
     float x_pts[NFO_NUM_POINTS];
     float v_pts[NFO_NUM_POINTS];
     float center_y[NFO_NUM_POINTS];
     float center_slope[NFO_NUM_POINTS];
     float road_kappa[NFO_NUM_POINTS];
+
+    /* 2D BEV surrounding objects for universal convex obstacle repulsion potential */
+    int num_objects;
+    nfo_object_t objects[NFO_MAX_OBJECTS];
 } neural_frenet_input_t;
 
 typedef struct {

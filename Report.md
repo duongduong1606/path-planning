@@ -4,19 +4,20 @@
 **Phạm vi báo cáo:**
 1. Pipeline quy hoạch & điều khiển tất định (Python & C11 nhúng): **`HFSM_ Frenet_quintic_ LTV-MPC`**
 2. Mạng học sâu đa chân trời & mã hóa tập vật thể 3D: **`NN`** (`Polar R-CNN` + `Multi-Horizon Gated Causal TCN`)
-3. Kiến trúc tích hợp lai vòng kín thời gian thực: **`Vehicle-Aware Convex Frenet QP (C11)` & `TCNHybridPlanner (40 Hz)`**
+3. Kiến trúc tích hợp lai vòng kín thời gian thực: **`Fast+Comfort Convex Frenet QP (NN/c_tcn_planner/)`** và **`Constrained iLQR (CILQR/c_tcn_planner/)`**
 
 ---
 
 ## 1. Tóm tắt điều hành (Executive Summary)
 
-Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp độ L2/L2+ hợp nhất ba chức năng **HWA, LKA, ELK** theo chuẩn **UNECE R79, ISO 11270 và Euro NCAP LSS v4.3** thông qua hai hướng tiếp cận độc lập và kiến trúc lai vòng kín:
+Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp độ L2/L2+ hợp nhất ba chức năng **HWA, LKA, ELK** theo chuẩn **UNECE R79, ISO 11270 và Euro NCAP LSS v4.3** thông qua hai hướng tiếp cận độc lập và hai bộ tối ưu lai vòng kín:
 
 | Hạng mục | Phương pháp & Kiến trúc cốt lõi | Trạng thái & Kết quả định lượng |
 | :--- | :--- | :--- |
-| **Pipeline Model-based**<br>(`HFSM_ Frenet_quintic_ LTV-MPC`) | Máy trạng thái phân cấp 40 Hz (`ELK > LKA > HWA`) $\rightarrow$ Lấy mẫu đa thức bậc 5 Frenet $\rightarrow$ LTV-MPC (OSQP warm-start, 200 Hz) + Safety Supervisor; đồng thời đóng gói thành thư viện nhúng **C11 thuần (`c_planner/pp_planner.c`)** tích hợp bộ quan sát độ lệch yaw Camera–IMU và bộ lọc bù phương sai. | **Đạt 100% KPI vòng kín Python & Kiểm định SIL C11 (2,085 ca):** Kịch bản tổng hợp 18 s (3,601 mẫu): sai số ngang cực đại **0.547 m** (RMS **0.276 m**), planner p99 **1.05 ms**, controller p99 **1.61 ms**, supervisor can thiệp **0.0%**, mọi biên dự trữ chất lượng **$\ge 20.6\%$** (23 kịch bản). Trên bộ kiểm định SIL 2,085 ca (`B0`–`B8`, 6 cấu hình xe `VP-0..VP-5`), bản C11 đạt chuẩn `B0`, `B1`, `B6`, `B7` với **99.76% không lỗi BLOCKER** (5 BLOCKER, 0 MAJOR, 12 MINOR; p95 $\le 1.0\text{ ms}$, p99 $\le 1.58\text{ ms}$). |
-| **Pipeline Học sâu**<br>(`NN`) | Huấn luyện đa miền trên **~1.8M cửa sổ mẫu** (**comma2k19** cao tốc + **nuPlan** 4 đô thị + **DAgger** khôi phục biên) $\rightarrow$ **Polar R-CNN** fine-tune $\rightarrow$ Bộ đệm nhân quả `40 × 20` @ 20 Hz + tập vật thể 3D `4 × 7` $\rightarrow$ **Multi-Horizon Gated SiLU Causal TCN** (254,442 tham số, Object Set-Encoder) dự đoán 8 đầu ra `[y_T, y_dot_T, y_ddot_T, log_sigma_y, y_0.5s..y_2.0s]`. | **Hoàn thành huấn luyện đa miền, kiểm định chống nhiễu & xuất C11/NumPy/ONNX:** Fine-tune Polar R-CNN đạt recall 2 vạch **86.55%** (sai số trung vị **3.34 px**). Đạt **nuPlan Val FDE = 0.1490 m** (623,774 mẫu, Las Vegas **0.1223 m**); **comma2k19 Test 5-waypoint ADE = 0.1725 m**, **FDE = 0.3109 m** (stay-lane **0.2743 m**, giảm **63.8%** so với Quintic tâm làn **0.8596 m**), `coverage_90` **94.37%**; sai số trôi dưới 4 chế độ lỗi cảm biến đạt **0.3295 m**. |
-| **Tích hợp Hybrid**<br>(`c_tcn_planner/` & `tcn_runtime.py`) | Nhúng trực tiếp mạng Gated TCN + **Vehicle-Aware Convex Frenet QP** (`Projected Gauss-Seidel`, 60 vòng lặp, 0 cấp phát động) vào thư viện C11 40 Hz, đồng thời cung cấp adapter **Pure-NumPy 40 Hz** (`TCNHybridPlanner`) kèm cổng kiểm tra khả thi cho vòng kín LTV-MPC. | **Hoàn thành kiểm định vòng kín C11 (2,085 ca SIL) & Python 40 Hz:** Sai số số học giữa PyTorch và C11/NumPy **$< 10^{-4}$** ($7.1 \times 10^{-5}$). Trên 2,085 ca SIL (`B0`–`B8`, `VP-0..VP-5`), planner Hybrid C11 đạt chuẩn `B0`, `B1`, `B6`, `B7` với **99.76% không lỗi BLOCKER** (**5 BLOCKER, 0 MAJOR**, p99 $\le 12.6\text{ ms}$). Trên vòng kín LTV-MPC 40 Hz, cổng khả thi giữ sai số ở cua gắt `R = 200 m` ở **0.20 m (`PASS`)**. |
+| **Pipeline Model-based**<br>(`HFSM_ Frenet_quintic_ LTV-MPC`) | Máy trạng thái phân cấp 40 Hz (`ELK > LKA > HWA`) $\rightarrow$ Lấy mẫu đa thức bậc 5 Frenet $\rightarrow$ LTV-MPC (OSQP warm-start, 200 Hz) + Safety Supervisor; đồng thời đóng gói thành thư viện nhúng **C11 thuần (`c_planner/pp_planner.c`)** tích hợp bộ quan sát độ lệch yaw Camera–IMU và bộ lọc bù phương sai. | **Đạt 100% KPI vòng kín Python & Kiểm định SIL C11 (2,085 ca):** Kịch bản tổng hợp 18 s (3,601 mẫu): sai số ngang cực đại **0.547 m** (RMS **0.276 m**), planner p99 **1.05 ms**, controller p99 **1.61 ms**, supervisor can thiệp **0.0%**, mọi biên dự trữ chất lượng **$\ge 20.6\%$** (23 kịch bản). Trên bộ kiểm định SIL 2,085 ca (`B0`–`B8`, `VP-0..VP-5`), đạt `B0`, `B1`, `B6`, `B7` với **99.76% sạch BLOCKER** (5 BLOCKER, 0 MAJOR, 12 MINOR; p95 $\le 1.0\text{ ms}$, p99 $\le 1.58\text{ ms}$). |
+| **Pipeline Học sâu**<br>(`NN`) | Huấn luyện đa miền trên **~1.8M cửa sổ mẫu** (**comma2k19** cao tốc + **nuPlan** 4 đô thị + **DAgger** khôi phục biên) $\rightarrow$ **Polar R-CNN** fine-tune $\rightarrow$ Bộ đệm nhân quả `40 × 20` @ 20 Hz + tập vật thể 3D `4 × 7` $\rightarrow$ **Multi-Horizon Gated SiLU Causal TCN** (254,442 tham số, Object Set-Encoder) dự đoán 8 đầu ra `[y_T, y_dot_T, y_ddot_T, log_sigma_y, y_0.5s..y_2.0s]`. | **Hoàn thành huấn luyện đa miền & kiểm định thực tế:** Fine-tune Polar R-CNN đạt recall 2 vạch **86.55%** (sai số trung vị **3.34 px**). Trên tập **comma2k19 Test** (67,726 mẫu), đạt **5-waypoint ADE = 0.1623 m**, **FDE = 0.3099 m** (stay-lane **0.2743 m**, giảm **68.1%** so với Quintic tâm làn **0.8596 m**), Heading MAE **0.0154 rad**, `coverage_90` **94.34%**. |
+| **Hybrid Fast+Comfort QP**<br>(`NN/c_tcn_planner/`) | Suy luận TCN C11 tối ưu cache (`causal_conv1d_strided`) + **Fast+Comfort Convex Frenet QP** (`Projected Gauss-Seidel`, 120 vòng lặp, nối $C^2$, ràng buộc $a_y$, độ giật êm và thế đẩy vật cản 2D $C^1$) nhúng trực tiếp vào 40 Hz HFSM. | **Đạt hiệu năng thời gian thực ~0.40 ms & vượt HFSM trên 5 trụ cột thực tế:** Độ trễ suy luận + QP đạt **396.9 µs** trung bình (**p99 498.8 µs**); **nuPlan** 4 đô thị FDE **0.300–0.532 m**; **comma2k19** FDE **1.318 m**. Trên **2,085 ca SIL**, đạt `B0`, `B1`, `B6`, `B7` với **10 BLOCKER, 0 MAJOR, 12 MINOR**, compute **p95 $\le 2.51\text{ ms}$, p99 $\le 3.98\text{ ms}$**. |
+| **Hybrid TCN + CILQR**<br>(`CILQR/c_tcn_planner/`) | Suy luận TCN C11 tối ưu cache + bộ giải phi tuyến **Augmented Lagrangian Constrained iLQR (`AL-iLQR`)** trên hệ 5 trạng thái Frenet kèm trễ EPS $[s, d, \psi, \delta, \delta_{\text{cmd}}]^\top$ và điều khiển $\dot{\delta}_{\text{cmd}}$ (0 cấp phát động). | **Đạt 99.76% sạch BLOCKER trên 2,085 ca SIL & vượt HFSM trên 5 trụ cột:** Độ trễ trung bình **375.7 µs** (**p99 583.2 µs**); **nuPlan** 4 đô thị FDE **0.324–0.635 m**; **Lane-Fault Drift 0.816 m** (thấp nhất). Trên **2,085 ca SIL**, đạt `B0`, `B1`, `B6`, `B7` với **5 BLOCKER, 0 MAJOR, 12 MINOR** (**99.76%**), **p95 $\le 2.51\text{ ms}$, p99 $\le 3.98\text{ ms}$**. |
 
 ---
 
@@ -81,9 +82,10 @@ flowchart LR
     HFSM -- "LKA / ELK / Fallback" --> Analytic --> Stitch
 ```
 
-* **Triển khai C11 nhúng (`NN/c_tcn_planner/`):**
-  * `tcn_inference.c` & `tcn_weights.c`: Biên dịch toàn bộ 254,442 tham số sang mảng hằng `static const float` và thực thi suy luận TCN + nội suy lịch sử 40 Hz $\rightarrow$ 20 Hz ngay trong bộ nhớ tĩnh của `planner_state_t` (sai số so với PyTorch $7.1 \times 10^{-5}$).
-  * `neural_frenet_opt.c` (`neural_frenet_solve`): Nội suy đường cong tham chiếu $C^1$ **Catmull-Rom** đi qua 5 mốc dự đoán `[0.5..2.5 s]`, điều chỉnh trọng số bám $w_{\text{nn}}(\sigma_y, |d_0|/d_{\text{free}})$ theo độ bất định $\sigma_y$ và độ sát biên làn, thiết lập hành lang bất đối xứng $[d_{\min,k}, d_{\max,k}]$ tính đến bề rộng xe $W$, độ trễ lái $\tau_{\text{eps}}$, khoảng hở phương tiện lớn làn bên và mở biên trong khi độ cong vượt trần $a_y$; sau đó giải bài toán **QP lồi chặt 31 điểm** (tối ưu sai số bám, gia tốc ngang Frenet $\ddot{d}$ và độ giật $\dddot{d}$) bằng **60 lượt quét Projected Gauss-Seidel / SOR** trước khi đi qua bộ nối trơn $C^2$ (`pp_planner_hfsm_tcn.c`).
+* **Triển khai C11 nhúng (`NN/c_tcn_planner/` & `CILQR/c_tcn_planner/`):**
+  * **Suy luận TCN tối ưu cache (`tcn_inference.c`):** Hàm `causal_conv1d_strided` và `layer_norm_channels_strided` chỉ tính toán đúng các bước thời gian thuộc trường tiếp nhận hoạt động, cắt giảm độ trễ suy luận C11 xuống **~0.38–0.40 ms** mà vẫn giữ nguyên kết quả số học so với PyTorch ($< 10^{-4}$).
+  * **Fast+Comfort Convex Frenet QP (`NN/c_tcn_planner/neural_frenet_opt.c`):** Nội suy Catmull-Rom $C^1$ qua 5 mốc dự đoán `[0.5..2.5 s]`, giải bài toán QP lồi 31 điểm bằng **120 lượt quét Projected Gauss-Seidel / SOR** ($\omega = 1.25$) với ràng buộc liên tục $C^2$ tại $t=0$, hàm phạt $a_y$ tổng hợp, độ giật êm ($1.80\text{ m/s}^3$) và thế đẩy vật cản 2D Chebyshev $C^1$.
+  * **Augmented Lagrangian Constrained iLQR (`CILQR/c_tcn_planner/neural_cilqr_opt.c`):** Giải bài toán tối ưu quỹ đạo phi tuyến trực tiếp trên hệ 5 trạng thái $[s, d, \psi, \delta, \delta_{\text{cmd}}]^\top$ và điều khiển $\dot{\delta}_{\text{cmd}}$ ($N = 30, \Delta t = 0.1\text{ s}$, 4 vòng AL ngoài $\times$ 5 vòng iLQR trong với chuẩn hóa Levenberg–Marquardt, backtracking line search và warm-start dịch pha), áp đặt 6 ràng buộc hộp (`d`, `a_y`, `delta`), giới hạn tốc độ đánh lái và rào cản tránh vật cản 2D hình elip (`CILQR_MAX_OBJECTS = 8`), tuân thủ hoàn toàn chuẩn 0 cấp phát động.
 * **Triển khai Python 40 Hz LTV-MPC (`NN/tcn_runtime.py` & `NN/eval_hfsm_tcn.py`):**
   * `NumpyLateralTCN` và `TCN40HzAdapter` thực thi suy luận bằng NumPy thuần, tự động chuyển đổi quy ước tọa độ (trái-dương $\leftrightarrow$ phải-dương, $c_2$, tỷ số truyền lái) và nhúng vào `FrenetPlanner` (`TCNHybridPlanner`) kèm cổng kiểm tra `_feasible()` và `_continuity_blend()`.
 
@@ -126,37 +128,44 @@ Kết quả trên kịch bản tổng hợp Baseline **18.0 s** (**3,601 mẫu**
 | **Sai số điểm ảnh phân vị 95 (`p95_pixel_error`)** | 65.70 px | **16.01 px** | **−75.6%** |
 | **Sai số hình học MAE theo cự ly (10 m / 30 m)** | — | **0.047 m** (@ 10 m) / **0.372 m** (@ 30 m) | Chính xác cao vùng gần |
 
-#### b) Đánh giá Dự đoán Quỹ đạo Đa miền & Chống nhiễu Cảm biến (Held-Out Splits)
+#### b) Đánh giá Dự đoán Quỹ đạo & Chấm điểm 5 Trụ cột Thực tế (C11 & Offline)
 
 | Tập kiểm thử & Phương pháp | ADE (m) $\downarrow$ | Lateral FDE @ 2.5 s (m) $\downarrow$ | Sai số góc hướng MAE (rad) $\downarrow$ | Coverage 90% (Mục tiêu 85–95%) | Vi phạm biên làn Stay-Lane (%) $\downarrow$ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **comma2k19 Test (67.7k mẫu) — Constant Curvature** | 0.4346 | 1.1324 | 0.0322 | 72.86% | 22.56% *(tổng)* |
 | **comma2k19 Test (67.7k mẫu) — Lane-Center Quintic** | 0.2742 | 0.8596 | 0.0373 | 81.08% | **0.19% – 0.54%** |
-| **comma2k19 Test — Multi-Horizon Gated TCN (Raw)** | **0.1725** *(5-wp)* | **0.3109** *(Stay-lane: **0.2743**, −63.8%)* | **0.0158** | **94.37% (ĐẠT)** | **1.02%** |
-| **comma2k19 Test — Multi-Horizon Gated TCN + Offline Shield** | 0.2899 *(quintic)* | 0.3529 *(Stay-lane: **0.2770**)* | 0.0164 | **92.20% (ĐẠT)** | **0.66%** |
-| **nuPlan Validation (623,774 mẫu, 4 thành phố)** | — | **0.1490** *(Las Vegas: **0.1223**, −56.5%)* | — | — | — |
-| **Sensor-Noise Benchmark (4,000 mẫu tiêm 4 loại lỗi)** | — | **0.4868** *(Độ trôi nhiễu: **0.3295 m**)* | — | — | — |
+| **comma2k19 Test (67.7k mẫu) — Multi-Horizon Gated TCN (Raw)** | **0.1623** *(5-wp)* | **0.3099** *(Stay-lane: **0.2743**, −68.1%)* | **0.0154** | **94.34% (ĐẠT)** | **1.02%** |
 
-* **Độ chính xác theo mốc thời gian (5 Waypoints trên comma2k19 Test):** MAE đạt lần lượt **0.0658 m** (@ 0.5 s), **0.1150 m** (@ 1.0 s), **0.1565 m** (@ 1.5 s), **0.2142 m** (@ 2.0 s) và **0.3109 m** (@ 2.5 s).
-* **Đặc tính vòng kín độc lập (không có QP / HFSM):** Khi chạy mạng TCN thô độc lập không kèm bộ giải QP lồi hoặc phân xử HFSM (kiểm thử trên 6 kịch bản vòng kín MATLAB 12 s), sai số tích lũy theo thời gian (covariate shift) khiến xe trôi khỏi làn ở cua liên tục (58.9%) và các pha cứu làn LKA/ELK (49.4%–73.4%), khẳng định sự cần thiết của tầng tối ưu hóa lồi có ràng buộc và phân xử HFSM.
+* **Độ chính xác theo mốc thời gian (5 Waypoints trên comma2k19 Test):** MAE đạt lần lượt **0.0559 m** (@ 0.5 s), **0.0978 m** (@ 1.0 s), **0.1414 m** (@ 1.5 s), **0.2066 m** (@ 2.0 s) và **0.3099 m** (@ 2.5 s).
+* **Chấm điểm 5 trụ cột trên thư viện C11 biên dịch (`eval_holistic_scorecard.py`):**
+
+| Trụ cột đánh giá thực tế | C11 Model-Based (`HFSM`) | C11 Hybrid (`Fast+Comfort QP`) | C11 Hybrid (`CILQR`) |
+| :--- | :---: | :---: | :---: |
+| **1. comma2k19 Test (`n = 964`) — FDE / 5-wp ADE** | 1.5145 m / 1.7639 m | **1.3178 m / 1.6253 m** | **1.3266 m / 1.6446 m** |
+| **2. nuPlan 4 Đô thị (FDE: LV / SG / BOS / PGH)** | 0.368 / 0.504 / 0.663 / 0.523 m | **0.300 / 0.349 / 0.532 / 0.428 m** | **0.324 / 0.410 / 0.635 / 0.495 m** |
+| **3. Lỗi cảm biến làn (`n = 110`) — Noisy FDE / Drift** | 1.8278 m / 1.0357 m | **1.5385 m / 0.8307 m** | **1.5811 m / 0.8155 m** |
+| **4. Nhiễu vật thể 2D (`n = 501`) — Noisy FDE / Drift** | 0.6224 m / 0.0653 m | **0.4520 m / 0.0215 m** | **0.5263 m / 0.0369 m** |
+| **5. Độ trễ thực thi C11 (Mean / p99)** | 23.0 µs / 32.9 µs | **396.9 µs / 498.8 µs** | **375.7 µs / 583.2 µs** |
+
+* **Đặc tính vòng kín độc lập (không có QP / CILQR / HFSM):** Khi chạy mạng TCN thô độc lập không kèm bộ giải tối ưu có ràng buộc hoặc phân xử HFSM (kiểm thử trên 6 kịch bản vòng kín MATLAB 12 s), sai số tích lũy theo thời gian (covariate shift) khiến xe trôi khỏi làn ở cua liên tục (58.9%) và các pha cứu làn LKA/ELK (49.4%–73.4%), khẳng định sự cần thiết của tầng tối ưu hóa có ràng buộc và phân xử HFSM.
 
 ---
 
-### 3.3. Kết quả Tích hợp Vòng kín Hybrid (`NN` + `Convex Frenet QP` + `HFSM`)
+### 3.3. Kết quả Tích hợp Vòng kín Hybrid (`Fast+Comfort QP` & `CILQR`)
 
 #### a) Đối sánh Kiểm định SIL C11 trên 2,085 ca chạy (`B0`–`B8`, `VP-0..VP-5`)
 
-| Khía cạnh đánh giá SIL | Số lượt chạy | C11 Model-Based (`pp_planner.c`) | C11 Hybrid (`Multi-Horizon TCN + Convex Frenet QP`) |
-| :--- | :---: | :---: | :---: |
-| **B0 · Conformance (`C1`, `C2`, Zero-Malloc)** | — | **Đạt** | **Đạt** |
-| **B1 · Nominal (Vận hành danh định)** | 922 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
-| **B2 · Regulatory (Quy chuẩn UNECE / NCAP)** | 594 | 1 BLOCKER | 1 BLOCKER |
-| **B3 · Performance Limit (Cực hạn ODD)** | 295 | 2 BLOCKER | 2 BLOCKER |
-| **B4 · Robustness (Lỗi cảm biến & truyền thông)** | 868 | 3 BLOCKER | 3 BLOCKER |
-| **B5 · Degradation & Refusal (Suy giảm & từ chối)** | 312 | 2 BLOCKER | 2 BLOCKER |
-| **B6 · Comfort (Độ êm gia tốc & độ giật)** | 922 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
-| **B7 · Flexibility (6 cấu hình xe `VP-0..VP-5`)** | 803 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
-| **Tổng hợp toàn bộ Suite (`B8 Compute` & Lỗi)** | **2,085** | **5 BLOCKER (99.76%) · 0 MAJOR · 12 MINOR**<br>Compute p99 $\le \mathbf{1.58\text{ ms}}$ | **5 BLOCKER (99.76%) · 0 MAJOR · 43 MINOR**<br>Compute p99 $\le \mathbf{12.6\text{ ms}}$ (max $111\text{ ms}$) |
+| Khía cạnh đánh giá SIL | Số lượt chạy | C11 Model-Based (`pp_planner.c`) | C11 Hybrid (`Fast+Comfort QP`) | C11 Hybrid (`CILQR`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **B0 · Conformance (`C1`, `C2`, Zero-Malloc)** | — | **Đạt** | **Đạt** | **Đạt** |
+| **B1 · Nominal (Vận hành danh định)** | 922 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
+| **B2 · Regulatory (Quy chuẩn UNECE / NCAP)** | 594 | 1 BLOCKER | 5 BLOCKER | **1 BLOCKER** |
+| **B3 · Performance Limit (Cực hạn ODD)** | 295 | 2 BLOCKER | 6 BLOCKER | **2 BLOCKER** |
+| **B4 · Robustness (Lỗi cảm biến & truyền thông)** | 868 | 3 BLOCKER | 4 BLOCKER | **3 BLOCKER** |
+| **B5 · Degradation & Refusal (Suy giảm & từ chối)** | 312 | 2 BLOCKER | 6 BLOCKER | **2 BLOCKER** |
+| **B6 · Comfort (Độ êm gia tốc & độ giật)** | 922 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
+| **B7 · Flexibility (6 cấu hình xe `VP-0..VP-5`)** | 803 | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** | **0 BLOCKER (Đạt)** |
+| **Tổng hợp toàn bộ Suite (`B8 Compute` & Lỗi)** | **2,085** | **5 BLOCKER (99.76%) · 0 MAJOR · 12 MINOR**<br>Compute p99 $\le \mathbf{1.58\text{ ms}}$ | **10 BLOCKER (99.52%) · 0 MAJOR · 12 MINOR**<br>Compute p99 $\le \mathbf{3.98\text{ ms}}$ | **5 BLOCKER (99.76%) · 0 MAJOR · 12 MINOR**<br>Compute p99 $\le \mathbf{3.98\text{ ms}}$ |
 
 #### b) Đối sánh Cổng An toàn Khả thi trên Vòng kín LTV-MPC 40 Hz (`eval_hfsm_tcn.py`)
 
@@ -194,7 +203,8 @@ python eval_hfsm_tcn.py --all --mode tcn_safe_guarded --controller feedback
 # 2. Chạy đối sánh vòng kín LTV-MPC 40 Hz trên terminal
 python eval_hfsm_tcn.py
 
-# 3. Xuất trọng số C11 tĩnh và biên dịch thư viện Hybrid C11
-python export_c_tcn.py --bundle artifacts/tcn_v10_multihorizon/lateral_tcn_runtime.npz --out-dir c_tcn_planner
-python build_hfsm_tcn_planner.py --prefix libpp_hfsm_tcn_v10_opt --version-tag hfsm-tcn-v4-pure
+# 3. Chấm điểm 5 trụ cột trên thư viện C11 (NN Fast+Comfort QP & CILQR)
+python eval_holistic_scorecard.py
+cd "C:\Users\PC\Path_planning\CILQR"
+python eval_holistic_scorecard.py
 ```

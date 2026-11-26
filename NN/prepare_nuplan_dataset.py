@@ -404,8 +404,8 @@ def _compute_actor_clearances_and_top4(
     return float(min(left_clr, 5.0)), float(min(right_clr, 5.0)), objs4
 
 
-def _fit_terminal_target(ego: np.ndarray, anchor: int, cfg: PipelineConfig) -> np.ndarray | None:
-    """Compute [y_T, y_dot_T, y_ddot_T] at T = 2.5 s in ego frame at anchor."""
+def _fit_terminal_target(ego: np.ndarray, anchor: int, cfg: PipelineConfig) -> tuple[np.ndarray, np.ndarray] | None:
+    """Compute ([y_T, y_dot_T, y_ddot_T] at T = 2.5 s, [y(0.5), y(1.0), y(1.5), y(2.0)]) in ego frame."""
     horizon = cfg.horizon_steps  # 50 steps = 2.5 s
     half_fit = cfg.derivative_fit_steps // 2  # 4
     if anchor + horizon + half_fit >= len(ego):
@@ -432,7 +432,17 @@ def _fit_terminal_target(ego: np.ndarray, anchor: int, cfg: PipelineConfig) -> n
         return None
     if abs(y_T) > 20.0 or abs(y_ddot_T) > 8.0:
         return None
-    return np.array([y_T, y_dot_T, y_ddot_T], dtype=np.float32)
+
+    # Exact intermediate waypoints at t = 0.5, 1.0, 1.5, 2.0 s via linear interpolation on 20 Hz ego poses
+    sl_full = slice(anchor, anchor + horizon + half_fit + 1)
+    dt_full = ego[sl_full, 0] - t0
+    dx_full = ego[sl_full, 1] - ex
+    dy_full = ego[sl_full, 2] - ey
+    y_full = -dx_full * s + dy_full * c
+    wp4 = np.interp([0.5, 1.0, 1.5, 2.0], dt_full, y_full).astype(np.float32)
+    if not np.all(np.isfinite(wp4)):
+        return None
+    return np.array([y_T, y_dot_T, y_ddot_T], dtype=np.float32), wp4
 
 
 def process_db(
@@ -485,6 +495,7 @@ def process_db(
         length = s1 - s0
         feats = np.zeros((length, 16), dtype=np.float32)
         targs = np.zeros((length, 3), dtype=np.float32)
+        wp4_arr = np.zeros((length, 4), dtype=np.float32)
         clr_lr = np.full((length, 2), 5.0, dtype=np.float32)
         objs_arr = np.zeros((length, 4, 7), dtype=np.float32)
         valid_lane = np.zeros(length, dtype=bool)
@@ -526,9 +537,11 @@ def process_db(
             clr_lr[k, 1] = r_clr
             objs_arr[k] = o4
 
-            tgt = _fit_terminal_target(ego, gi, cfg)
-            if tgt is not None:
+            res = _fit_terminal_target(ego, gi, cfg)
+            if res is not None:
+                tgt, wp4_val = res
                 targs[k] = tgt
+                wp4_arr[k] = wp4_val
                 valid_targ[k] = True
 
         # Build valid window anchors (requiring valid target and >=75% valid lane history)
@@ -556,6 +569,7 @@ def process_db(
         with h5py.File(h5_path, "w") as hf:
             hf.create_dataset("features", data=feats, compression="gzip", compression_opts=1)
             hf.create_dataset("target", data=targs, compression="gzip", compression_opts=1)
+            hf.create_dataset("wp4", data=wp4_arr, compression="gzip", compression_opts=1)
             hf.create_dataset("context", data=ctx, compression="gzip", compression_opts=1)
             hf.create_dataset("objects", data=objs_arr, compression="gzip", compression_opts=1)
             hf.create_dataset("window_anchors", data=anchors_arr)

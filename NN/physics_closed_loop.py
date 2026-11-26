@@ -213,6 +213,117 @@ def apex_aware_physics_loss(
     return (per_sample * sample_weight).sum() / sample_weight.sum().clamp_min(1e-6)
 
 
+def object_clearance_loss(
+    prediction: Tensor,
+    physical_clean: Tensor,
+    objects: Tensor | None,
+    vehicle_width_m: float = 1.90,
+    safe_gap_m: float = 1.35,
+) -> Tensor:
+    """Differentiable 2D adjacent-vehicle lateral clearance reward (Model-Based RL term).
+
+    Operates directly on real-world Camera+Radar 2D BEV object lists ``[B, 4, 7]``:
+      [x/30, y/5, vx_rel/15, vy_rel/5, length/10, width/3, valid]
+    and all 5 predicted waypoints ``[y(0.5), y(1.0), y(1.5), y(2.0), y(2.5)]``.
+
+    When an adjacent vehicle is longitudinally overlapping or approaching alongside ego
+    and its edge-to-edge gap from lane center is below ``safe_gap_m``, penalizes any
+    lateral lean toward that vehicle (and gently encourages shifting away within the
+    symmetric safe lane corridor, respecting opposite-side traffic if present).
+    """
+    if objects is None or objects.numel() == 0:
+        return torch.zeros((), dtype=prediction.dtype, device=prediction.device)
+
+    dtype, device = prediction.dtype, prediction.device
+    B = prediction.shape[0]
+    if prediction.shape[1] >= 8:
+        t_wp = torch.tensor([0.5, 1.0, 1.5, 2.0, 2.5], dtype=dtype, device=device)
+        y_wp = torch.cat([prediction[:, 4:8], prediction[:, 0:1]], dim=1)  # [B, 5]
+    else:
+        t_wp = torch.tensor([2.5], dtype=dtype, device=device)
+        y_wp = prediction[:, 0:1]  # [B, 1]
+
+    speed = physical_clean[:, 10].clamp(min=2.0, max=45.0)  # [B]
+    x_wp = (speed[:, None] * t_wp[None, :]).clamp(0.0, 60.0)  # [B, K]
+    powers = torch.stack((torch.ones_like(x_wp), x_wp, x_wp.square(), x_wp.pow(3)), dim=-1)
+    left_wp = (powers * physical_clean[:, None, :4]).sum(dim=-1)
+    right_wp = (powers * physical_clean[:, None, 4:8]).sum(dim=-1)
+    center_wp = 0.5 * (left_wp + right_wp)
+    lane_w = (left_wp[:, 0] - right_wp[:, 0]).clamp(2.4, 5.0)
+    c0_center = 0.5 * (physical_clean[:, 0] + physical_clean[:, 4])
+
+    # Predicted Frenet lateral offset relative to road centerline [B, K]
+    d_wp = y_wp - center_wp
+
+    # Unpack 2D BEV objects [B, 4]
+    valid = (objects[:, :, 6] > 0.5).to(dtype)
+    ox = objects[:, :, 0] * 30.0
+    oy = objects[:, :, 1] * 5.0
+    ovx_rel = objects[:, :, 2] * 15.0
+    olen = (objects[:, :, 4] * 10.0).clamp(min=1.0)
+    owid = (objects[:, :, 5] * 3.0).clamp(min=0.5)
+
+    # Lateral offset of each object relative to ego lane centerline at x=0
+    dy_obj = oy - c0_center[:, None]
+    abs_dy = dy_obj.abs()
+    is_adj = valid * (abs_dy >= 1.20).to(dtype) * (abs_dy <= 5.50).to(dtype)
+
+    # Edge-to-edge gap from ego-at-centerline to object side
+    half_ego = 0.5 * float(vehicle_width_m)
+    gap = (abs_dy - 0.5 * owid - half_ego).clamp(min=0.0)  # [B, 4]
+
+    # Longitudinal relevance at each waypoint time t_k:
+    # Object center at t_k in ego frame is ox + ovx_rel * t_k; overlap if within [-0.5*L - 4, +0.5*L + 12] m
+    ox_t = ox[:, :, None] + ovx_rel[:, :, None] * t_wp[None, None, :]  # [B, 4, K]
+    half_l = 0.5 * olen[:, :, None]
+    long_overlap = ((ox_t >= -(half_l + 6.0)) & (ox_t <= (half_l + 18.0))).to(dtype)  # [B, 4, K]
+
+    # Left vs right tightest gap per sample (5.0 m when no adjacent object on that side)
+    is_left = is_adj * (dy_obj > 0.0).to(dtype)
+    is_right = is_adj * (dy_obj < 0.0).to(dtype)
+    big = torch.full_like(gap, 5.0)
+    min_gap_l = torch.where(is_left > 0.5, gap, big).amin(dim=1)  # [B]
+    min_gap_r = torch.where(is_right > 0.5, gap, big).amin(dim=1)  # [B]
+
+    # Compute desired safe lateral shift away from closer tight vehicle, bounded by corridor & opposite gap
+    max_shift = (0.5 * (lane_w - float(vehicle_width_m)) - 0.30).clamp(min=0.0, max=0.35)
+    tight_l = torch.sigmoid((safe_gap_m - min_gap_l) / 0.18) * (min_gap_l < safe_gap_m + 0.35).to(dtype)
+    tight_r = torch.sigmoid((safe_gap_m - min_gap_r) / 0.18) * (min_gap_r < safe_gap_m + 0.35).to(dtype)
+    # Net preference: negative (right) if left is tighter, positive (left) if right is tighter
+    # If both sides are equally tight, target shift stays 0 (centered between both!)
+    net_away_dir = tight_r - tight_l  # [-1, +1]
+    desired_shift = (0.18 * net_away_dir).clamp(-max_shift, max_shift)  # [B]
+
+    # Active longitudinal overlap mask for tight left/right objects [B, K]
+    active_l = (is_left[:, :, None] * long_overlap * (gap[:, :, None] < safe_gap_m + 0.25).to(dtype)).amax(dim=1)
+    active_r = (is_right[:, :, None] * long_overlap * (gap[:, :, None] < safe_gap_m + 0.25).to(dtype)).amax(dim=1)
+    active_any = torch.maximum(active_l, active_r)  # [B, K]
+
+    # Asymmetric barrier: strongly penalize leaning toward the closer tight vehicle beyond desired_shift
+    # Near-horizon waypoints [0.5, 1.0 s] weighted higher (critical during passing!)
+    if d_wp.shape[1] == 5:
+        k_weights = torch.tensor([1.6, 1.6, 1.2, 1.0, 0.8], dtype=dtype, device=device)[None, :]
+    else:
+        k_weights = torch.ones((1, d_wp.shape[1]), dtype=dtype, device=device)
+
+    # Penalize leaning left when left is tighter than right, or leaning right when right is tighter than left
+    lean_left_pen = torch.relu(d_wp - desired_shift[:, None]) * (tight_l * (min_gap_l < min_gap_r - 0.05).to(dtype))[:, None] * active_l
+    lean_right_pen = torch.relu(desired_shift[:, None] - d_wp) * (tight_r * (min_gap_r < min_gap_l - 0.05).to(dtype))[:, None] * active_r
+    lean_pen = lean_left_pen + lean_right_pen
+
+    # Smooth huber-like quadratic + linear penalty so even 1-2 cm lean gets clean gradient
+    per_wp = (12.0 * lean_pen.square() + 1.5 * lean_pen) * k_weights
+
+    # Gate on valid lane perception & keep-lane intent
+    confidence = physical_clean[:, 8:10].clamp(0.0, 1.0).amin(dim=1)
+    validity = physical_clean[:, 15].clamp(0.0, 1.0)
+    keep_lane = (physical_clean[:, 16].abs() < 0.5).to(dtype) if physical_clean.shape[-1] == 20 else torch.ones(B, dtype=dtype, device=device)
+    gate = (confidence > 0.4).to(dtype) * validity * keep_lane * (active_any.amax(dim=1) > 0.5).to(dtype)
+
+    denom = gate.sum().clamp_min(1.0)
+    return (per_wp.mean(dim=1) * gate).sum() / denom
+
+
 def _make_frame_tensor(
     d: Tensor,
     psi: Tensor,
@@ -297,15 +408,18 @@ def procedural_curved_rollout_loss(
 
     # Sample diverse procedural highway/curvy-road conditions (up to 137 km/h = 38 m/s)
     speed = torch.empty(B, dtype=dtype, device=dev).uniform_(10.0, 38.0)
-    # Mix of moderate and sharp curves (R down to ~155 m, capped so v^2*|kappa| <= 4.8 m/s^2)
-    raw_kappa = torch.empty(B, dtype=dtype, device=dev).uniform_(-0.0062, 0.0062)
-    max_kappa = (4.8 / speed.square()).clamp(max=0.0065)
+    # Realistic ISO 11270 L2 physical lateral acceleration actuator limit [2.6, 3.2] m/s^2
+    ay_lim = torch.empty(B, dtype=dtype, device=dev).uniform_(2.6, 3.2)
+    # Mix of moderate, sharp, and over-limit curves (v^2*|kappa| up to 1.25 * ay_lim)
+    # Over-limit curves force the TCN to learn true physical apex anticipation!
+    raw_kappa = torch.empty(B, dtype=dtype, device=dev).uniform_(-0.0065, 0.0065)
+    max_kappa = (1.25 * ay_lim / speed.square()).clamp(max=0.0068)
     kappa = raw_kappa.clamp(-max_kappa, max_kappa)
-    dkappa = torch.empty(B, dtype=dtype, device=dev).uniform_(-1.4e-4, 1.4e-4)
-    # 50% of samples execute an S-bend curvature reversal partway through rollout
-    is_sbend = (torch.rand(B, device=dev) < 0.5).to(dtype)
+    dkappa = torch.empty(B, dtype=dtype, device=dev).uniform_(-1.6e-4, 1.6e-4)
+    # 55% of samples execute an S-bend curvature reversal partway through rollout
+    is_sbend = (torch.rand(B, device=dev) < 0.55).to(dtype)
     sbend_flip_step = max(rollout_steps // 2, 1)
-    sbend_dkappa = -torch.sign(kappa + 1e-6) * torch.empty(B, dtype=dtype, device=dev).uniform_(1.2e-4, 2.4e-4)
+    sbend_dkappa = -torch.sign(kappa + 1e-6) * torch.empty(B, dtype=dtype, device=dev).uniform_(1.4e-4, 2.8e-4)
     lane_width = torch.empty(B, dtype=dtype, device=dev).uniform_(2.95, 3.90)
     veh_width = torch.empty(B, dtype=dtype, device=dev).uniform_(1.80, 2.22)
 
@@ -374,9 +488,24 @@ def procedural_curved_rollout_loss(
         y_center_T = c0_now + c1_now * x_T_nom + c2_now * x_T_nom.square() + c3_now * x_T_nom.pow(3)
         # Target lateral offset relative to road centerline predicted by TCN
         d_T_pred = (pred[:, 0] - y_center_T).clamp(-1.8, 1.8)
+        # If 8-output multi-horizon model, also couple near-horizon waypoints (0.5..2.0 s)
+        # into the closed-loop tracker so BPTT shapes all 5 waypoints for apex anticipation!
+        wp_consistency = torch.zeros(B, dtype=dtype, device=dev)
+        if pred.shape[1] >= 8:
+            t_wp4 = torch.tensor([0.5, 1.0, 1.5, 2.0], dtype=dtype, device=dev)
+            x_wp4 = (speed[:, None] * t_wp4[None, :]).clamp(0.0, 60.0)
+            yc_wp4 = c0_now[:, None] + c1_now[:, None] * x_wp4 + c2_now[:, None] * x_wp4.square() + c3_now[:, None] * x_wp4.pow(3)
+            d_wp4 = (pred[:, 4:8] - yc_wp4).clamp(-1.8, 1.8)
+            # Blend 1.0s-2.5s waypoints into effective closed-loop target + enforce corridor on all 4 waypoints
+            d_ctrl_target = 0.25 * d_wp4[:, 1] + 0.35 * d_wp4[:, 3] + 0.40 * d_T_pred
+            half_free_wp = (0.5 * (lane_width - veh_width) - margin_m).clamp_min(0.10)[:, None]
+            wp_viol = torch.relu(d_wp4.abs() - half_free_wp)
+            wp_consistency = 12.0 * wp_viol.square().mean(dim=1)
+        else:
+            d_ctrl_target = d_T_pred
 
         # Differentiable closed-loop kinematic advance with road-curvature feedforward
-        # + Frenet lateral tracking (matches what the C11 Frenet-quintic controller executes)
+        # + Frenet lateral tracking under realistic physical ay_lim saturation
         new_frames: list[Tensor] = []
         step_corridor = torch.zeros(B, dtype=dtype, device=dev)
         step_ay = torch.zeros(B, dtype=dtype, device=dev)
@@ -388,8 +517,10 @@ def procedural_curved_rollout_loss(
         for _sub in range(substeps_per_rollout):
             d_dot = speed * torch.sin(curr_psi)
             ay_ff = speed.square() * curr_kappa
-            ay_fb = kp_frenet * (d_T_pred - curr_d) - kd_frenet * d_dot
-            ay_target = (ay_ff + ay_fb).clamp(-4.5, 4.5)
+            ay_fb = kp_frenet * (d_ctrl_target - curr_d) - kd_frenet * d_dot
+            # Smooth physical actuator saturation at ay_lim (gradients stay well-behaved)
+            ay_raw = ay_ff + ay_fb
+            ay_target = ay_lim * torch.tanh(ay_raw / ay_lim.clamp_min(1.0))
             ay_cmd = (1.0 - ay_lpf_alpha) * prev_ay + ay_lpf_alpha * ay_target
             jerk_cmd = (ay_cmd - prev_ay) / dt_s
             prev_ay = ay_cmd
@@ -430,6 +561,7 @@ def procedural_curved_rollout_loss(
         step_loss = (
             (step_corridor + step_ay + step_jerk + step_center) / max(substeps_per_rollout, 1)
             + 25.0 * has_toff * (d_T_pred - target_offset).square()
+            + wp_consistency
         ).mean()
         total_loss = total_loss + step_loss
 

@@ -22,6 +22,7 @@ from physics_closed_loop import (
     apex_aware_physics_loss,
     auxiliary_fault_loss,
     denoising_consistency_loss,
+    object_clearance_loss,
     procedural_curved_rollout_loss,
 )
 from pipeline_config import EXTENDED_FEATURE_NAMES, FEATURE_NAMES
@@ -84,6 +85,7 @@ def run_epoch(
     rollout_weight = float(getattr(args, "rollout_loss_weight", 0.0))
     noise_consistency_weight = float(getattr(args, "noise_consistency_weight", 0.0))
     waypoint_weight = float(getattr(args, "waypoint_loss_weight", 0.0))
+    clearance_weight = float(getattr(args, "clearance_loss_weight", 0.0))
     wp_time_weights = torch.tensor([1.4, 1.3, 1.1, 1.0], dtype=torch.float32, device=device)
     use_obj = bool(getattr(model, "use_object_encoder", False))
     for features, target, metadata in loader:
@@ -131,6 +133,11 @@ def run_epoch(
                 loss = loss + apex_weight * apex_aware_physics_loss(
                     prediction[:, :4], physical_clean,
                     margin_m=max(float(args.lane_margin), 0.25),
+                    vehicle_width_m=max(float(args.vehicle_width), 1.90),
+                )
+            if training and clearance_weight > 0.0 and objs is not None:
+                loss = loss + clearance_weight * object_clearance_loss(
+                    prediction, physical_clean, objs,
                     vehicle_width_m=max(float(args.vehicle_width), 1.90),
                 )
             if training and rollout_weight > 0.0:
@@ -264,6 +271,8 @@ def train_stage(model, dataset, validation, epochs, args, device, checkpoint: Pa
             "teacher_acceleration_weight": args.teacher_acceleration_weight,
             "enable_aux_head": args.enable_aux_head,
             "fault_prob": args.fault_prob,
+            "obj_noise_prob": args.obj_noise_prob,
+            "fault_on_extra": args.fault_on_extra,
             "aux_loss_weight": args.aux_loss_weight,
             "apex_loss_weight": args.apex_loss_weight,
             "rollout_loss_weight": args.rollout_loss_weight,
@@ -364,6 +373,10 @@ def main() -> None:
                         help="enable multi-task auxiliary head [yaw_bias_est, lane_fault_logit]")
     parser.add_argument("--fault-prob", type=float, default=0.0,
                         help="probability of injecting realistic sensor faults during training")
+    parser.add_argument("--obj-noise-prob", type=float, default=0.0,
+                        help="probability of injecting realistic Camera+Radar object perception noise")
+    parser.add_argument("--fault-on-extra", action="store_true",
+                        help="also apply lane sensor-fault injection to extra-processed datasets (e.g. nuPlan)")
     parser.add_argument("--aux-loss-weight", type=float, default=0.0,
                         help="loss weight for multi-task fault & yaw-bias auxiliary head")
     parser.add_argument("--apex-loss-weight", type=float, default=0.0,
@@ -392,6 +405,8 @@ def main() -> None:
                         help="number of TCN output features (4=terminal only, 8=terminal + [y_0.5, y_1.0, y_1.5, y_2.0])")
     parser.add_argument("--waypoint-loss-weight", type=float, default=0.0,
                         help="multi-horizon intermediate waypoint loss weight (requires --output-features 8)")
+    parser.add_argument("--clearance-loss-weight", type=float, default=0.0,
+                        help="differentiable 2D adjacent-vehicle clearance reward weight (Model-Based RL)")
     parser.add_argument("--cosine-lr", action="store_true",
                         help="enable linear warmup + cosine annealing LR schedule")
     parser.add_argument("--warmup-epochs", type=int, default=1,
@@ -470,6 +485,8 @@ def main() -> None:
         "perturb_lat_std_m": args.perturb_lat_std,
         "perturb_yaw_std_rad": args.perturb_yaw_std,
         "fault_prob": args.fault_prob,
+        "obj_noise_prob": args.obj_noise_prob,
+        "fault_on_extra": args.fault_on_extra,
     }
     if policy == "manual_only":
         train_stage(model, HDF5WindowDataset(args.processed, "train", manual_only=True, **train_kwargs),

@@ -65,6 +65,11 @@ NN/artifacts/**/*.pth
 NN/artifacts/**/*.npz
 NN/artifacts/**/*.onnx
 NN/artifacts/**/*.mat
+CILQR/artifacts/**/*.pt
+CILQR/artifacts/**/*.pth
+CILQR/artifacts/**/*.npz
+CILQR/artifacts/**/*.onnx
+CILQR/artifacts/**/*.mat
 NN/scratch/
 
 # --- OS / editor metadata ---------------------------------------------------
