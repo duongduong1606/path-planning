@@ -1,4 +1,4 @@
-﻿#include "pp_planner.h"
+#include "pp_planner.h"
 
 #include <float.h>
 #include <math.h>
@@ -32,6 +32,8 @@
 #define CONTINUITY_KAPPA (0.00024F)
 #define LATE_ELK_DLC_M (-0.30F)
 #define PI_F (3.14159265358979323846F)
+
+#include "pp_lead_follow.h"
 
 typedef struct {
     bool valid;
@@ -126,6 +128,12 @@ typedef struct {
     uint64_t yaw_bias_since_us;
     int yaw_bias_sign;
     bool yaw_bias_confirmed;
+    bool have_c2_kin;
+    float c2_kin_lpf;
+    float c2_cam_lpf;
+    float c2_kin_prev_theta;
+    uint64_t c2_kin_prev_us;
+    unsigned c2_kin_mismatch_count;
     input_monitor_t lane_monitor;
     input_monitor_t object_monitor;
     input_monitor_t imu_monitor;
@@ -147,6 +155,21 @@ typedef struct {
     uint64_t vy_latest_stamp_us;
     pp_received_function_requests_t requests_cache;
     pp_received_longitudinal_plan_t longitudinal_cache;
+    bool follow_active;
+    bool follow_exhausted;
+    bool have_orig_lane;
+    uint64_t orig_lane_frame_us;
+    lane_reference_t orig_lane;
+    uint64_t follow_step_us;
+    float no_marking_dist_m;
+    float follow_dist_m;
+    uint32_t follow_target_id;
+    unsigned follow_hist_count;
+    pp_follow_pt_t follow_hist[FOLLOW_HIST_MAX];
+    bool both_lines_lost_now;
+    bool have_follow_filt;
+    float follow_blend_s;
+    lane_reference_t follow_filt_lane;
     tcn_state_t tcn;
 #ifdef TCN_USE_CILQR
     cilqr_warm_start_t cilqr_warm;
@@ -456,8 +479,12 @@ static lane_reference_t build_lane(planner_state_t *state, const pp_lane_model_t
     lane.edge[1] = edge_curve(&message->road_edges[1]);
     lane.left_type = message->lines[1].type; lane.right_type = message->lines[2].type;
     lane.lane_change = message->lane_change; lane.width = state->remembered_width;
-    if (isfinite(message->lane_width) && message->lane_width >= 2.5F && message->lane_width <= 5.5F) {
+    if (!state->have_lane
+        && isfinite(message->lane_width) && message->lane_width >= 2.5F && message->lane_width <= 5.5F) {
         lane.width = message->lane_width; state->remembered_width = lane.width;
+    } else if (isfinite(message->lane_width) && message->lane_width >= 2.5F && message->lane_width <= 5.5F
+               && fabsf(message->lane_width - state->remembered_width) <= 0.35F) {
+        lane.width = message->lane_width;
     }
     if (!lane.left.valid && outer_left.valid) {
         lane.left = offset_curve(outer_left, -lane.width);
@@ -559,6 +586,34 @@ static lane_reference_t lane_reference(planner_state_t *state, const pp_planner_
                 motion.dyaw -= state->imu_bias_lpf * (float)(in->t0_us - stamp) * 1e-6F;
             }
             if (*motion_ok && transform_lane(&lane, &motion)) {
+                if (state->have_lane && !lane.lane_change && !lane.inferred
+                    && lane.left.valid && lane.right.valid
+                    && state->lane.left.valid && state->lane.right.valid) {
+                    const float c1_now = curve_slope(&lane.center, 0.0F);
+                    const float cos_now = 1.0F / sqrtf(1.0F + c1_now * c1_now);
+                    const float w_meas = (curve_y(&lane.left, 0.0F) - curve_y(&lane.right, 0.0F)) * cos_now;
+                    const float dl_abs = fabsf(curve_y(&lane.left, 0.0F) - curve_y(&state->lane.left, 0.0F));
+                    const float dr_abs = fabsf(curve_y(&lane.right, 0.0F) - curve_y(&state->lane.right, 0.0F));
+                    const float dmin = fminf(dl_abs, dr_abs);
+                    const float dmax = fmaxf(dl_abs, dr_abs);
+                    const bool one_side_fault = (fabsf(w_meas - state->remembered_width) > 0.35F)
+                        && (dmin < 0.08F || dmax > 2.5F * fmaxf(dmin, 0.015F));
+                    if (one_side_fault) {
+                        const float rw = state->remembered_width;
+                        lane.width = rw;
+                        if (dl_abs <= dr_abs) {
+                            lane.right = offset_curve(lane.left, -rw / cos_now);
+                        } else {
+                            lane.left = offset_curve(lane.right, rw / cos_now);
+                        }
+                        for (unsigned ci = 0U; ci < 4U; ++ci) {
+                            lane.center.c[ci] = 0.5F * (lane.left.c[ci] + lane.right.c[ci]);
+                        }
+                    } else if (w_meas >= 2.5F && w_meas <= 4.1F && fabsf(dl_abs - dr_abs) < 0.05F) {
+                        state->remembered_width = w_meas;
+                        lane.width = w_meas;
+                    }
+                }
                 const float center_offset = state->have_lane
                     ? curve_y(&lane.center, 0.0F) - curve_y(&state->lane.center, 0.0F) : 0.0F;
                 const float left_offset = state->have_lane
@@ -605,7 +660,49 @@ static lane_reference_t lane_reference(planner_state_t *state, const pp_planner_
                 const bool quarantine_expired = state->have_lane
                     && in->t0_us >= state->last_lane_good_us
                     && in->t0_us - state->last_lane_good_us >= T_INTEGRITY_HOLD_US;
-                if (shape_jump && !quarantine_expired) {
+                if (lane.lane_change || !raw_cam_clean) {
+                    state->c2_kin_prev_us = 0ULL;
+                    state->c2_kin_mismatch_count = 0U;
+                } else if (state->c2_kin_prev_us == 0ULL) {
+                    state->c2_kin_prev_us = stamp;
+                    state->c2_kin_prev_theta = raw_cam_theta;
+                } else if (stamp > state->c2_kin_prev_us) {
+                    const float dt_kin = (float)(stamp - state->c2_kin_prev_us) * 1.0e-6F;
+                    pp_ego_motion_response_t kin_m;
+                    if (dt_kin >= 0.015F && dt_kin <= 0.25F
+                        && query_motion(fn, context, state->c2_kin_prev_us, stamp, &kin_m)
+                        && kin_m.dx > 0.15F && kin_m.dx < 6.0F) {
+                        const float dyaw_corr = kin_m.dyaw
+                            - (state->yaw_bias_confirmed ? state->imu_bias_lpf * dt_kin : 0.0F);
+                        const float dtheta_road =
+                            wrap_angle(raw_cam_theta - state->c2_kin_prev_theta) + dyaw_corr;
+                        const float c2_inst = clampf(0.5F * dtheta_road / kin_m.dx, -0.015F, 0.015F);
+                        state->c2_kin_lpf = state->have_c2_kin
+                            ? (0.82F * state->c2_kin_lpf + 0.18F * c2_inst) : c2_inst;
+                        state->have_c2_kin = true;
+                    }
+                    state->c2_kin_prev_us = stamp;
+                    state->c2_kin_prev_theta = raw_cam_theta;
+                }
+                const bool kin_contradicts_c2 = state->have_c2_kin
+                    && fabsf(lane.center.c[2] - state->c2_kin_lpf) > 0.00040F;
+                if (shape_jump && state->active == PP_ACTIVE_FUNCTION_HWA
+                    && (!quarantine_expired || kin_contradicts_c2)) {
+                    const float safe_c2 = state->have_c2_kin
+                        ? state->c2_kin_lpf : state->lane.center.c[2];
+                    curve_t *sanitized[3] = {&lane.center, &lane.left, &lane.right};
+                    unsigned ci;
+                    for (ci = 0U; ci < 3U; ++ci) {
+                        sanitized[ci]->c[2] = safe_c2;
+                        sanitized[ci]->c[3] = 0.0F;
+                    }
+                    state->lane_shape_quarantine_active = true;
+                    state->have_prev_cam = false;
+                    state->lane = lane;
+                    state->have_lane = true;
+                    state->lane_frame_us = in->t0_us;
+                    return lane;
+                } else if (shape_jump && !quarantine_expired) {
                     state->lane_shape_quarantine_active = true;
                     lane.valid = false;
                     integrity_rejected = true;
@@ -1720,6 +1817,7 @@ static float build_neural_cilqr_candidate(planner_state_t *state,
         const uint8_t n_obj = (objs->num_objects <= PP_MAX_OBJECTS) ? objs->num_objects : PP_MAX_OBJECTS;
         for (uint8_t oi = 0U; oi < n_obj && ci_in.num_objects < CILQR_MAX_OBJECTS; ++oi) {
             const pp_object_t *o = &objs->objects[oi];
+            if (state->follow_active && o->id == state->follow_target_id) continue;
             if (o->existence_probability < 0.5F) continue;
             if (!isfinite(o->x) || !isfinite(o->y) || !isfinite(o->width) || !isfinite(o->length)) continue;
             if (o->x < -30.0F || o->x > 80.0F || fabsf(o->y) > 8.0F) continue;
@@ -1764,16 +1862,22 @@ static float build_neural_cilqr_candidate(planner_state_t *state,
         : 0.0F;
 
     /* Filter terminal / multi-horizon offsets in Frenet coordinates */
+    const bool lock_to_lane_center = state->both_lines_lost_now || state->follow_active;
     const float slope25 = ci_in.center_slope[25];
     const float cos_th25 = 1.0F / sqrtf(1.0F + slope25 * slope25);
-    const float raw_d_T = (tcn_out[0] - ci_in.center_y[25]) * cos_th25;
+    const float raw_d_T = lock_to_lane_center ? 0.0F : ((tcn_out[0] - ci_in.center_y[25]) * cos_th25);
     float filt_d_T = raw_d_T;
-    if (state->previous_active == PP_ACTIVE_FUNCTION_HWA && state->tcn.has_filt_term) {
+    if (!lock_to_lane_center && state->previous_active == PP_ACTIVE_FUNCTION_HWA && state->tcn.has_filt_term) {
         filt_d_T = (float)(state->tcn.filt_d_T + 0.40 * ((double)raw_d_T - state->tcn.filt_d_T));
     }
     state->tcn.filt_d_T = (double)filt_d_T;
-    const float eff_d_T = yaw_bias_active ? yaw_bias_trim : filt_d_T;
+    const float eff_d_T = lock_to_lane_center ? 0.0F : (yaw_bias_active ? yaw_bias_trim : filt_d_T);
     ci_in.tcn_y_T = ci_in.center_y[25] + eff_d_T / cos_th25;
+    if (lock_to_lane_center) {
+        ci_in.tcn_y_dot_T = 0.0F;
+        ci_in.tcn_y_ddot_T = 0.0F;
+        ci_in.tcn_log_sigma_y = 0.25F;
+    }
 #if TCN_NUM_OUTPUTS >= 8
     {
         const float raw_wp_y[5] = { tcn_out[4], tcn_out[5], tcn_out[6], tcn_out[7], tcn_out[0] };
@@ -1782,13 +1886,13 @@ static float build_neural_cilqr_candidate(planner_state_t *state,
             const int km = (m + 1) * 5;
             const float sm = ci_in.center_slope[km];
             const float cm = 1.0F / sqrtf(1.0F + sm * sm);
-            const float raw_dm = (raw_wp_y[m] - ci_in.center_y[km]) * cm;
+            const float raw_dm = lock_to_lane_center ? 0.0F : ((raw_wp_y[m] - ci_in.center_y[km]) * cm);
             float filt_dm = raw_dm;
-            if (state->previous_active == PP_ACTIVE_FUNCTION_HWA && state->tcn.has_filt_term) {
+            if (!lock_to_lane_center && state->previous_active == PP_ACTIVE_FUNCTION_HWA && state->tcn.has_filt_term) {
                 filt_dm = (float)(state->tcn.filt_d_wp[m] + 0.45 * ((double)raw_dm - state->tcn.filt_d_wp[m]));
             }
             state->tcn.filt_d_wp[m] = (double)filt_dm;
-            const float eff_dm = yaw_bias_active ? yaw_bias_trim : filt_dm;
+            const float eff_dm = lock_to_lane_center ? 0.0F : (yaw_bias_active ? yaw_bias_trim : filt_dm);
             ci_in.tcn_y_wp[m] = ci_in.center_y[km] + eff_dm / cm;
         }
     }
@@ -2148,6 +2252,9 @@ static float build_neural_frenet_candidate(planner_state_t *state,
 }
 #endif
 
+#define PP_LEAD_FOLLOW_IMPL
+#include "pp_lead_follow.h"
+
 size_t pp_state_size(void){return sizeof(planner_state_t);}
 
 pp_init_result_t pp_init(void *memory,size_t size,const pp_vehicle_config_t *vehicle)
@@ -2183,7 +2290,8 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
     pp_planner_inputs_t effective = normalized_inputs(state, in);
     in = &effective;
 
-    bool motion_ok;lane_reference_t lane=lane_reference(state,in,fn,context,&motion_ok);
+    bool motion_ok = true;
+    lane_reference_t lane = pp_follow_resolve_lane(state, in, fn, context, &motion_ok);
     const bool path_valid=lane.valid&&motion_ok&&chassis_ok(in)&&request_input_ok(in);
     if (!path_valid && (state->active == PP_ACTIVE_FUNCTION_LKA
                         || state->active == PP_ACTIVE_FUNCTION_ELK)) {
@@ -2239,7 +2347,7 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
     bool curve_limited_hwa = false;
     bool sharp_limited_hwa = false;
     bool over_limit_hwa = false;
-    const float raw_truck_off = (state->active==PP_ACTIVE_FUNCTION_HWA&&path_valid)?truck_offset(state,in):0.0F;
+    const float raw_truck_off = (state->active==PP_ACTIVE_FUNCTION_HWA&&path_valid&&!state->follow_active)?truck_offset(state,in):0.0F;
     float tcn_pred[TCN_NUM_OUTPUTS];
     float tcn_left_clear = 5.0F, tcn_right_clear = 5.0F;
     tcn_update_from_hfsm_lane(state, in, &lane, raw_truck_off, &tcn_left_clear, &tcn_right_clear, tcn_pred);
@@ -2503,7 +2611,8 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
         state->intervention_outage_function = PP_ACTIVE_FUNCTION_NONE;
     }
     state->driver_override_previous = driver_override;
+    state->follow_step_us = in->t0_us;
 }
 
 const char *pp_version(void)
-{return "pp_planner 0.12.67 commit hfsm-tcn-v4-pure calibration baseline-v9";}
+{return "pp_planner 0.12.70 commit hfsm-tcn-v4-lead-follow-curv-guard calibration baseline-v9";}

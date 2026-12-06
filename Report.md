@@ -5,12 +5,15 @@
 1. Pipeline quy hoạch & điều khiển tất định (Python & C11 nhúng): **`HFSM_ Frenet_quintic_ LTV-MPC`**
 2. Mạng học sâu đa chân trời & mã hóa tập vật thể 3D: **`NN`** (`Polar R-CNN` + `Multi-Horizon Gated Causal TCN`)
 3. Kiến trúc tích hợp lai vòng kín thời gian thực: **`Fast+Comfort Convex Frenet QP (NN/c_tcn_planner/)`** và **`Constrained iLQR (CILQR/c_tcn_planner/)`**
+4. Hai nhánh chuyên biệt tách pipeline ở tần số **40 Hz (`T = 80`)**: **`HWA/`** (`Holistic HWA TCN v2 / Nano v3 / Nano v4 + CILQR`) và **`ELK_LKA/`** (`Dual-Branch ELKLKANetV2 + libpp_lka_elk.dll`)
+5. Gói phát hành sản xuất nhúng **`SWC_HWA_Planner v4.0.0 / v4.1.0-opt`** (FP32 / INT8 / MCU, tài liệu ASPICE V-Model `docs/01..09`, Hardware Benchmark & Cross-ECU Projection)
+6. Mô-đun dùng chung **`common_planner/pp_lead_follow.h`** và Trình mô phỏng vòng kín 40 Hz thời gian thực **`realtime_sim/`** (Dual-DLL `HWA + ELK/LKA`, phân xử UN R79, 500-Seed Monte Carlo)
 
 ---
 
 ## 1. Tóm tắt điều hành (Executive Summary)
 
-Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp độ L2/L2+ hợp nhất ba chức năng **HWA, LKA, ELK** theo chuẩn **UNECE R79, ISO 11270 và Euro NCAP LSS v4.3** thông qua hai hướng tiếp cận độc lập và hai bộ tối ưu lai vòng kín:
+Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp độ L2/L2+ hợp nhất ba chức năng **HWA, LKA, ELK** theo chuẩn **UNECE R79, ISO 11270 và Euro NCAP LSS v4.3** từ nghiên cứu thuật toán, kiểm định SIL/Monte Carlo đến đóng gói SWC nhúng sẵn sàng cho ECU xe điện:
 
 | Hạng mục | Phương pháp & Kiến trúc cốt lõi | Trạng thái & Kết quả định lượng |
 | :--- | :--- | :--- |
@@ -18,6 +21,9 @@ Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp 
 | **Pipeline Học sâu**<br>(`NN`) | Huấn luyện đa miền trên **~1.8M cửa sổ mẫu** (**comma2k19** cao tốc + **nuPlan** 4 đô thị + **DAgger** khôi phục biên) $\rightarrow$ **Polar R-CNN** fine-tune $\rightarrow$ Bộ đệm nhân quả `40 × 20` @ 20 Hz + tập vật thể 3D `4 × 7` $\rightarrow$ **Multi-Horizon Gated SiLU Causal TCN** (254,442 tham số, Object Set-Encoder) dự đoán 8 đầu ra `[y_T, y_dot_T, y_ddot_T, log_sigma_y, y_0.5s..y_2.0s]`. | **Hoàn thành huấn luyện đa miền & kiểm định thực tế:** Fine-tune Polar R-CNN đạt recall 2 vạch **86.55%** (sai số trung vị **3.34 px**). Trên tập **comma2k19 Test** (67,726 mẫu), đạt **5-waypoint ADE = 0.1623 m**, **FDE = 0.3099 m** (stay-lane **0.2743 m**, giảm **68.1%** so với Quintic tâm làn **0.8596 m**), Heading MAE **0.0154 rad**, `coverage_90` **94.34%**. |
 | **Hybrid Fast+Comfort QP**<br>(`NN/c_tcn_planner/`) | Suy luận TCN C11 tối ưu cache (`causal_conv1d_strided`) + **Fast+Comfort Convex Frenet QP** (`Projected Gauss-Seidel`, 120 vòng lặp, nối $C^2$, ràng buộc $a_y$, độ giật êm và thế đẩy vật cản 2D $C^1$) nhúng trực tiếp vào 40 Hz HFSM. | **Đạt hiệu năng thời gian thực ~0.40 ms & vượt HFSM trên 5 trụ cột thực tế:** Độ trễ suy luận + QP đạt **396.9 µs** trung bình (**p99 498.8 µs**); **nuPlan** 4 đô thị FDE **0.300–0.532 m**; **comma2k19** FDE **1.318 m**. Trên **2,085 ca SIL**, đạt `B0`, `B1`, `B6`, `B7` với **10 BLOCKER, 0 MAJOR, 12 MINOR**, compute **p95 $\le 2.51\text{ ms}$, p99 $\le 3.98\text{ ms}$**. |
 | **Hybrid TCN + CILQR**<br>(`CILQR/c_tcn_planner/`) | Suy luận TCN C11 tối ưu cache + bộ giải phi tuyến **Augmented Lagrangian Constrained iLQR (`AL-iLQR`)** trên hệ 5 trạng thái Frenet kèm trễ EPS $[s, d, \psi, \delta, \delta_{\text{cmd}}]^\top$ và điều khiển $\dot{\delta}_{\text{cmd}}$ (0 cấp phát động). | **Đạt 99.76% sạch BLOCKER trên 2,085 ca SIL & vượt HFSM trên 5 trụ cột:** Độ trễ trung bình **375.7 µs** (**p99 583.2 µs**); **nuPlan** 4 đô thị FDE **0.324–0.635 m**; **Lane-Fault Drift 0.816 m** (thấp nhất). Trên **2,085 ca SIL**, đạt `B0`, `B1`, `B6`, `B7` với **5 BLOCKER, 0 MAJOR, 12 MINOR** (**99.76%**), **p95 $\le 2.51\text{ ms}$, p99 $\le 3.98\text{ ms}$**. |
+| **Nhánh chuyên biệt HWA & SWC v4.0.0 / v4.1.0-opt**<br>(`HWA/` & `HWA/release/`) | Kiến trúc 40 Hz (`T = 80`) với **ACC Breadcrumb Encoder** + **Role-Tagged Surround Object Encoder** (`Left/Right/Front`), huấn luyện trên **9,094 segments (5.68M anchors)** qua các thế hệ `Holistic v2`, `Nano v3`, và sản xuất **`Nano v4` (151,674 params)** + **AL-CILQR**; đóng gói SWC độc lập kèm tối ưu **FP32 / INT8 / MCU** và bộ tài liệu V-Model (`docs/01..09`). | **Sẵn sàng C-Sample / HIL & Đạt chuẩn ECU 40 Hz:** **35/35** C11 Unit Tests (`0` warning, `memcmp == 0`), **136/141 (96.45%)** Stratified SIL (47 families), **418/500 (FP32) & 420/500 (INT8)** Monte Carlo 500-seed. Bản **`v4.1.0-opt`** đạt **441.6 µs** Host (`2.99×` nhanh hơn baseline), **1.28 ms / 3.35 ms WCET** trên **NVIDIA DRIVE Orin** (`5.1% / 13.4%` CPU, `0%` GPU), RAM **54.35 KB** (`< 64 KB`), bản **INT8** nén trọng số **`3.67×`** (**161.6 KB** `.rodata`) không tụt SIL. |
+| **Nhánh chuyên biệt ELK/LKA**<br>(`ELK_LKA/`) | Bộ quan sát 40 Hz 2 nhánh **`ELKLKANetV2`** (`194,212` params: Slow `T=80->40` + Fast `16-tick` + Grouped Object Encoder `4L/4R/4F`, 20 đầu ra) trên **10,362 segments (6.29M anchors)**, nhúng vào `libpp_lka_elk.dll`. | **Đạt 98.22% trên 16 họ LKA/ELK & 99.09% toàn suite `regression-c-v9`:** `d_mae = 1.57 cm`, `v_lat_mae = 0.0824 m/s`, `cutoff_acc = 93.67%`; SIL **937/954** ca LKA/ELK (13/16 họ đạt **100%**), toàn suite **2,066/2,085** (**B0 PASS**). |
+| **Lead-Follow & Mô phỏng 40 Hz**<br>(`common_planner/` & `realtime_sim/`) | Header dùng chung `pp_lead_follow.h` (bám xe trước khi mất cả 2 vạch + thoát mượt tái bắt làn) và trình mô phỏng vòng kín Dual-DLL 40 Hz (`http://127.0.0.1:8766/`) chạy 100% DLL C11 thô kèm phân xử UN R79 (`HWA ON -> ELK ONLY`). | **Kiểm chứng 40 lượt chạy vòng kín (`4` engine × `10` kịch bản) & 500-Seed MC:** `0` tick HWA mất hiệu lực trên toàn bộ 40 lượt ghi log 40 Hz (`hfsm_v28`, `tcn_v11`, `nano_v3`, `nano_v4`), hỗ trợ kiểm thử trực quan thời gian thực không che lỗi. |
 
 ---
 
@@ -32,7 +38,7 @@ Hệ thống giải quyết bài toán hoạch định quỹ đạo ngang cấp 
   * **Vùng ngang (Lateral Region):** Phân xử ưu tiên cứng `ELK > LKA > HWA`. Bao gồm bám tâm làn (`HWA_CENTER`), dời tâm né xe tải/vật cản lớn (`OFFSET_LEFT/RIGHT` tối đa $0.30\text{ m}$, duy trì khoảng hở vạch $\text{DLC} \ge 0.30\text{ m}$), chuyển làn có chốt (`LANE_CHANGE`), giữ làn (`LKA`), giữ làn khẩn cấp (`ELK` cho vạch liền, mép đường, xe ngược chiều và xe vượt điểm mù), nhường quyền khi tài xế can thiệp (`DRIVER_OVERRIDE`), khóa thời gian hồi (`cooldown`) và chống trôi khi làn mở rộng.
   * **Vùng dọc (Longitudinal Region):** Điều khiển hành trình thích ứng (ACC), tự động giảm tốc trước khúc cua gắt dựa trên độ cong nhìn trước (`LateralLimits`) và hệ số bám mặt đường ($\mu$).
 * **Khối toàn vẹn tín hiệu, Bù trễ & Quan sát độ lệch cảm biến:**
-  * Giám sát bộ đếm E2E (`counter`) và dấu thời gian trên từng kênh CAN/camera với cơ chế đồng bộ lại một khung hình, bù trễ chuyển động thân xe từ thời điểm chụp ảnh camera đến chu kỳ quy hoạch, suy diễn chiều rộng làn khi mất 1 vạch và giữ quán tính $T_{\text{coast}} = 1.0\text{ s}$ khi mất cả 2 vạch.
+  * Giám sát bộ đếm E2E (`counter`) và dấu thời gian trên từng kênh CAN/camera với cơ chế đồng bộ lại một khung hình, bù trễ chuyển động thân xe từ thời điểm chụp ảnh camera đến chu kỳ quy hoạch, suy diễn chiều rộng làn khi mất 1 vạch và giữ quán tính $T_{\text{coast}} = 1.0\text{ s}$ khi mất cả 2 vạch (kèm mô-đun Lead-Follow dùng chung `common_planner/pp_lead_follow.h` trong giới hạn ODD).
   * **Bộ quan sát độ lệch yaw động học bậc 2 Camera–IMU** ($\omega_n = 3.2\text{ rad/s}, \zeta = 0.90$): ước lượng trực tuyến độ trôi yaw-rate của IMU trên các đoạn đường ổn định hình học để bù tích phân góc hướng và hiệu chỉnh điểm ngắm HWA mà không gây trễ pha ở đầu cua hoặc cua chữ S.
   * **Bộ lọc bù dẫn xuất theo phương sai (`variance_c1`):** hợp nhất dự đoán yaw-rate IMU với góc hướng camera khi nhiễu đo vạch tăng cao, ổn định điều kiện kết thúc can thiệp `COMPLETED` của LKA/ELK.
 * **Khối quy hoạch Frenet Quintic (40 Hz) & Điều khiển LTV-MPC (200 Hz):**
@@ -88,6 +94,29 @@ flowchart LR
   * **Augmented Lagrangian Constrained iLQR (`CILQR/c_tcn_planner/neural_cilqr_opt.c`):** Giải bài toán tối ưu quỹ đạo phi tuyến trực tiếp trên hệ 5 trạng thái $[s, d, \psi, \delta, \delta_{\text{cmd}}]^\top$ và điều khiển $\dot{\delta}_{\text{cmd}}$ ($N = 30, \Delta t = 0.1\text{ s}$, 4 vòng AL ngoài $\times$ 5 vòng iLQR trong với chuẩn hóa Levenberg–Marquardt, backtracking line search và warm-start dịch pha), áp đặt 6 ràng buộc hộp (`d`, `a_y`, `delta`), giới hạn tốc độ đánh lái và rào cản tránh vật cản 2D hình elip (`CILQR_MAX_OBJECTS = 8`), tuân thủ hoàn toàn chuẩn 0 cấp phát động.
 * **Triển khai Python 40 Hz LTV-MPC (`NN/tcn_runtime.py` & `NN/eval_hfsm_tcn.py`):**
   * `NumpyLateralTCN` và `TCN40HzAdapter` thực thi suy luận bằng NumPy thuần, tự động chuyển đổi quy ước tọa độ (trái-dương $\leftrightarrow$ phải-dương, $c_2$, tỷ số truyền lái) và nhúng vào `FrenetPlanner` (`TCNHybridPlanner`) kèm cổng kiểm tra `_feasible()` và `_continuity_blend()`.
+
+### 2.4. Nhánh chuyên biệt HWA & Gói sản xuất `SWC_HWA_Planner v4.0.0 / v4.1.0-opt` (`HWA/`)
+* **Tập dữ liệu HWA (`HWA_data/unified_hwa`):** Tổng cộng **9,094 segments** (**5,520.77 MB**, **51,984,062 frames @ 40 Hz**, **5,680,631 anchors**, `0` NaN/Inf), tổng hợp từ **comma2k19** (`2,009` segments), **nuPlan 4 đô thị** (`5,393` segments: SG `2,645`, BOS `1,829`, LV `746`, PGH `173`), **procedural_hwa** (`1,620`) và **benchmark_hwa** (`72`).
+* **Kiến trúc `HolisticHwaTCN` (`HWA/models/holistic_hwa_tcn.py`):**
+  * **Lịch sử 40 Hz (`T = 80 = 2.0 s`, 34 đặc trưng):** Stem `stride-2` (80 $\rightarrow$ 40) + 4 khối Gated Causal Dilated TCN (`dilations = [1, 2, 4, 8]`) + nhánh tắt tức thời 40 Hz (`obs[-1, 34]`).
+  * **ACC Target Breadcrumb & Role-Tagged Surround Object Encoder:** Bộ mã hóa tích chập nhân quả riêng cho lịch sử 2.0 s của xe mục tiêu ACC (`Slot 8`) và bộ mã hóa 12 vật thể xung quanh tách biệt theo vai trò không gian (`Left [0:4]`, `Right [4:8]`, `Front [8:12]`).
+  * **Đa nhiệm 30 đầu ra & Tiến hóa mô hình:** Dự đoán đồng thời Trajectory (`8`: `wp5`, `y_dot_T`, `y_ddot_T`, `log_sigma_y`), Clean Centerline (`6`), LCC Mode (`6` lớp), LCC Aux (`4`: `desired_offset_m`, `opp_lane_blocked`, `lead_follow_entry/maintain`) và Anomaly (`6`).
+    * **`Holistic v2 (Full)`**: Bản đầy đủ ưu tiên độ mượt cực đại.
+    * **`Nano v3 (Distill)`**: Chưng cất tri thức giảm gần `2×` độ trễ C11.
+    * **`Nano v4 (Production SWC — 151,674 params)`**: Chưng cất kết hợp `TCN v11` KD + đối xứng gương (`sym`) + tăng cường lỗi tổng hợp (`syn`), đóng gói thành **`HWA/release/SWC_HWA_Planner_v4.0.0/`** phân rã thành **5 SWU** (`SWU-1` Input Monitor & Lead-Follow, `SWU-2` HFSM, `SWU-3` TCN-v4 FP32/INT8, `SWU-4` 5D AL-CILQR, `SWU-5` Stitcher) với đầy đủ 9 tài liệu ASPICE V-Model (`01_SRS` đến `09_Hardware_Benchmark_and_ECU_Projection.md`), `CMakeLists.txt`, `MANIFEST.sha256` và bộ tối ưu **`v4.1.0-opt`** (strided cache-aware inference, cắt giảm static stack `2.7×`, lượng tử hóa trọng số per-channel **INT8** `3.67×`, tùy chọn `CILQR_USE_FP32` cho MCU).
+* **Mô-đun dùng chung Lead-Follow (`common_planner/pp_lead_follow.h`):** Tách thành header C11 thuần dùng chung cho cả `HFSM v28`, `TCN v11 + CILQR` và `HWA`, áp dụng nghiêm ngặt ngưỡng ODD (vận tốc $\le 60\text{ km/h}$, cự ly xe trước $[2, 50]\text{ m}$, khoảng mù $\le 30\text{ m}$ vào / $\le 70\text{ m}$ giới hạn) và tự động xả sạch `have_lane` / `lane_c0_bias` khi tái bắt vạch để quay mượt về tâm làn.
+
+### 2.5. Nhánh chuyên biệt ELK/LKA (`ELK_LKA/`: 40 Hz Dual-Branch Observer + C11 Planner)
+* **Tập dữ liệu ELK/LKA (`ELK_LKA_data/unified_v2`):** **10,362 segments**, **6,292,179 anchors** (`train: 4,583,281`, `val: 1,497,734`, `test: 211,164`; `0` NaN/Inf, `0` route leakage) từ **nuPlan** (`5,531,473`), **comma2k19** (`506,267`) và **procedural_vn_40hz** (`254,439`), tập trung mạnh vào `departure_recovery` (`56.74%`), `width_change_ramp_toll` (`34.31%`), `lane_loss_ghost` (`4.06%`), vùng cut-off (`13.77%`) và giao thông hỗn hợp.
+* **Kiến trúc `ELKLKANetV2` (`ELK_LKA/nn_v2/model.py`, `194,212` tham số, ~4.3M MACs/tick):**
+  * **Slow Full-History Branch (`80 -> 40, C = 80`):** Causal stride-2 stem + 5 khối Gated Depthwise-Separable Dilated Residual TCN (`d = [1, 2, 4, 8, 16]`).
+  * **Fast 40 Hz Local Transient Branch (`16 ticks = 0.4 s, C = 48`):** Giữ nguyên độ phân giải 40 Hz (không stride) để bắt chính xác vận tốc cắt ngang cut-off (`|v_lat| < 0.15 m/s`) và các cú nhảy bậc mép đường / vạch ma.
+  * **Grouped Mixed-Traffic Object Encoder (`K = 12, F = 9 -> 4L/4R/4F`):** PointNet MLP (`9 -> 48 -> 48`) với masked max-pool tách biệt theo 3 vùng trái/phải/trước.
+  * **Multi-Task Heads (20 đầu ra):** `[d_center, v_lat, psi_lane]`, `log_sigma[3]`, `clean_center_y[0..50 m]`, `clean_lane_width`, hành lang an toàn `[safe_d_min, safe_d_max]`, `yaw_bias_est`, và 5 cờ lỗi `fault_logits`, tích hợp vào `libpp_lka_elk.dll` (`pp_planner_lka_elk.c`).
+
+### 2.6. Trình mô phỏng Vòng kín 40 Hz Thời gian thực (`realtime_sim/`)
+* **Nguyên tắc không che lỗi (100% Raw C11 DLL):** Thực thi đồng thời hai thư viện C11 độc lập (**HWA** chọn nóng giữa `hfsm_v28`, `tcn_v11`, `nano_v3`, `nano_v4`, `holistic_v2` và **ELK/LKA** `libpp_lka_elk.dll`) thông qua bộ điều khiển ngang `BASE_LINK` chuẩn SIL, tuyệt đối không lọc trước lỗi cảm biến hay chèn deadband nhân tạo ở tầng Python.
+* **Phân xử UN R79 L2+ & Bộ 10 kịch bản kiểm thử:** Khi `HWA` bật, `LKA` (vạch đứt) bị khóa (`ELK ONLY (LKA OFF)`) trong khi `ELK` (vạch liền / mép đường / ngược chiều) luôn trực sẵn làm lưới an toàn khẩn cấp. Bao phủ 10 kịch bản: `nominal_highway`, `nominal_curve`, `lcc_truck_pass`, `lcc_line_fault`, `lcc_curvature_error`, `lka_drift_curve`, `lka_drift_straight`, `elk_widening_lane`, `elk_mixed_45m`, và `lcc_both_lines_lost` (Lead-Follow ODD).
 
 ---
 
@@ -182,6 +211,72 @@ Kết quả trên kịch bản tổng hợp Baseline **18.0 s** (**3,601 mẫu**
 
 ---
 
+### 3.4. Kết quả Nhánh chuyên biệt HWA & Gói sản xuất `SWC_HWA_Planner v4.0.0 / v4.1.0-opt`
+
+#### a) Đánh giá Offline & 5 Trụ cột C11 (`Holistic v2` & `Nano v3`)
+* **Đánh giá Offline trên 1,379,485 mẫu Test (`eval_test_report.json`):**
+
+| Phiên bản mô hình HWA | Waypoint MAE (`wp_mae`) | FDE @ 2.5 s (`wp25_mae`) | `center_mae` | `mode_acc` | `offset_mae` | `opp_blk` / `lf_entry` / `lf_maint` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`HWA Holistic v2 (Full)`** *(epoch 30)* | **0.0793 m** | **0.1707 m** | **0.2248 m** | **98.43%** | **0.456 cm** | **97.67% / 98.59% / 99.27%** |
+| **`HWA Nano v3 (Distill)`** *(epoch 25)* | 0.0905 m | 0.1928 m | 0.2876 m | 98.37% | 0.464 cm | 97.48% / 98.58% / 99.15% |
+
+* **Chấm điểm 5 Trụ cột C11 & Targeted SIL (125 ca chạy trọng tâm):**
+
+| Phiên bản tích hợp C11 | Targeted SIL (125 ca) | comma2k19 FDE / `ay_smooth` | nuPlan (LV / SG / BOS / PGH) | Obj Noise Drift | Độ trễ C11 (Mean / p99) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`HFSM v28`** *(Baseline)* | 123/125 (`2 PP-SWR-051`) | 1.5145 m / 3.0846 | 0.368 / 0.504 / 0.663 / 0.523 m | 0.0653 m | 23.2 µs / 39.1 µs |
+| **`TCN v11 + CILQR`** | 123/125 (`2 PP-SWR-051`) | **1.3266 m** / 2.9767 | **0.324 / 0.410 / 0.635 / 0.495 m** | 0.0369 m | 370.9 µs / 550.6 µs |
+| **`HWA Holistic v2 + CILQR`** | 119/125 (`6 PP-SWR-051`) | 1.5001 m / **2.7972 (mượt nhất)** | 0.375 / 0.494 / 0.670 / 0.597 m | **0.0336 m** | 463.7 µs / 661.9 µs |
+| **`HWA Nano v3 (Distill) + CILQR`** | 118/125 (`5×051 + 2×006`) | 1.4830 m / 2.8078 | 0.336 / 0.457 / 0.649 / 0.538 m | **0.0330 m** | **235.4 µs / 432.8 µs** *(nhanh ~2×)* |
+
+#### b) Kiểm định Sản xuất `SWC_HWA_Planner v4.0.0 / v4.1.0-opt` (`HWA Nano v4`, 151k params)
+* **Kiểm định V-Model (SWE.4–SWE.6):**
+  * **Unit & SWU Integration (`test_swc_unit_verification.c`):** **35 / 35 PASS (`100%`)**, `0` cảnh báo biên dịch (`-Wall -Wextra -Wpedantic`), tất định từng byte (`memcmp == 0` sau 200 bước động), `0 B` heap / `.data` / `.bss`.
+  * **Stratified All-Family SIL (`regression-c-v9`, 141 ca / 47 họ):** **136 / 141 (`96.45%`)**, **45 / 47 họ đạt 100%** (toàn bộ 22 họ tiêm lỗi `F01–F23` đạt `66/66 = 100%`, 22/24 họ `S*` đạt `100%`; chỉ 5 ca fail ở `S3/S3b` do biên độ né xe tải ban đầu bảo thủ hơn ngưỡng `PP-SWR-055/056/058`). Kết quả **giữ nguyên 100%** khi nén sang **INT8**.
+  * **500-Seed Closed-Loop Monte Carlo (`realtime_sim`, 10 kịch bản × 50 seeds):** **`418 / 500` (`83.6%`)** bản FP32 và **`420 / 500` (`84.0%`)** bản INT8 (`6/10` kịch bản $\ge 98\%$: `nominal_highway`, `nominal_curve`, `lcc_line_fault`, `lka_drift_straight` đạt **50/50 = 100%**, `lcc_truck_pass` & `elk_mixed_45m` đạt **49/50 = 98%**).
+* **Tối ưu hóa Nhúng `v4.1.0-opt` (FP32 / INT8 / MCU) so với `v4.0.0` Baseline (`09_Hardware_Benchmark_and_ECU_Projection.md`):**
+
+| Chỉ tiêu Phần cứng & Kiểm định | `v4.0.0` Baseline | **`v4.1.0-opt` FP32** *(Mặc định)* | **`v4.1.0-opt` INT8** (`-DHWA_WEIGHTS_INT8=1`) | **`v4.1.0-opt` MCU** (`INT8 + CILQR_USE_FP32`) | Mức cải thiện |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Host Mean (`P1`, `-O3` Portable)** | 1,319.5 µs | **441.6 µs** | 463.7 µs | 467.9 µs | **Nhanh hơn `2.99×`** |
+| **Host Cold WCET (`P6` 8-obj)** | 2,728.8 µs | 1,107.9 µs | **913.4 µs** | 917.2 µs | **Nhanh hơn `2.99×` (INT8)** |
+| **NVIDIA DRIVE Orin (Mean / WCET)** | 3.63 / 8.07 ms | **1.28 / 3.35 ms** | ~1.34 / 2.85 ms | ~1.35 / 2.90 ms | **WCET giảm `2.4–2.8×`** |
+| **Orin CPU Util @ 40 Hz (Mean / WCET)** | 14.5% / 32.3% | **5.1% / 13.4%** | **5.4% / 11.4%** | 5.4% / 11.6% | **Giảm `2.8×` tải CPU (`0%` GPU)** |
+| **Worst-Case Static Stack / Total RAM** | 85.95 / 108.62 KB | **31.69 / 54.35 KB** | **31.69 / 54.35 KB** | **23.9 / 46.6 KB** | **Giảm `2.7–3.6×` (`< 64 KB`)** |
+| **Weights `.rodata` (Flash)** | 593.1 KB | 593.1 KB | **161.6 KB** | **161.6 KB** | **Nén `3.67×`** (lọt L2 `256 KB`) |
+| **Stratified SIL (141) / 500-Seed MC** | 96.45% · 83.6% | **96.45% · 83.6%** (`p95 1.58 ms`) | **96.45% · 84.0%** (`p95 1.71 ms`) | 35/35 Unit Tests | **0% tụt SIL, MC p95 nhanh `3.7×`** |
+
+* **Ma trận Khả thi Đa ECU Xe điện (Cross-ECU Projection, chu kỳ 40 Hz = 25 ms):**
+
+| ECU Mục tiêu | Kiến trúc lõi | Execution Time (Nominal) | WCET (+ biên RTOS `×1.5`) | CPU Util @ 40 Hz (Mean / WCET) | Throughput | Đạt chuẩn 40 Hz? |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **NVIDIA DRIVE Orin-N/X** *(Primary)* | 1× Cortex-A78AE @ 2.0 GHz | **1.28 ms** | **3.35 ms** | **5.1% / 13.4%** | 784 FPS | **PASS** (dư biên lớn, `0%` GPU) |
+| **TI TDA4VM (Jacinto 7)** *(Secondary)* | 1× Cortex-A72 @ 2.0 GHz | **1.66 ms** | **4.36 ms** | **6.6% / 17.4%** | 604 FPS | **PASS** (BOM thấp) |
+| **Infineon AURIX TC397** *(Safety MCU)* | 1× TriCore 1.6.2P @ 300 MHz | 20.02 ms | 65.70 ms | 80.1% / 262.8% | 49.9 FPS | **FAIL** *(cần port `MCU` INT8+FP32 hoặc 20 Hz)* |
+
+---
+
+### 3.5. Kết quả Nhánh chuyên biệt ELK/LKA (`ELK_LKA/`: `ELKLKANetV2` + `libpp_lka_elk.dll`)
+
+* **Độ chính xác Bộ quan sát `ELKLKANetV2` (`44,755` mẫu test, `194,212` params):**
+  * `d_mae = 1.57 cm` (`p95 = 4.79 cm`), `v_lat_mae = 0.0824 m/s`, `psi_mae = 0.087 deg`, `cy_mae = 10.42 cm`, `width_mae = 4.86 cm`, `corr_mae = 7.13 cm`, `yaw_bias_mae = 0.00073 rad/s`.
+  * Phân loại vùng cut-off: `cutoff_acc = 93.67%` (`F1 = 0.8971`); phát hiện `lane_loss F1 = 0.9922`, `ramp_split_or_toll F1 = 0.9652`.
+* **Kiểm định SIL C11 trên Bộ chuẩn `regression-c-v9` (`libpp_lka_elk.dll`, B0 Conformance = PASS):**
+  * **16 họ kịch bản chuyên biệt LKA/ELK (`S4–S17`, 954 lượt chạy):** Đạt **937/954 (98.22%)**; trong đó **13/16 họ đạt 100.0%** (`S4b, S6, S6b, S7, S8, S8b, S8c, S9, S10, S11, S13, S16, S17`), `S5` đạt **99.19%** (122/123), `S4` đạt **97.39%** (149/153), `S12` đạt **76.92%** (40/52) — toàn bộ 17 ca fail in-scope chỉ liên quan đến mã `PP-SWR-032`.
+  * **Toàn bộ Suite `regression-c-v9` (2,085 lượt chạy `S*, F*, G*`):** Đạt **2,066/2,085 (99.09%)**, chỉ còn 19 ca failed in-scope.
+
+---
+
+### 3.6. Kết quả Ghi Log Vòng kín 40 Hz Dual-DLL (`realtime_sim/logs/`, 40 lượt chạy)
+
+Ghi nhận đồng bộ 4 engine HWA (`hfsm_v28`, `tcn_v11`, `nano_v3`, `nano_v4`) ghép cặp cùng `libpp_lka_elk.dll` trên toàn bộ 10 kịch bản (15.0 s = 600 ticks @ 40 Hz, `VP-0`, chạy 100% DLL thô):
+* **Toàn bộ 40/40 lượt chạy đạt `0` tick HWA mất hiệu lực (`hwa_invalid_ticks = 0`)**.
+* Trên kịch bản mở rộng làn (`elk_widening_lane`, mở rộng ổn định $+1.90\text{ m}$ từ $s \in [110, 165]\text{ m}$): các nhánh Neural + CILQR (`tcn_v11`, `nano_v3`, `nano_v4`) giữ bám làn mượt (`d_rms = 0.129–0.147 m`, `0` lần kích hoạt ELK) so với `hfsm_v28` (`d_rms = 0.564 m`, `228` ticks ELK).
+* Trên kịch bản mất 1 vạch (`lcc_line_fault`) và mất cả 2 vạch bám xe trước (`lcc_both_lines_lost`): cả 4 engine duy trì ổn định (`lcc_line_fault` `d_rms = 0.008–0.153 m`; Lead-Follow `d_rms = 0.279–0.288 m`, tái bắt làn sạch sau khoảng mù 60 m).
+
+---
+
 ## Hướng dẫn chạy Visual Demo & Kiểm định
 
 ### A. Với Pipeline `HFSM_ Frenet_quintic_ LTV-MPC`
@@ -207,4 +302,35 @@ python eval_hfsm_tcn.py
 python eval_holistic_scorecard.py
 cd "C:\Users\PC\Path_planning\CILQR"
 python eval_holistic_scorecard.py
+```
+
+### C. Với Nhánh chuyên biệt `HWA` & Gói sản xuất `SWC_HWA_Planner v4.0.0 / v4.1.0-opt`
+```powershell
+# 1. Benchmark nội bộ HWA
+cd "C:\Users\PC\Path_planning\HWA"
+python tests/benchmark_hwa_internal.py
+
+# 2. Build độc lập & chạy 35 bài Unit Test C11 của gói SWC v4.0.0
+cd "C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0"
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -RunTests
+
+# 3. Chạy Hardware Benchmark 6 profile & Nội suy Đa ECU (Orin / TDA4VM / TC397)
+powershell -ExecutionPolicy Bypass -File .\benchmark\run_benchmark.ps1
+```
+
+### D. Với Nhánh chuyên biệt `ELK_LKA` (40 Hz `ELKLKANetV2` + `libpp_lka_elk.dll`)
+```powershell
+cd "C:\Users\PC\Path_planning\ELK_LKA"
+python tests/run_internal_lka_elk_benchmark.py
+python tests/run_internal_lka_elk_benchmark.py --all
+```
+
+### E. Với Trình mô phỏng Vòng kín 40 Hz Dual-DLL (`realtime_sim/`)
+```powershell
+cd "C:\Users\PC\Path_planning"
+# 1. Khởi chạy Web UI mô phỏng thời gian thực (http://127.0.0.1:8766/)
+python -m realtime_sim.server
+
+# 2. Ghi bộ log 40 Hz (4 engine x 10 kịch bản) ra realtime_sim/logs/
+$env:PYTHONPATH="."; python -m realtime_sim.record_logs
 ```

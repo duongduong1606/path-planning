@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time HWA &amp; ELK/LKA Visual Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <h1>L2/L2+ Real-Time Lateral Simulation</h1>
+        <p class="subtitle">Separated 40 Hz Pipelines · HWA (Holistic/Nano + CILQR) &amp; ELK/LKA (Dual-Branch Observer)</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="m3-chip"><span>Time:</span><strong id="hdr-t">0.00 s</strong></div>
+      <div class="m3-chip"><span>Velocity:</span><strong id="hdr-v">0.0 km/h</strong></div>
+      <div class="m3-chip"><span>ACC:</span><strong id="hdr-acc">CRUISE</strong></div>
+      <div class="m3-chip"><span>C11 Cycle:</span><strong id="hdr-cycle">0.00 ms</strong></div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="m3-card">
+        <div class="card-head">
+          <h2>Kịch bản &amp; Cấu hình Xe</h2>
+        </div>
+        <div class="field-stack">
+          <select id="scenario-select" class="m3-select"></select>
+          <p id="scenario-desc" class="desc"></p>
+          <div class="variant-group">
+            <label for="profile-select">Vehicle Profile</label>
+            <select id="profile-select" class="m3-select compact">
+              <option value="VP-0">VP-0 · 2,000 kg Sedan</option>
+              <option value="VP-1">VP-1 · 857 kg Compact</option>
+              <option value="VP-2">VP-2 · 1,600 kg Midsize</option>
+              <option value="VP-3">VP-3 · 2,540 kg SUV</option>
+              <option value="VP-4">VP-4 · 2,932 kg Heavy</option>
+              <option value="VP-5">VP-5 · 2,932 kg Wide 2.5m</option>
+            </select>
+          </div>
+          <div id="variant-controls" class="variants"></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-play" class="m3-btn filled">⏸ Pause</button>
+          <button id="btn-step" class="m3-btn tonal">Step +1</button>
+          <button id="btn-reset" class="m3-btn outlined">↺ Reset</button>
+        </div>
+
+        <div class="speed-row">
+          <span class="speed-label">Tốc độ mô phỏng</span>
+          <div class="m3-segmented">
+            <button class="seg-btn speed-btn" data-speed="0.5">0.5x</button>
+            <button class="seg-btn speed-btn active" data-speed="1">1x</button>
+            <button class="seg-btn speed-btn" data-speed="2">2x</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="m3-card">
+        <div class="card-head">
+          <h2>Arbitration &amp; Điều khiển</h2>
+        </div>
+
+        <div class="m3-subcard">
+          <div class="module-head">
+            <div>
+              <div class="module-title">HWA (Highway Assist / LCC)</div>
+              <div class="module-sub">Người dùng bật / tắt trực tiếp</div>
+            </div>
+            <button id="btn-hwa-toggle" class="m3-toggle on">HWA: ON</button>
+          </div>
+          <div class="variant-group" style="margin-top: 10px;">
+            <label for="hwa-engine-select">HWA C11 Core</label>
+            <select id="hwa-engine-select" class="m3-select compact">
+              <option value="hfsm_v28">HFSM v28 (Rule-Based C11)</option>
+              <option value="tcn_v11">TCN v11 + CILQR (C11)</option>
+              <option value="nano_v3">HWA Nano v3 + CILQR (C11)</option>
+              <option value="holistic_v2">HWA Holistic v2 + CILQR (C11)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="m3-subcard">
+          <div class="module-head">
+            <div>
+              <div class="module-title">ELK / LKA (Always Scanning)</div>
+              <div class="module-sub">Chỉ sinh quỹ đạo khi lệch làn; cắt khi |d|&lt;0.10m &amp; |v_lat|&lt;0.15m/s</div>
+            </div>
+            <span id="elk-status-pill" class="m3-badge scan">SCANNING</span>
+          </div>
+          <div class="cutoff-grid">
+            <div class="cutoff-item">
+              <span>|d_center| &lt; 0.10 m</span>
+              <strong id="val-d">0.000 m</strong>
+            </div>
+            <div class="cutoff-item">
+              <span>|v_lat| &lt; 0.15 m/s</span>
+              <strong id="val-vlat">0.000 m/s</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="nudge-row">
+          <button id="btn-nudge-left" class="m3-btn warn">← Đẩy lệch Trái</button>
+          <button id="btn-nudge-right" class="m3-btn warn">Đẩy lệch Phải →</button>
+        </div>
+      </section>
+
+      <section class="m3-card">
+        <div class="card-head">
+          <h2>Trạng thái Edge-Case, Vật lý &amp; MPC</h2>
+        </div>
+        <div id="edge-flags" class="flags-list">
+          <span class="flag-ok">Nominal Tracking</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-cell"><span>HWA+CILQR</span><strong id="val-hwa-ms">0.00 ms</strong></div>
+          <div class="kv-cell"><span>ELK/LKA</span><strong id="val-elk-ms">0.00 ms</strong></div>
+          <div class="kv-cell"><span>OSQP MPC</span><strong id="val-mpc">solved</strong></div>
+          <div class="kv-cell"><span>Steer Act/Cmd</span><strong id="val-steer">0.00°</strong></div>
+          <div class="kv-cell"><span>a_y / Slip β</span><strong id="val-ay">0.00 m/s²</strong></div>
+          <div class="kv-cell"><span>Friction μ</span><strong id="val-mu">1.00</strong></div>
+          <div class="kv-cell"><span>Crosswind</span><strong id="val-wind">0.0 m/s</strong></div>
+          <div class="kv-cell"><span>Lane W</span><strong id="val-width">3.50 m</strong></div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="m3-card canvas-wrap">
+        <div class="canvas-legend">
+          <span class="legend-chip"><i class="swatch raw"></i> Raw Perception</span>
+          <span class="legend-chip"><i class="swatch hwa"></i> HWA Traj</span>
+          <span class="legend-chip"><i class="swatch elk"></i> ELK / LKA Traj</span>
+        </div>
+        <canvas id="road-canvas"></canvas>
+      </div>
+
+      <div class="charts-grid">
+        <div class="m3-card chart-card">
+          <div class="chart-title">d_center (m) · Ngưỡng cắt ±0.10 m</div>
+          <canvas id="chart-d"></canvas>
+        </div>
+        <div class="m3-card chart-card">
+          <div class="chart-title">v_lat (m/s) · Ngưỡng cắt ±0.15 m/s</div>
+          <canvas id="chart-vlat"></canvas>
+        </div>
+        <div class="m3-card chart-card">
+          <div class="chart-title">a_y (m/s²) &amp; Steer (°)</div>
+          <canvas id="chart-dyn"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

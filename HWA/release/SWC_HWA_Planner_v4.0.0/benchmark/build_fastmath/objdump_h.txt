@@ -1,0 +1,230 @@
+﻿
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\pp_planner_hfsm_tcn.o:     file format pe-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         00013d00  0000000000000000  0000000000000000  0000012c  2**6
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, CODE
+  1 .data         00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC, LOAD, DATA
+  2 .bss          00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC
+  3 .xdata        00000318  0000000000000000  0000000000000000  00013e2c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .pdata        00000144  0000000000000000  0000000000000000  00014144  2**2
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA
+  5 .rdata        000005c0  0000000000000000  0000000000000000  00014288  2**5
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .rdata$zzz    00000030  0000000000000000  0000000000000000  00014848  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\hwa_tcn_inference.o:     file format pe-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         00008e40  0000000000000000  0000000000000000  00000d84  2**6
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, CODE
+  1 .data         00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC, LOAD, DATA
+  2 .bss          00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC
+  3 .xdata        000002a0  0000000000000000  0000000000000000  00009bc4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .pdata        000000cc  0000000000000000  0000000000000000  00009e64  2**2
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA
+  5 .rdata        000003e0  0000000000000000  0000000000000000  00009f30  2**5
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  6 .rdata$zzz    00000030  0000000000000000  0000000000000000  0000a310  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .rdata$.refptr.hwa_anom_head_bias 00000010  0000000000000000  0000000000000000  0000a340  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_anom_head_bias 268)
+  8 .rdata$.refptr.hwa_anom_head_weight 00000010  0000000000000000  0000000000000000  0000a350  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_anom_head_weight 270)
+  9 .rdata$.refptr.hwa_lcc_aux_head_bias 00000010  0000000000000000  0000000000000000  0000a360  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_lcc_aux_head_bias 269)
+ 10 .rdata$.refptr.hwa_lcc_aux_head_weight 00000010  0000000000000000  0000000000000000  0000a370  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_lcc_aux_head_weight 267)
+ 11 .rdata$.refptr.hwa_mode_head_bias 00000010  0000000000000000  0000000000000000  0000a380  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_mode_head_bias 266)
+ 12 .rdata$.refptr.hwa_mode_head_weight 00000010  0000000000000000  0000000000000000  0000a390  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_mode_head_weight 265)
+ 13 .rdata$.refptr.hwa_center_head_bias 00000010  0000000000000000  0000000000000000  0000a3a0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_center_head_bias 264)
+ 14 .rdata$.refptr.hwa_center_head_weight 00000010  0000000000000000  0000000000000000  0000a3b0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_center_head_weight 263)
+ 15 .rdata$.refptr.hwa_traj_head_bias 00000010  0000000000000000  0000000000000000  0000a3c0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_traj_head_bias 262)
+ 16 .rdata$.refptr.hwa_traj_head_weight 00000010  0000000000000000  0000000000000000  0000a3d0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_traj_head_weight 261)
+ 17 .rdata$.refptr.hwa_trunk_norm2_weight 00000010  0000000000000000  0000000000000000  0000a3e0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_norm2_weight 260)
+ 18 .rdata$.refptr.hwa_trunk_norm2_bias 00000010  0000000000000000  0000000000000000  0000a3f0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_norm2_bias 259)
+ 19 .rdata$.refptr.hwa_trunk_fc2_bias 00000010  0000000000000000  0000000000000000  0000a400  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_fc2_bias 258)
+ 20 .rdata$.refptr.hwa_trunk_fc2_weight 00000010  0000000000000000  0000000000000000  0000a410  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_fc2_weight 257)
+ 21 .rdata$.refptr.hwa_trunk_norm1_weight 00000010  0000000000000000  0000000000000000  0000a420  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_norm1_weight 256)
+ 22 .rdata$.refptr.hwa_trunk_norm1_bias 00000010  0000000000000000  0000000000000000  0000a430  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_norm1_bias 255)
+ 23 .rdata$.refptr.hwa_trunk_fc1_bias 00000010  0000000000000000  0000000000000000  0000a440  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_fc1_bias 254)
+ 24 .rdata$.refptr.hwa_trunk_fc1_weight 00000010  0000000000000000  0000000000000000  0000a450  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_trunk_fc1_weight 253)
+ 25 .rdata$.refptr.hwa_acc_norm3_norm_bias 00000010  0000000000000000  0000000000000000  0000a460  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm3_norm_bias 285)
+ 26 .rdata$.refptr.hwa_acc_norm3_norm_weight 00000010  0000000000000000  0000000000000000  0000a470  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm3_norm_weight 286)
+ 27 .rdata$.refptr.hwa_acc_conv3_conv_weight 00000010  0000000000000000  0000000000000000  0000a480  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_conv3_conv_weight 284)
+ 28 .rdata$.refptr.hwa_acc_conv3_conv_bias 00000010  0000000000000000  0000000000000000  0000a490  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_conv3_conv_bias 283)
+ 29 .rdata$.refptr.hwa_acc_norm2_norm_bias 00000010  0000000000000000  0000000000000000  0000a4a0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm2_norm_bias 281)
+ 30 .rdata$.refptr.hwa_acc_norm2_norm_weight 00000010  0000000000000000  0000000000000000  0000a4b0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm2_norm_weight 282)
+ 31 .rdata$.refptr.hwa_acc_conv2_conv_weight 00000010  0000000000000000  0000000000000000  0000a4c0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_conv2_conv_weight 280)
+ 32 .rdata$.refptr.hwa_acc_conv2_conv_bias 00000010  0000000000000000  0000000000000000  0000a4d0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_conv2_conv_bias 279)
+ 33 .rdata$.refptr.hwa_acc_norm1_norm_bias 00000010  0000000000000000  0000000000000000  0000a4e0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm1_norm_bias 277)
+ 34 .rdata$.refptr.hwa_acc_norm1_norm_weight 00000010  0000000000000000  0000000000000000  0000a4f0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm1_norm_weight 278)
+ 35 .rdata$.refptr.hwa_acc_conv1_conv_weight 00000010  0000000000000000  0000000000000000  0000a500  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_conv1_conv_weight 276)
+ 36 .rdata$.refptr.hwa_acc_conv1_conv_bias 00000010  0000000000000000  0000000000000000  0000a510  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_conv1_conv_bias 275)
+ 37 .rdata$.refptr.hwa_acc_norm0_norm_bias 00000010  0000000000000000  0000000000000000  0000a520  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm0_norm_bias 273)
+ 38 .rdata$.refptr.hwa_acc_norm0_norm_weight 00000010  0000000000000000  0000000000000000  0000a530  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_norm0_norm_weight 274)
+ 39 .rdata$.refptr.hwa_acc_stem_conv_bias 00000010  0000000000000000  0000000000000000  0000a540  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_stem_conv_bias 272)
+ 40 .rdata$.refptr.hwa_acc_stem_conv_weight 00000010  0000000000000000  0000000000000000  0000a550  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_acc_stem_conv_weight 271)
+ 41 .rdata$.refptr.hwa_obs_stem_norm_norm_bias 00000010  0000000000000000  0000000000000000  0000a560  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obs_stem_norm_norm_bias 251)
+ 42 .rdata$.refptr.hwa_obs_stem_norm_norm_weight 00000010  0000000000000000  0000000000000000  0000a570  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obs_stem_norm_norm_weight 252)
+ 43 .rdata$.refptr.hwa_obs_stem_conv_conv_bias 00000010  0000000000000000  0000000000000000  0000a580  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obs_stem_conv_conv_bias 250)
+ 44 .rdata$.refptr.hwa_clip_high 00000010  0000000000000000  0000000000000000  0000a590  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_clip_high 246)
+ 45 .rdata$.refptr.hwa_clip_low 00000010  0000000000000000  0000000000000000  0000a5a0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_clip_low 248)
+ 46 .rdata$.refptr.hwa_std 00000010  0000000000000000  0000000000000000  0000a5b0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_std 247)
+ 47 .rdata$.refptr.hwa_mean 00000010  0000000000000000  0000000000000000  0000a5c0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_mean 249)
+ 48 .rdata$.refptr.hwa_obs_stem_conv_conv_weight 00000010  0000000000000000  0000000000000000  0000a5d0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obs_stem_conv_conv_weight 245)
+ 49 .rdata$.refptr.hwa_tcn_1_conv2_conv_bias 00000010  0000000000000000  0000000000000000  0000a5e0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_conv2_conv_bias 242)
+ 50 .rdata$.refptr.hwa_tcn_1_norm2_norm_weight 00000010  0000000000000000  0000000000000000  0000a5f0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_norm2_norm_weight 243)
+ 51 .rdata$.refptr.hwa_tcn_1_norm2_norm_bias 00000010  0000000000000000  0000000000000000  0000a600  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_norm2_norm_bias 244)
+ 52 .rdata$.refptr.hwa_tcn_1_conv2_conv_weight 00000010  0000000000000000  0000000000000000  0000a610  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_conv2_conv_weight 241)
+ 53 .rdata$.refptr.hwa_tcn_1_norm1_norm_bias 00000010  0000000000000000  0000000000000000  0000a620  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_norm1_norm_bias 239)
+ 54 .rdata$.refptr.hwa_tcn_1_norm1_norm_weight 00000010  0000000000000000  0000000000000000  0000a630  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_norm1_norm_weight 240)
+ 55 .rdata$.refptr.hwa_tcn_1_conv1_conv_weight 00000010  0000000000000000  0000000000000000  0000a640  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_conv1_conv_weight 238)
+ 56 .rdata$.refptr.hwa_tcn_1_conv1_conv_bias 00000010  0000000000000000  0000000000000000  0000a650  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_1_conv1_conv_bias 237)
+ 57 .rdata$.refptr.hwa_tcn_2_conv2_conv_bias 00000010  0000000000000000  0000000000000000  0000a660  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_conv2_conv_bias 234)
+ 58 .rdata$.refptr.hwa_tcn_2_norm2_norm_weight 00000010  0000000000000000  0000000000000000  0000a670  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_norm2_norm_weight 235)
+ 59 .rdata$.refptr.hwa_tcn_2_norm2_norm_bias 00000010  0000000000000000  0000000000000000  0000a680  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_norm2_norm_bias 236)
+ 60 .rdata$.refptr.hwa_tcn_2_conv2_conv_weight 00000010  0000000000000000  0000000000000000  0000a690  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_conv2_conv_weight 233)
+ 61 .rdata$.refptr.hwa_tcn_2_norm1_norm_bias 00000010  0000000000000000  0000000000000000  0000a6a0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_norm1_norm_bias 231)
+ 62 .rdata$.refptr.hwa_tcn_2_norm1_norm_weight 00000010  0000000000000000  0000000000000000  0000a6b0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_norm1_norm_weight 232)
+ 63 .rdata$.refptr.hwa_tcn_2_conv1_conv_weight 00000010  0000000000000000  0000000000000000  0000a6c0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_conv1_conv_weight 230)
+ 64 .rdata$.refptr.hwa_tcn_2_conv1_conv_bias 00000010  0000000000000000  0000000000000000  0000a6d0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_2_conv1_conv_bias 229)
+ 65 .rdata$.refptr.hwa_tcn_3_norm2_norm_weight 00000010  0000000000000000  0000000000000000  0000a6e0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_norm2_norm_weight 228)
+ 66 .rdata$.refptr.hwa_tcn_3_norm2_norm_bias 00000010  0000000000000000  0000000000000000  0000a6f0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_norm2_norm_bias 227)
+ 67 .rdata$.refptr.hwa_tcn_3_conv2_conv_weight 00000010  0000000000000000  0000000000000000  0000a700  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_conv2_conv_weight 226)
+ 68 .rdata$.refptr.hwa_tcn_3_conv2_conv_bias 00000010  0000000000000000  0000000000000000  0000a710  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_conv2_conv_bias 225)
+ 69 .rdata$.refptr.hwa_tcn_3_norm1_norm_bias 00000010  0000000000000000  0000000000000000  0000a720  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_norm1_norm_bias 223)
+ 70 .rdata$.refptr.hwa_tcn_3_norm1_norm_weight 00000010  0000000000000000  0000000000000000  0000a730  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_norm1_norm_weight 224)
+ 71 .rdata$.refptr.hwa_tcn_3_conv1_conv_weight 00000010  0000000000000000  0000000000000000  0000a740  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_conv1_conv_weight 222)
+ 72 .rdata$.refptr.hwa_tcn_3_conv1_conv_bias 00000010  0000000000000000  0000000000000000  0000a750  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_3_conv1_conv_bias 221)
+ 73 .rdata$.refptr.hwa_tcn_0_conv2_conv_bias 00000010  0000000000000000  0000000000000000  0000a760  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_conv2_conv_bias 218)
+ 74 .rdata$.refptr.hwa_tcn_0_norm2_norm_weight 00000010  0000000000000000  0000000000000000  0000a770  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_norm2_norm_weight 219)
+ 75 .rdata$.refptr.hwa_tcn_0_norm2_norm_bias 00000010  0000000000000000  0000000000000000  0000a780  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_norm2_norm_bias 220)
+ 76 .rdata$.refptr.hwa_tcn_0_conv2_conv_weight 00000010  0000000000000000  0000000000000000  0000a790  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_conv2_conv_weight 217)
+ 77 .rdata$.refptr.hwa_tcn_0_norm1_norm_bias 00000010  0000000000000000  0000000000000000  0000a7a0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_norm1_norm_bias 215)
+ 78 .rdata$.refptr.hwa_tcn_0_norm1_norm_weight 00000010  0000000000000000  0000000000000000  0000a7b0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_norm1_norm_weight 216)
+ 79 .rdata$.refptr.hwa_tcn_0_conv1_conv_weight 00000010  0000000000000000  0000000000000000  0000a7c0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_conv1_conv_weight 214)
+ 80 .rdata$.refptr.hwa_tcn_0_conv1_conv_bias 00000010  0000000000000000  0000000000000000  0000a7d0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_tcn_0_conv1_conv_bias 213)
+ 81 .rdata$.refptr.hwa_obj_fc2_bias 00000010  0000000000000000  0000000000000000  0000a7e0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obj_fc2_bias 212)
+ 82 .rdata$.refptr.hwa_obj_fc2_weight 00000010  0000000000000000  0000000000000000  0000a7f0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obj_fc2_weight 211)
+ 83 .rdata$.refptr.hwa_obj_fc1_bias 00000010  0000000000000000  0000000000000000  0000a800  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obj_fc1_bias 210)
+ 84 .rdata$.refptr.hwa_obj_fc1_weight 00000010  0000000000000000  0000000000000000  0000a810  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obj_fc1_weight 209)
+ 85 .rdata$.refptr.hwa_obj_scale 00000010  0000000000000000  0000000000000000  0000a820  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA, LINK_ONCE_DISCARD (COMDAT .refptr.hwa_obj_scale 208)
+
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\hwa_tcn_weights.o:     file format pe-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC, LOAD, READONLY, CODE
+  1 .data         00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC, LOAD, DATA
+  2 .bss          00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC
+  3 .rdata        000946a0  0000000000000000  0000000000000000  000000dc  2**5
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .rdata$zzz    00000030  0000000000000000  0000000000000000  0009477c  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\neural_cilqr_opt.o:     file format pe-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .text         00006ce0  0000000000000000  0000000000000000  0000012c  2**5
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, CODE
+  1 .data         00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC, LOAD, DATA
+  2 .bss          00000000  0000000000000000  0000000000000000  00000000  2**4
+                  ALLOC
+  3 .xdata        000000d8  0000000000000000  0000000000000000  00006e0c  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  4 .pdata        0000003c  0000000000000000  0000000000000000  00006ee4  2**2
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA
+  5 .rdata        00000400  0000000000000000  0000000000000000  00006f20  2**5
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, DATA
+  6 .rdata$zzz    00000030  0000000000000000  0000000000000000  00007320  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA

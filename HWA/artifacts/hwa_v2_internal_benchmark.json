@@ -1,0 +1,397 @@
+{
+  "targeted_sil": {
+    "HFSM v28": {
+      "total": 125,
+      "in_scope_passed": 123,
+      "in_scope_failed": 2,
+      "oos_failed": 19,
+      "swr_counts": {
+        "PP-SWR-051": 2
+      },
+      "failed_cases": [
+        {
+          "case": "S14-e-VP-5-845fd11edffe",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-006"
+          ]
+        },
+        {
+          "case": "S14-a-VP-0-cabfa230312d",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": []
+        }
+      ]
+    },
+    "TCN v11 + CILQR": {
+      "total": 125,
+      "in_scope_passed": 123,
+      "in_scope_failed": 2,
+      "oos_failed": 18,
+      "swr_counts": {
+        "PP-SWR-051": 2
+      },
+      "failed_cases": [
+        {
+          "case": "S14-e-VP-5-845fd11edffe",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-006"
+          ]
+        },
+        {
+          "case": "S14-a-VP-0-cabfa230312d",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": []
+        }
+      ]
+    },
+    "HWA Holistic v2 + CILQR": {
+      "total": 125,
+      "in_scope_passed": 119,
+      "in_scope_failed": 6,
+      "oos_failed": 22,
+      "swr_counts": {
+        "PP-SWR-051": 6
+      },
+      "failed_cases": [
+        {
+          "case": "S1-a-VP-0-4d6e782cc07c",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-062"
+          ]
+        },
+        {
+          "case": "S14-a-VP-5-6ae74ec8f401",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": []
+        },
+        {
+          "case": "S14-e-VP-5-845fd11edffe",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-006"
+          ]
+        },
+        {
+          "case": "S14-a-VP-0-735dc5da09ea",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-062"
+          ]
+        },
+        {
+          "case": "S14-a-VP-0-bcacc2f4af60",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-062"
+          ]
+        },
+        {
+          "case": "S14-a-VP-0-cabfa230312d",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-006"
+          ]
+        }
+      ]
+    }
+  },
+  "scorecard": {
+    "meta": {
+      "HFSM v28": {
+        "state_size_bytes": 4144,
+        "version": "pp_planner 0.12.68 commit yaw-observer-comp-completion calibration baseline-v9"
+      },
+      "TCN v11 + CILQR": {
+        "state_size_bytes": 18536,
+        "version": "pp_planner 0.12.67 commit hfsm-tcn-v4-pure calibration baseline-v9"
+      },
+      "HWA Holistic v2 + CILQR": {
+        "state_size_bytes": 22432,
+        "version": "pp_planner 0.13.0 commit hwa-holistic-tcn-v2-cilqr calibration hwa-v2-full"
+      }
+    },
+    "pillar1_comma2k19": {
+      "HFSM v28": {
+        "n": 964,
+        "valid_pct": 94.92,
+        "fde": 1.5145,
+        "p90": 4.8122,
+        "ay_smooth": 3.0846,
+        "lat_mean_us": 23.2,
+        "lat_p50_us": 23.3,
+        "lat_p95_us": 24.8,
+        "lat_p99_us": 39.1,
+        "ade5": 1.7639,
+        "per_h": [
+          2.0046,
+          1.907,
+          1.7705,
+          1.6229,
+          1.5145
+        ]
+      },
+      "TCN v11 + CILQR": {
+        "n": 964,
+        "valid_pct": 94.92,
+        "fde": 1.3266,
+        "p90": 4.2394,
+        "ay_smooth": 2.9767,
+        "lat_mean_us": 370.9,
+        "lat_p50_us": 362.2,
+        "lat_p95_us": 427.6,
+        "lat_p99_us": 550.6,
+        "ade5": 1.6446,
+        "per_h": [
+          1.9239,
+          1.8193,
+          1.6693,
+          1.4837,
+          1.3266
+        ]
+      },
+      "HWA Holistic v2 + CILQR": {
+        "n": 964,
+        "valid_pct": 94.92,
+        "fde": 1.5001,
+        "p90": 4.2095,
+        "ay_smooth": 2.7972,
+        "lat_mean_us": 463.7,
+        "lat_p50_us": 458.2,
+        "lat_p95_us": 547.4,
+        "lat_p99_us": 661.9,
+        "ade5": 1.6571,
+        "per_h": [
+          1.7845,
+          1.7493,
+          1.6768,
+          1.575,
+          1.5001
+        ]
+      }
+    },
+    "pillar2_nuplan": {
+      "las_vegas": {
+        "HFSM v28": {
+          "n": 842,
+          "valid_pct": 100.0,
+          "fde": 0.3681,
+          "p90": 1.2788,
+          "ay_smooth": 0.3896,
+          "lat_mean_us": 23.3,
+          "lat_p50_us": 23.2,
+          "lat_p95_us": 25.1,
+          "lat_p99_us": 36.1
+        },
+        "TCN v11 + CILQR": {
+          "n": 842,
+          "valid_pct": 100.0,
+          "fde": 0.3235,
+          "p90": 1.1086,
+          "ay_smooth": 0.4398,
+          "lat_mean_us": 378.2,
+          "lat_p50_us": 361.2,
+          "lat_p95_us": 500.9,
+          "lat_p99_us": 552.8
+        },
+        "HWA Holistic v2 + CILQR": {
+          "n": 842,
+          "valid_pct": 100.0,
+          "fde": 0.3746,
+          "p90": 1.0454,
+          "ay_smooth": 0.4579,
+          "lat_mean_us": 464.0,
+          "lat_p50_us": 441.8,
+          "lat_p95_us": 600.5,
+          "lat_p99_us": 662.9
+        }
+      },
+      "sg-one-north": {
+        "HFSM v28": {
+          "n": 787,
+          "valid_pct": 100.0,
+          "fde": 0.5037,
+          "p90": 1.1178,
+          "ay_smooth": 0.3931,
+          "lat_mean_us": 22.8,
+          "lat_p50_us": 23.1,
+          "lat_p95_us": 24.0,
+          "lat_p99_us": 29.9
+        },
+        "TCN v11 + CILQR": {
+          "n": 787,
+          "valid_pct": 100.0,
+          "fde": 0.4104,
+          "p90": 1.1604,
+          "ay_smooth": 0.535,
+          "lat_mean_us": 381.6,
+          "lat_p50_us": 361.9,
+          "lat_p95_us": 468.7,
+          "lat_p99_us": 544.0
+        },
+        "HWA Holistic v2 + CILQR": {
+          "n": 787,
+          "valid_pct": 100.0,
+          "fde": 0.4937,
+          "p90": 1.0267,
+          "ay_smooth": 0.559,
+          "lat_mean_us": 466.7,
+          "lat_p50_us": 443.0,
+          "lat_p95_us": 579.8,
+          "lat_p99_us": 673.3
+        }
+      },
+      "us-ma-boston": {
+        "HFSM v28": {
+          "n": 828,
+          "valid_pct": 100.0,
+          "fde": 0.6629,
+          "p90": 1.668,
+          "ay_smooth": 0.6248,
+          "lat_mean_us": 23.5,
+          "lat_p50_us": 23.2,
+          "lat_p95_us": 25.7,
+          "lat_p99_us": 40.1
+        },
+        "TCN v11 + CILQR": {
+          "n": 828,
+          "valid_pct": 100.0,
+          "fde": 0.6349,
+          "p90": 1.7352,
+          "ay_smooth": 0.733,
+          "lat_mean_us": 393.5,
+          "lat_p50_us": 361.7,
+          "lat_p95_us": 511.9,
+          "lat_p99_us": 558.0
+        },
+        "HWA Holistic v2 + CILQR": {
+          "n": 828,
+          "valid_pct": 100.0,
+          "fde": 0.6695,
+          "p90": 1.6918,
+          "ay_smooth": 0.7427,
+          "lat_mean_us": 465.0,
+          "lat_p50_us": 439.7,
+          "lat_p95_us": 589.1,
+          "lat_p99_us": 678.6
+        }
+      },
+      "us-pa-pittsburgh-hazelwood": {
+        "HFSM v28": {
+          "n": 486,
+          "valid_pct": 100.0,
+          "fde": 0.5229,
+          "p90": 1.2149,
+          "ay_smooth": 0.3895,
+          "lat_mean_us": 23.7,
+          "lat_p50_us": 23.2,
+          "lat_p95_us": 27.3,
+          "lat_p99_us": 40.3
+        },
+        "TCN v11 + CILQR": {
+          "n": 486,
+          "valid_pct": 100.0,
+          "fde": 0.4952,
+          "p90": 1.2595,
+          "ay_smooth": 0.7049,
+          "lat_mean_us": 390.0,
+          "lat_p50_us": 362.8,
+          "lat_p95_us": 552.9,
+          "lat_p99_us": 581.0
+        },
+        "HWA Holistic v2 + CILQR": {
+          "n": 486,
+          "valid_pct": 100.0,
+          "fde": 0.5965,
+          "p90": 1.224,
+          "ay_smooth": 0.7469,
+          "lat_mean_us": 475.5,
+          "lat_p50_us": 443.8,
+          "lat_p95_us": 643.1,
+          "lat_p99_us": 735.2
+        }
+      }
+    },
+    "pillar3_lane_faults": {
+      "HFSM v28": {
+        "n": 110,
+        "noisy_valid_pct": 93.64,
+        "clean_fde": 1.3902,
+        "noisy_fde": 1.8278,
+        "drift": 1.0357,
+        "max_step_jump_m": 0.0811
+      },
+      "TCN v11 + CILQR": {
+        "n": 110,
+        "noisy_valid_pct": 93.64,
+        "clean_fde": 1.2404,
+        "noisy_fde": 1.5811,
+        "drift": 0.8155,
+        "max_step_jump_m": 0.0901
+      },
+      "HWA Holistic v2 + CILQR": {
+        "n": 110,
+        "noisy_valid_pct": 93.64,
+        "clean_fde": 1.3968,
+        "noisy_fde": 1.7383,
+        "drift": 0.9258,
+        "max_step_jump_m": 0.0932
+      }
+    },
+    "pillar4_obj_noise": {
+      "HFSM v28": {
+        "n": 501,
+        "clean_obj_fde": 0.5971,
+        "noisy_obj_fde": 0.6224,
+        "obj_noise_drift": 0.0653,
+        "noisy_ade5": 0.4215
+      },
+      "TCN v11 + CILQR": {
+        "n": 501,
+        "clean_obj_fde": 0.5378,
+        "noisy_obj_fde": 0.5263,
+        "obj_noise_drift": 0.0369,
+        "noisy_ade5": 0.4532
+      },
+      "HWA Holistic v2 + CILQR": {
+        "n": 501,
+        "clean_obj_fde": 0.5632,
+        "noisy_obj_fde": 0.553,
+        "obj_noise_drift": 0.0336,
+        "noisy_ade5": 0.4669
+      }
+    }
+  }
+}

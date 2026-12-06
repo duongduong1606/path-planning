@@ -1,0 +1,225 @@
+{
+  "targeted_sil": {
+    "HWA Nano v3 (Distill) + CILQR": {
+      "total": 125,
+      "in_scope_passed": 122,
+      "in_scope_failed": 3,
+      "oos_failed": 18,
+      "swr_counts": {
+        "PP-SWR-051": 3
+      },
+      "failed_cases": [
+        {
+          "case": "S14-e-VP-5-845fd11edffe",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": [
+            "PP-SWR-006"
+          ]
+        },
+        {
+          "case": "S14-a-VP-0-cabfa230312d",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": []
+        },
+        {
+          "case": "F08-c-S1c-VP-5-06d7bb8fda8b",
+          "seed": 1,
+          "failed": [
+            "PP-SWR-051"
+          ],
+          "oos": []
+        }
+      ]
+    }
+  },
+  "scorecard": {
+    "meta": {
+      "TCN v11 + CILQR": {
+        "state_size_bytes": 19320,
+        "version": "pp_planner 0.12.70 commit hfsm-tcn-v4-lead-follow-curv-guard calibration baseline-v9"
+      },
+      "HWA Nano v3 (Distill) + CILQR": {
+        "state_size_bytes": 23208,
+        "version": "pp_planner 0.13.2 commit hwa-holistic-tcn-cilqr-lead-follow-curv-guard calibration hwa-v3"
+      }
+    },
+    "pillar1_comma2k19": {
+      "TCN v11 + CILQR": {
+        "n": 964,
+        "valid_pct": 94.81,
+        "fde": 1.2009,
+        "p90": 3.0185,
+        "ay_smooth": 3.5097,
+        "lat_mean_us": 393.9,
+        "lat_p50_us": 388.0,
+        "lat_p95_us": 444.7,
+        "lat_p99_us": 524.0,
+        "ade5": 1.1821,
+        "per_h": [
+          1.2554,
+          1.2028,
+          1.1502,
+          1.101,
+          1.2009
+        ]
+      },
+      "HWA Nano v3 (Distill) + CILQR": {
+        "n": 964,
+        "valid_pct": 94.81,
+        "fde": 1.2765,
+        "p90": 3.2428,
+        "ay_smooth": 3.5494,
+        "lat_mean_us": 214.3,
+        "lat_p50_us": 207.4,
+        "lat_p95_us": 250.6,
+        "lat_p99_us": 337.7,
+        "ade5": 1.1557,
+        "per_h": [
+          1.1579,
+          1.1295,
+          1.105,
+          1.1098,
+          1.2765
+        ]
+      }
+    },
+    "pillar2_nuplan": {
+      "las_vegas": {
+        "TCN v11 + CILQR": {
+          "n": 842,
+          "valid_pct": 100.0,
+          "fde": 0.5779,
+          "p90": 1.7445,
+          "ay_smooth": 0.7782,
+          "lat_mean_us": 397.2,
+          "lat_p50_us": 385.8,
+          "lat_p95_us": 520.7,
+          "lat_p99_us": 577.4
+        },
+        "HWA Nano v3 (Distill) + CILQR": {
+          "n": 842,
+          "valid_pct": 100.0,
+          "fde": 0.6213,
+          "p90": 1.8385,
+          "ay_smooth": 0.8334,
+          "lat_mean_us": 216.1,
+          "lat_p50_us": 203.8,
+          "lat_p95_us": 317.5,
+          "lat_p99_us": 364.0
+        }
+      },
+      "sg-one-north": {
+        "TCN v11 + CILQR": {
+          "n": 787,
+          "valid_pct": 100.0,
+          "fde": 0.6638,
+          "p90": 1.7552,
+          "ay_smooth": 0.7814,
+          "lat_mean_us": 407.4,
+          "lat_p50_us": 389.2,
+          "lat_p95_us": 506.1,
+          "lat_p99_us": 569.8
+        },
+        "HWA Nano v3 (Distill) + CILQR": {
+          "n": 787,
+          "valid_pct": 100.0,
+          "fde": 0.6915,
+          "p90": 1.7331,
+          "ay_smooth": 0.7834,
+          "lat_mean_us": 222.1,
+          "lat_p50_us": 206.3,
+          "lat_p95_us": 311.8,
+          "lat_p99_us": 357.4
+        }
+      },
+      "us-ma-boston": {
+        "TCN v11 + CILQR": {
+          "n": 828,
+          "valid_pct": 100.0,
+          "fde": 0.8679,
+          "p90": 2.2674,
+          "ay_smooth": 0.9926,
+          "lat_mean_us": 411.7,
+          "lat_p50_us": 389.0,
+          "lat_p95_us": 542.6,
+          "lat_p99_us": 575.6
+        },
+        "HWA Nano v3 (Distill) + CILQR": {
+          "n": 828,
+          "valid_pct": 100.0,
+          "fde": 0.8578,
+          "p90": 2.1845,
+          "ay_smooth": 1.0037,
+          "lat_mean_us": 228.7,
+          "lat_p50_us": 205.4,
+          "lat_p95_us": 343.5,
+          "lat_p99_us": 389.0
+        }
+      },
+      "us-pa-pittsburgh-hazelwood": {
+        "TCN v11 + CILQR": {
+          "n": 486,
+          "valid_pct": 100.0,
+          "fde": 0.6898,
+          "p90": 1.5215,
+          "ay_smooth": 0.83,
+          "lat_mean_us": 417.2,
+          "lat_p50_us": 388.6,
+          "lat_p95_us": 550.8,
+          "lat_p99_us": 579.8
+        },
+        "HWA Nano v3 (Distill) + CILQR": {
+          "n": 486,
+          "valid_pct": 100.0,
+          "fde": 0.6919,
+          "p90": 1.569,
+          "ay_smooth": 0.8399,
+          "lat_mean_us": 227.6,
+          "lat_p50_us": 203.1,
+          "lat_p95_us": 347.1,
+          "lat_p99_us": 378.1
+        }
+      }
+    },
+    "pillar3_lane_faults": {
+      "TCN v11 + CILQR": {
+        "n": 110,
+        "noisy_valid_pct": 92.73,
+        "clean_fde": 0.9723,
+        "noisy_fde": 1.5713,
+        "drift": 1.192,
+        "max_step_jump_m": 0.089
+      },
+      "HWA Nano v3 (Distill) + CILQR": {
+        "n": 110,
+        "noisy_valid_pct": 92.73,
+        "clean_fde": 1.0576,
+        "noisy_fde": 1.6867,
+        "drift": 1.3099,
+        "max_step_jump_m": 0.0898
+      }
+    },
+    "pillar4_obj_noise": {
+      "TCN v11 + CILQR": {
+        "n": 501,
+        "clean_obj_fde": 0.6113,
+        "noisy_obj_fde": 0.6048,
+        "obj_noise_drift": 0.0362,
+        "noisy_ade5": 0.4895
+      },
+      "HWA Nano v3 (Distill) + CILQR": {
+        "n": 501,
+        "clean_obj_fde": 0.6286,
+        "noisy_obj_fde": 0.6257,
+        "obj_noise_drift": 0.0331,
+        "noisy_ade5": 0.4993
+      }
+    }
+  }
+}

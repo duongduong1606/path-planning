@@ -1,0 +1,17 @@
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:212:13:causal_conv1d_s1_strided.constprop	240	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:212:13:causal_conv1d_s1_strided.constprop	240	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:77:13:vec_layernorm.constprop	208	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:77:13:vec_layernorm.constprop	176	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:315:13:encode_zone_temporal_ptrs	784	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:43:13:channel_layernorm_strided.constprop	256	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:43:13:channel_layernorm_strided.constprop	256	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:255:13:gated_tcn_block_inplace.constprop	640	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:255:13:gated_tcn_block_inplace.constprop	592	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:255:13:gated_tcn_block_inplace.constprop	640	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:255:13:gated_tcn_block_inplace.constprop	640	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:379:13:hwa_tcn_predict_core.constprop	19952	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:379:13:hwa_tcn_predict_core	19952	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:368:6:hwa_tcn_reset	8	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:531:6:hwa_tcn_predict_raw	80	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:543:6:hwa_tcn_unpack_output	80	static
+C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\src\hwa_tcn_inference.c:574:6:hwa_tcn_step	240	static

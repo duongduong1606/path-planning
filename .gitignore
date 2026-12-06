@@ -10,6 +10,8 @@
 /Path-planning-for-the-L2-lateral-feature/
 /tmp/
 /*.pdf
+*.ppt
+*.pptx
 
 # --- Datasets and model weights (exceed GitHub limits) ----------------------
 # comma2k19 clips, lane caches, HDF5 windows, teacher caches (~22 GB).

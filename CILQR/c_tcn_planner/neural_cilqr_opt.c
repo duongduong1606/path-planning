@@ -450,7 +450,10 @@ static double stage_cost_and_derivs(const cilqr_prob_t *p,
     if (has_u) {
         const double v = p->v_pts[k];
         const double ay_rate_scale = (v * v) * p->inv_L;
-        const double R_frenet = p->w_jerk * ay_rate_scale * ay_rate_scale;
+        /* Smooth nominal jerk weight (matches QP comfort on straight/gentle roads),
+           relaxed on over-limit S-bends so curvature reversals stay agile */
+        const double w_j_eff = p->w_jerk * (1.0 - 0.82 * p->overlimit_blend);
+        const double R_frenet = w_j_eff * ay_rate_scale * ay_rate_scale;
         const double du_ff = u - p->u_ff[k];
         cost += 0.5 * R_frenet * du_ff * du_ff + 0.5 * p->w_u * u * u;
         if (lu != NULL) {
@@ -695,9 +698,9 @@ static void update_al_multipliers(const cilqr_prob_t *p,
             const double g_obs = 1.0
                 - (ds_cap * ds_cap) / (p->obs_a[oi] * p->obs_a[oi])
                 - (dd_o * dd_o) / (p->obs_b[oi] * p->obs_b[oi]);
-            al->lam_obs[k][oi] = cilqr_clampd(al->lam_obs[k][oi] + al->rho_obs[k][oi] * g_obs, 0.0, lam_max);
+            al->lam_obs[k][oi] = cilqr_clampd(al->lam_obs[k][oi] + al->rho_obs[k][oi] * g_obs, 0.0, 400.0);
             if (g_obs > 1e-3) {
-                al->rho_obs[k][oi] = cilqr_fmind(al->rho_obs[k][oi] * rho_grow, rho_max);
+                al->rho_obs[k][oi] = cilqr_fmind(al->rho_obs[k][oi] * 2.0, 320.0);
             }
         }
     }
@@ -768,17 +771,18 @@ void neural_cilqr_solve(const neural_cilqr_input_t *in,
 
     const double sig_ratio = sigma_y / 0.85;
     const double disp_ratio = cilqr_clampd(fabs((double)in->d0) / half_free, 0.0, 1.5);
-    const double urgency_gain = 1.0 + 0.85 * disp_ratio * disp_ratio;
-    prob.w_nn_base = 2.0 * cilqr_fmaxd(4.0, 8.0 / (1.0 + sig_ratio * sig_ratio)) * urgency_gain;
-    out->nn_weight_used = (float)(0.5 * prob.w_nn_base);
+    const double urgency_gain = 1.0 + 1.40 * disp_ratio * disp_ratio;
+    prob.w_nn_base = cilqr_fmaxd(1.4, 4.0 / (1.0 + sig_ratio * sig_ratio)) * urgency_gain;
+    out->nn_weight_used = (float)prob.w_nn_base;
 
-    /* Comfort & smoothness weights (PP-SWR-002 / PP-SWR-004): critically damped d_dot + Frenet jerk */
-    prob.w_c = 0.25;
-    prob.w_psi = 1.20; /* multiplied by v^2 -> critically damped Frenet d_dot^2 across all speeds */
-    prob.w_ay_frenet = 0.75;
-    prob.w_lag = 0.25;
-    prob.w_u = 0.08;
-    prob.w_jerk = 0.008;
+    /* Critically-damped spectral-factorization LQR weights (zeta >= 0.85, zero overshoot):
+       |p(jw)|^2 = w^6 + 3*w0^2*w^4 + 3*w0^4*w^2 + w0^6 with w0 ~ 1.25 rad/s */
+    prob.w_c = 0.42;
+    prob.w_psi = 3.20;
+    prob.w_ay_frenet = 3.60;
+    prob.w_lag = 0.35;
+    prob.w_u = 0.10;
+    prob.w_jerk = 0.75;
 
     /* 3. Road geometry, horizon over-limit S-bend indicator, clothoid u_ff, & TCN 5-waypoint reference */
     double max_abs_ay_road = 0.0;
@@ -920,7 +924,7 @@ void neural_cilqr_solve(const neural_cilqr_input_t *in,
         const double half_w = 0.5 * cilqr_fmaxd((double)o->width, 0.5);
         const double l_flat = half_l + cilqr_fmaxd(6.0, 1.2 * closing_v + 4.0);
         const double a_cap = cilqr_fmaxd(10.0, 1.2 * closing_v + 6.0);
-        const double b_semi = half_w + 0.5 * veh_w + 1.25;
+        const double b_semi = half_w + 0.5 * veh_w + 0.90;
 
         const int idx = prob.num_obs++;
         prob.obs_s0[idx] = (double)o->x;
@@ -976,7 +980,7 @@ void neural_cilqr_solve(const neural_cilqr_input_t *in,
         al.rho_box[k][4] = 120.0;       /* del_hi */
         al.rho_box[k][5] = 120.0;       /* del_lo */
         for (int oi = 0; oi < prob.num_obs; ++oi) {
-            al.rho_obs[k][oi] = 180.0;
+            al.rho_obs[k][oi] = 55.0;
         }
     }
     for (int k = 0; k < CILQR_N; ++k) {

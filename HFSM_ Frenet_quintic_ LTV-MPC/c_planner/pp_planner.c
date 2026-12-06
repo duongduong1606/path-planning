@@ -27,6 +27,8 @@
 #define LATE_ELK_DLC_M (-0.30F)
 #define PI_F (3.14159265358979323846F)
 
+#include "pp_lead_follow.h"
+
 typedef struct {
     bool valid;
     float c[4];
@@ -120,6 +122,10 @@ typedef struct {
     uint64_t yaw_bias_since_us;
     int yaw_bias_sign;
     bool yaw_bias_confirmed;
+    bool have_c2_kin;
+    float c2_kin_lpf;
+    float c2_kin_prev_theta;
+    uint64_t c2_kin_prev_us;
     input_monitor_t lane_monitor;
     input_monitor_t object_monitor;
     input_monitor_t imu_monitor;
@@ -141,6 +147,21 @@ typedef struct {
     uint64_t vy_latest_stamp_us;
     pp_received_function_requests_t requests_cache;
     pp_received_longitudinal_plan_t longitudinal_cache;
+    bool follow_active;
+    bool follow_exhausted;
+    bool have_orig_lane;
+    uint64_t orig_lane_frame_us;
+    lane_reference_t orig_lane;
+    uint64_t follow_step_us;
+    float no_marking_dist_m;
+    float follow_dist_m;
+    uint32_t follow_target_id;
+    unsigned follow_hist_count;
+    pp_follow_pt_t follow_hist[FOLLOW_HIST_MAX];
+    bool both_lines_lost_now;
+    bool have_follow_filt;
+    float follow_blend_s;
+    lane_reference_t follow_filt_lane;
 } planner_state_t;
 
 static float clampf(float x, float lo, float hi)
@@ -595,7 +616,52 @@ static lane_reference_t lane_reference(planner_state_t *state, const pp_planner_
                 const bool quarantine_expired = state->have_lane
                     && in->t0_us >= state->last_lane_good_us
                     && in->t0_us - state->last_lane_good_us >= T_INTEGRITY_HOLD_US;
-                if (shape_jump && !quarantine_expired) {
+                if (lane.lane_change || !raw_cam_clean) {
+                    state->c2_kin_prev_us = 0ULL;
+                } else if (state->c2_kin_prev_us == 0ULL) {
+                    state->c2_kin_prev_us = stamp;
+                    state->c2_kin_prev_theta = raw_cam_theta;
+                } else if (stamp > state->c2_kin_prev_us) {
+                    const float dt_kin = (float)(stamp - state->c2_kin_prev_us) * 1.0e-6F;
+                    pp_ego_motion_response_t kin_m;
+                    if (dt_kin >= 0.015F && dt_kin <= 0.25F
+                        && query_motion(fn, context, state->c2_kin_prev_us, stamp, &kin_m)
+                        && kin_m.dx > 0.15F && kin_m.dx < 6.0F) {
+                        const float dyaw_corr = kin_m.dyaw
+                            - (state->yaw_bias_confirmed ? state->imu_bias_lpf * dt_kin : 0.0F);
+                        const float dtheta_road =
+                            wrap_angle(raw_cam_theta - state->c2_kin_prev_theta) + dyaw_corr;
+                        const float c2_inst = clampf(0.5F * dtheta_road / kin_m.dx, -0.015F, 0.015F);
+                        state->c2_kin_lpf = state->have_c2_kin
+                            ? (0.82F * state->c2_kin_lpf + 0.18F * c2_inst) : c2_inst;
+                        state->have_c2_kin = true;
+                    }
+                    state->c2_kin_prev_us = stamp;
+                    state->c2_kin_prev_theta = raw_cam_theta;
+                }
+                const bool kin_contradicts_c2 = state->have_c2_kin
+                    && fabsf(lane.center.c[2] - state->c2_kin_lpf) > 0.00040F;
+                if (shape_jump && state->active == PP_ACTIVE_FUNCTION_HWA
+                    && (!quarantine_expired || kin_contradicts_c2)) {
+                    /* During HWA, c0 and c1 are verified consistent (<0.12 m, <0.015 rad)
+                       while c2/c3 jumped. Keep fresh camera c0/c1 so dead-reckoning cannot
+                       drift off the lane, and replace c2/c3 with the open-loop kinematic
+                       road curvature observer (dyaw + d(atan(c1))) / (2*ds). */
+                    const float safe_c2 = state->have_c2_kin
+                        ? state->c2_kin_lpf : state->lane.center.c[2];
+                    curve_t *sanitized[3] = {&lane.center, &lane.left, &lane.right};
+                    unsigned ci;
+                    for (ci = 0U; ci < 3U; ++ci) {
+                        sanitized[ci]->c[2] = safe_c2;
+                        sanitized[ci]->c[3] = 0.0F;
+                    }
+                    state->lane_shape_quarantine_active = true;
+                    state->have_prev_cam = false;
+                    state->lane = lane;
+                    state->have_lane = true;
+                    state->lane_frame_us = in->t0_us;
+                    return lane;
+                } else if (shape_jump && !quarantine_expired) {
                     state->lane_shape_quarantine_active = true;
                     lane.valid = false;
                     integrity_rejected = true;
@@ -1436,6 +1502,9 @@ static float observed_horizon(const lane_reference_t *lane,const pp_trajectory_t
     return clampf(horizon,0.0F,PP_TRAJECTORY_HORIZON_S);
 }
 
+#define PP_LEAD_FOLLOW_IMPL
+#include "pp_lead_follow.h"
+
 static void header(pp_basic_header_t *h,uint64_t t0,uint8_t counter)
 {h->stamp_us=t0;h->counter=counter;h->valid=true;}
 
@@ -1470,7 +1539,8 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
     pp_planner_inputs_t effective = normalized_inputs(state, in);
     in = &effective;
 
-    bool motion_ok;lane_reference_t lane=lane_reference(state,in,fn,context,&motion_ok);
+    bool motion_ok = true;
+    lane_reference_t lane = pp_follow_resolve_lane(state, in, fn, context, &motion_ok);
     const bool path_valid=lane.valid&&motion_ok&&chassis_ok(in)&&request_input_ok(in);
     if (!path_valid && (state->active == PP_ACTIVE_FUNCTION_LKA
                         || state->active == PP_ACTIVE_FUNCTION_ELK)) {
@@ -1526,7 +1596,8 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
     bool curve_limited_hwa = false;
     bool sharp_limited_hwa = false;
     bool over_limit_hwa = false;
-    float target=state->active==PP_ACTIVE_FUNCTION_HWA&&path_valid?truck_offset(state,in):0.0F;
+    float target=state->active==PP_ACTIVE_FUNCTION_HWA&&path_valid&&!state->follow_active
+        ?truck_offset(state,in):0.0F;
     const bool obstacle_offset = fabsf(target) > 0.01F;
     const bool yaw_bias_hwa = state->active == PP_ACTIVE_FUNCTION_HWA && path_valid
         && !obstacle_offset && state->yaw_bias_confirmed;
@@ -1617,6 +1688,7 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
     const bool in_override_window = driver_override
         || in->t0_us < state->override_recovery_until_us;
     const bool straight_edge_arrest = state->active == PP_ACTIVE_FUNCTION_HWA && path_valid
+        && !state->follow_active
         && !in_override_window
         && fabsf(hwa_cur_ay) < 0.50F
         && ((hwa_d0 * hwa_ddot > 0.02F && hwa_dlc_now < 0.45F)
@@ -1774,7 +1846,8 @@ void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void
         state->intervention_outage_function = PP_ACTIVE_FUNCTION_NONE;
     }
     state->driver_override_previous = driver_override;
+    state->follow_step_us = in->t0_us;
 }
 
 const char *pp_version(void)
-{return "pp_planner 0.12.68 commit yaw-observer-comp-completion calibration baseline-v9";}
+{return "pp_planner 0.12.70 commit lead-follow-curv-guard calibration baseline-v9";}
