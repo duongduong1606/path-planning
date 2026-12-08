@@ -1,19 +1,20 @@
-# SWC_HWA_Planner v4.0.0 / v4.1.0-opt — Production Release Package
+# SWC_HWA_Planner v4.1.0 — Production Release Package
 
-**Hybrid Holistic Neural (`HWA v4-Nano`, 151,674 params — FP32 & INT8) + Nonlinear AL-CILQR + Deterministic HFSM**  
+**Hybrid Holistic Neural (`HWA v4.1-Nano`, 151,674 params, Poly-Residual — FP32 & INT8) + Nonlinear AL-CILQR + Deterministic HFSM**  
 Pure C11 | Zero-Malloc | Bitwise Deterministic | 40 Hz (`25 ms`) | Caller-Owned State `23,208 B` (`< 32 KB`) | Total RAM `54.35 KB` (`< 64 KB`)
 
-## Key Highlights (`v4.1.0-opt` vs `v4.0.0` Baseline)
+## Key Highlights (`v4.1.0` Poly-Residual + Optimized vs `v4.0.0` Baseline)
 
-| Metric | `v4.0.0` Baseline | **`v4.1.0-opt` FP32** *(Default)* | **`v4.1.0-opt` INT8** (`-DHWA_WEIGHTS_INT8=1`) | **`v4.1.0-opt` MCU** (`INT8 + CILQR_USE_FP32`) |
+| Metric | `v4.0.0` Baseline | **`v4.1.0` FP32** *(Default)* | **`v4.1.0` INT8** (`-DHWA_WEIGHTS_INT8=1`) | **`v4.1.0` MCU** (`INT8 + CILQR_USE_FP32`) |
 |---|---:|---:|---:|---:|
 | **Host Mean (`P1`, `-O3` Portable)** | `1,319.5 µs` | **`441.6 µs`** (`2.99×` faster) | `463.7 µs` | `467.9 µs` |
 | **Host Cold WCET (`P6`)** | `2,728.8 µs` | `1,107.9 µs` | **`913.4 µs`** (`2.99×` faster) | `917.2 µs` |
 | **NVIDIA DRIVE Orin (1× A78AE @ 2 GHz)** | `3.63 / 8.07 ms` | **`1.28 / 3.35 ms`** (`5.1% / 13.4%` CPU) | `~1.34 / 2.85 ms` (`5.4% / 11.4%`) | `~1.35 / 2.90 ms` |
 | **Worst-Case Static Stack / Total RAM** | `85.95 / 108.62 KB` | **`31.69 / 54.35 KB`** | **`31.69 / 54.35 KB`** | **`23.9 / 46.6 KB`** |
 | **Weights `.rodata` (Flash)** | `593.1 KB` | `593.1 KB` | **`161.6 KB`** (`3.67×` smaller) | **`161.6 KB`** |
-| **C11 Unit Tests / Stratified SIL (141)** | `35/35` · `136/141` (`96.45%`) | **`35/35` · `136/141` (`96.45%`)** | **`35/35` · `136/141` (`96.45%`)** | `35/35` |
-| **500-Seed Monte Carlo (`realtime_sim`)** | `418/500` (`83.6%`), `5.88 ms` p95 | **`418/500` (`83.6%`), `1.58 ms` p95** | **`420/500` (`84.0%`), `1.71 ms` p95** | — |
+| **C11 Unit Tests / Stratified SIL (141)** | `35/35` · `136/141` (`96.45%`) | **`35/35` · `141/141` (`100.0%`)** | **`35/35` · `141/141` (`100.0%`)** | `35/35` |
+| **Clean `nominal_highway` / `nominal_curve`** | `d_max 0.534 m` · **`168 ELK ticks`** | **`d_max 0.372 m` · `0 ELK`** | **`d_max 0.380 m` · `0 ELK`** | — |
+| **500-Seed Monte Carlo (`realtime_sim`)** | `d_rms 0.290 m`, `10/50` hwy ELK, `5.88 ms` p95 | **`d_rms 0.259 m` (-10.7%), `2/50` hwy ELK, `1.44 ms` p95** | **`d_rms 0.259 m`, `2/50` hwy ELK, `1.58 ms` p95** | — |
 
 ## Package Layout
 

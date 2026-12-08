@@ -183,6 +183,7 @@ typedef struct {
 #endif
 #ifdef TCN_USE_CILQR
     cilqr_warm_start_t cilqr_warm;
+    cilqr_tuning_t cilqr_tuning;
 #endif
 } planner_state_t;
 
@@ -2056,8 +2057,18 @@ static float build_neural_cilqr_candidate(planner_state_t *state,
     ci_in.steering_ratio = state->vehicle.steering_ratio;
     ci_in.max_wheel_angle_rad = state->vehicle.max_wheel_angle;
     ci_in.max_steering_wheel_rate_rps = state->vehicle.max_steering_wheel_rate;
+    if (state->active == PP_ACTIVE_FUNCTION_HWA) {
+        if (isfinite(state->cilqr_tuning.ay_limit) && state->cilqr_tuning.ay_limit > 0.0F) {
+            ay_limit = state->cilqr_tuning.ay_limit;
+        }
+        if (isfinite(state->cilqr_tuning.jerk_limit) && state->cilqr_tuning.jerk_limit > 0.0F) {
+            jerk_limit = state->cilqr_tuning.jerk_limit;
+        }
+    }
     ci_in.ay_limit_mps2 = ay_limit;
     ci_in.jerk_limit_mps3 = jerk_limit;
+    ci_in.has_tuning = true;
+    ci_in.tuning = state->cilqr_tuning;
     ci_in.lane_width_m = lane->width;
 
     /* Pass all valid 2D BEV surrounding objects in exact Frenet coordinates */
@@ -2553,9 +2564,30 @@ pp_init_result_t pp_init(void *memory,size_t size,const pp_vehicle_config_t *veh
 #endif
 #ifdef TCN_USE_CILQR
     cilqr_warm_start_reset(&state->cilqr_warm);
+    cilqr_tuning_default(&state->cilqr_tuning);
 #endif
     return PP_INIT_RESULT_OK;
 }
+
+#ifdef TCN_USE_CILQR
+int pp_set_cilqr_tuning(void *memory, const cilqr_tuning_t *tuning)
+{
+    if (memory == NULL || tuning == NULL) return -1;
+    planner_state_t *state = (planner_state_t *)memory;
+    if (state->magic != PP_MAGIC) return -2;
+    state->cilqr_tuning = *tuning;
+    return 0;
+}
+
+int pp_get_cilqr_tuning(const void *memory, cilqr_tuning_t *tuning)
+{
+    if (memory == NULL || tuning == NULL) return -1;
+    const planner_state_t *state = (const planner_state_t *)memory;
+    if (state->magic != PP_MAGIC) return -2;
+    *tuning = state->cilqr_tuning;
+    return 0;
+}
+#endif
 
 void pp_step(void *memory,const pp_planner_inputs_t *in,pp_ego_motion_fn fn,void *context,
              pp_planner_outputs_t *out)

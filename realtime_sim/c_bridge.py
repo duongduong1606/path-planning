@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import math
 import pathlib
 import sys
@@ -64,8 +65,39 @@ HWA_ENGINES = {
     "hfsm_v28": ("HFSM v28 (Rule-Based C11)", HWA_DLL_HFSM_V28),
     "tcn_v11": ("TCN v11 + CILQR (C11)", HWA_DLL_TCN_V11),
     "nano_v4": ("HWA Nano v4 + CILQR (C11)", HWA_DLL_NANO_V4),
-    "nano_v3": ("HWA Nano v3 + CILQR (C11)", HWA_DLL_NANO_V3),
-    "holistic_v2": ("HWA Holistic v2 + CILQR (C11)", HWA_DLL_HOLISTIC_V2),
+}
+
+
+class CilqrTuningC(ctypes.Structure):
+    _fields_ = [
+        ("w_d", ctypes.c_float),
+        ("w_psi", ctypes.c_float),
+        ("w_u", ctypes.c_float),
+        ("w_ay", ctypes.c_float),
+        ("nn_weight", ctypes.c_float),
+        ("ay_limit", ctypes.c_float),
+        ("jerk_limit", ctypes.c_float),
+    ]
+
+
+DEFAULT_CILQR_TUNING: dict[str, float] = {
+    "w_d": 0.42,
+    "w_psi": 3.20,
+    "w_u": 0.10,
+    "w_ay": 3.60,
+    "nn_weight": 4.00,
+    "ay_limit": 2.50,
+    "jerk_limit": 5.00,
+}
+
+CILQR_TUNING_BOUNDS: dict[str, tuple[float, float]] = {
+    "w_d": (0.0, 50.0),
+    "w_psi": (0.0, 50.0),
+    "w_u": (0.001, 20.0),
+    "w_ay": (0.0, 50.0),
+    "nn_weight": (0.0, 20.0),
+    "ay_limit": (0.5, 6.0),
+    "jerk_limit": (0.5, 15.0),
 }
 
 
@@ -117,7 +149,41 @@ class DualC11Bridge:
         self.ego_hist: deque[tuple[int, float, float, float]] = deque(maxlen=40)
         self.counter = 0
         self.hwa_engine_key = "hfsm_v28"
+        self.cilqr_tuning: dict[str, float] = dict(DEFAULT_CILQR_TUNING)
         self.reset(self.cfg)
+
+    def supports_cilqr_tuning(self) -> bool:
+        return self.hwa_inst is not None and hasattr(self.hwa_inst._lib, "pp_set_cilqr_tuning")
+
+    def apply_cilqr_tuning(self, tuning: dict[str, float] | None = None) -> bool:
+        if tuning is not None:
+            for k, (lo, hi) in CILQR_TUNING_BOUNDS.items():
+                if k in tuning:
+                    try:
+                        val = float(tuning[k])
+                    except (TypeError, ValueError):
+                        continue
+                    if math.isfinite(val):
+                        self.cilqr_tuning[k] = max(lo, min(hi, val))
+        if not self.supports_cilqr_tuning():
+            return False
+        fn = self.hwa_inst._lib.pp_set_cilqr_tuning
+        fn.argtypes = [ctypes.c_void_p, ctypes.POINTER(CilqrTuningC)]
+        fn.restype = ctypes.c_int
+        c_t = CilqrTuningC(
+            w_d=self.cilqr_tuning["w_d"],
+            w_psi=self.cilqr_tuning["w_psi"],
+            w_u=self.cilqr_tuning["w_u"],
+            w_ay=self.cilqr_tuning["w_ay"],
+            nn_weight=self.cilqr_tuning["nn_weight"],
+            ay_limit=self.cilqr_tuning["ay_limit"],
+            jerk_limit=self.cilqr_tuning["jerk_limit"],
+        )
+        return fn(self.hwa_inst._state, ctypes.byref(c_t)) == 0
+
+    def reset_cilqr_tuning(self) -> bool:
+        self.cilqr_tuning = dict(DEFAULT_CILQR_TUNING)
+        return self.apply_cilqr_tuning()
 
     def set_hwa_engine(self, engine_key: str) -> None:
         if engine_key not in HWA_ENGINES:
@@ -127,6 +193,7 @@ class DualC11Bridge:
         self.hwa_lib = PlannerLibrary(dll_path)
         self.hwa_version = (self.hwa_lib.version() if callable(self.hwa_lib.version) else self.hwa_lib.version) or engine_key
         self.hwa_inst = self.hwa_lib(self.cfg)
+        self.apply_cilqr_tuning()
 
     def reset(self, vehicle_cfg: VehicleConfig | None = None) -> None:
         if vehicle_cfg is not None:
@@ -137,6 +204,7 @@ class DualC11Bridge:
             raise RuntimeError("Failed to initialize HWA C11 planner")
         if self.elk_inst is None or self.elk_inst.init_result != InitResult.OK:
             raise RuntimeError("Failed to initialize ELK/LKA C11 planner")
+        self.apply_cilqr_tuning()
         self.ego_hist.clear()
         self.counter = 0
 

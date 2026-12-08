@@ -517,6 +517,32 @@ static void hwa_tcn_predict_core(
     /* 5. Multi-Task Heads -> out_flat[30] */
     linear_layer(h2, HWA_TRUNK_DIM, out_flat + 0,  HWA_OUT_TRAJ,
                  HWA_W(hwa_traj_head_weight), HWA_S(hwa_traj_head_weight), hwa_traj_head_bias);
+#if HWA_USE_POLY_RESIDUAL
+    {
+        const uint32_t last_idx = (oldest + (uint32_t)(HWA_HISTORY_STEPS - 1)) % (uint32_t)HWA_HISTORY_STEPS;
+        float raw[HWA_NUM_OBS];
+        for (int c = 0; c < HWA_NUM_OBS; ++c) {
+            raw[c] = hwa_clampf(obs_ring[last_idx][c], hwa_clip_low[c], hwa_clip_high[c]);
+        }
+        const bool l_ok = (raw[8] >= 0.20F) && (raw[10] < 1.5F);
+        const bool r_ok = (raw[9] >= 0.20F) && (raw[11] < 1.5F);
+        const bool both_ok = l_ok && r_ok;
+        const float lw = hwa_clampf(raw[22], 2.2F, 5.5F);
+        const float c0 = both_ok ? (0.5F * (raw[0] + raw[4]))
+                       : (l_ok ? (raw[0] - 0.5F * lw) : (r_ok ? (raw[4] + 0.5F * lw) : 0.0F));
+        const float c1 = both_ok ? (0.5F * (raw[1] + raw[5]))
+                       : (l_ok ? raw[1] : (r_ok ? raw[5] : 0.0F));
+        const float c2 = both_ok ? (0.5F * (raw[2] + raw[6]))
+                       : (l_ok ? raw[2] : (r_ok ? raw[6] : 0.0F));
+        const float v = hwa_clampf(raw[28], 0.0F, 45.0F);
+        static const float wp_times[5] = { 0.5F, 1.0F, 1.5F, 2.0F, 2.5F };
+        for (int m = 0; m < 5; ++m) {
+            const float x = v * wp_times[m];
+            const float y_base = hwa_clampf(c0 + c1 * x + c2 * x * x, -12.0F, 12.0F);
+            out_flat[m] += y_base;
+        }
+    }
+#endif
     out_flat[7] = hwa_clampf(out_flat[7], -4.5F, 2.0F);
     linear_layer(h2, HWA_TRUNK_DIM, out_flat + 8,  HWA_OUT_CENTER,
                  HWA_W(hwa_center_head_weight), HWA_S(hwa_center_head_weight), hwa_center_head_bias);

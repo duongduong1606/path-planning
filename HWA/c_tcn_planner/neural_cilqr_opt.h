@@ -25,6 +25,16 @@ typedef struct {
 } cilqr_warm_start_t;
 
 typedef struct {
+    float w_d;         /* centerline tracking weight (default 0.42) */
+    float w_psi;       /* heading alignment weight (default 3.20) */
+    float w_u;         /* steering rate / smoothness weight (default 0.10) */
+    float w_ay;        /* Frenet lateral acceleration weight (default 3.60) */
+    float nn_weight;   /* neural reference trust weight (default 4.00, 0 = off) */
+    float ay_limit;    /* lateral acceleration limit [m/s^2] (default 2.50) */
+    float jerk_limit;  /* lateral jerk limit [m/s^3] (default 5.00) */
+} cilqr_tuning_t;
+
+typedef struct {
     /* Initial Frenet & steering state at t = 0 */
     float d0;
     float d_dot0;
@@ -63,6 +73,10 @@ typedef struct {
     /* 2D BEV surrounding objects in Frenet coordinates */
     int num_objects;
     cilqr_object_t objects[CILQR_MAX_OBJECTS];
+
+    /* Optional runtime AL-CILQR tuning override */
+    bool has_tuning;
+    cilqr_tuning_t tuning;
 } neural_cilqr_input_t;
 
 typedef struct {
@@ -88,6 +102,9 @@ typedef struct {
     float sigma_y;
     int total_ilqr_iters;
 } neural_cilqr_output_t;
+
+/* Initialize AL-CILQR tuning struct to production defaults. */
+void cilqr_tuning_default(cilqr_tuning_t *t);
 
 /* Reset warm-start buffer (zero malloc, deterministic). */
 void cilqr_warm_start_reset(cilqr_warm_start_t *warm);

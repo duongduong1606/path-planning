@@ -187,11 +187,31 @@ def _sample_synthetic_v11_batch(
         6.0 + 10.0 * torch.rand(b, device=device),
     )
     # 15% exact straight-centered anchor (d0=0, psi=0, kappa=0, ay_ex=0) -> kills straight-line calm bias!
-    is_straight_anchor = torch.rand(b, device=device) < 0.15
-    d0 = torch.where(is_straight_anchor, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 0.75)
-    psi = torch.where(is_straight_anchor, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * math.radians(3.0))
-    # 35% straight, 65% curves (bounded so |ay| <= 3.5 m/s^2)
-    is_curve = (torch.rand(b, device=device) < 0.65) & (~is_straight_anchor)
+    # 15% clean straight centering-recovery anchor (d0 in [-0.65, 0.65], psi~0, kappa=0, ay_ex=0) -> sharp centering drive!
+    u_mode = torch.rand(b, device=device)
+    is_straight_anchor = u_mode < 0.15
+    is_straight_recover = (u_mode >= 0.15) & (u_mode < 0.30)
+    is_clean_straight = is_straight_anchor | is_straight_recover
+    d0 = torch.where(
+        is_straight_anchor,
+        torch.zeros_like(v),
+        torch.where(
+            is_straight_recover,
+            (torch.rand(b, device=device) * 2.0 - 1.0) * 0.65,
+            (torch.rand(b, device=device) * 2.0 - 1.0) * 0.75,
+        ),
+    )
+    psi = torch.where(
+        is_straight_anchor,
+        torch.zeros_like(v),
+        torch.where(
+            is_straight_recover,
+            (torch.rand(b, device=device) * 2.0 - 1.0) * math.radians(0.8),
+            (torch.rand(b, device=device) * 2.0 - 1.0) * math.radians(3.0),
+        ),
+    )
+    # 35% straight (incl. anchors), 65% curves (bounded so |ay| <= 3.5 m/s^2)
+    is_curve = (torch.rand(b, device=device) < 0.75) & (~is_clean_straight)
     k_max = (3.5 / (v * v).clamp_min(25.0)).clamp_max(0.0045)
     kappa = torch.where(is_curve, (torch.rand(b, device=device) * 2.0 - 1.0) * k_max, torch.zeros_like(v))
     lw = 2.80 + 1.35 * torch.rand(b, device=device)  # [2.80, 4.15] m
@@ -202,16 +222,23 @@ def _sample_synthetic_v11_batch(
     conf_l = 0.75 + 0.25 * torch.rand(b, device=device)
     conf_r = 0.75 + 0.25 * torch.rand(b, device=device)
     # Slight temporal drift + dynamic closed-loop recovery maneuvers over the 2 s window
-    # (critical: decouples ego steering ay/yr/swa from road curvature kappa so nano_v3 never
+    # (critical: decouples ego steering ay/yr/swa from road curvature kappa so nano never
     # learns the positive-feedback shortcut ay -> wp5 during closed-loop lane centering!)
-    d_rate = torch.where(is_straight_anchor, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 0.45)
+    d_rate = torch.where(is_clean_straight, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 0.45)
     k_rate = (torch.rand(b, device=device) * 2.0 - 1.0) * 0.0005 * is_curve.float()
     # Dynamic excess lateral accel (vehicle actively steering back to center or weaving)
-    ay_excess = torch.where(is_straight_anchor, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 1.40)
-    ay_excess_rate = torch.where(is_straight_anchor, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 0.80)
+    ay_excess = torch.where(is_clean_straight, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 1.40)
+    ay_excess_rate = torch.where(is_clean_straight, torch.zeros_like(v), (torch.rand(b, device=device) * 2.0 - 1.0) * 0.80)
 
     tau = torch.linspace(-1.975, 0.0, t_steps, device=device).unsqueeze(0)  # [1, T]
     k_t = kappa.unsqueeze(1) + k_rate.unsqueeze(1) * tau
+    # Curve-entry decoupling: 30% of curves simulate entering a curve before yaw_rate/ay builds up
+    is_curve_entry = is_curve & (torch.rand(b, device=device) < 0.30)
+    yr_curve_scale = torch.where(
+        is_curve_entry,
+        0.35 * torch.rand(b, device=device),
+        torch.ones_like(v),
+    ).unsqueeze(1)
     ay_ex_t = ay_excess.unsqueeze(1) + ay_excess_rate.unsqueeze(1) * tau
     yr_ex_t = ay_ex_t / v.unsqueeze(1).clamp_min(4.0)
     # Integrate heading & lateral offset consistently with dynamic recovery maneuver
@@ -223,9 +250,9 @@ def _sample_synthetic_v11_batch(
     c2_t = 0.5 * k_t
     half_w = 0.5 * lw.unsqueeze(1)
     v_t = v.unsqueeze(1).expand(b, t_steps)
-    yr_t = v_t * k_t + yr_ex_t
-    ay_t = v_t * v_t * k_t + ay_ex_t
-    swa_t = torch.atan(2.85 * (k_t + yr_ex_t / v_t.clamp_min(4.0))) * 15.0
+    yr_t = v_t * k_t * yr_curve_scale + yr_ex_t
+    ay_t = v_t * v_t * k_t * yr_curve_scale + ay_ex_t
+    swa_t = torch.atan(2.85 * (k_t * yr_curve_scale + yr_ex_t / v_t.clamp_min(4.0))) * 15.0
     sw_rate_t = (ay_excess_rate.unsqueeze(1) / (v_t * v_t).clamp_min(16.0)) * (2.85 * 15.0)
 
     def _pack(c0, c1, c2, el_pad, er_pad, l_type, r_type, c_l, c_r, yr, ay, swa, swr):
@@ -351,6 +378,7 @@ def _sample_synthetic_v11_batch(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Distill Compact HolisticHwaTCN v3-Nano from TCN v11 + GT")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_ROOT / "unified_hwa")
+    parser.add_argument("--norm-json", type=Path, default=None, help="Optional custom normalization JSON path")
     parser.add_argument("--noise-profile", type=Path, default=DEFAULT_DATA_ROOT / "real_noise_profile.json")
     parser.add_argument("--teacher-v11", type=Path, default=Path("artifacts/tcn_v11_boston_robust/lateral_tcn_runtime.npz"))
     parser.add_argument("--out-dir", type=Path, default=Path("artifacts/hwa_tcn_v3_nano"))
@@ -385,7 +413,7 @@ def main() -> None:
     use_amp = device.type == "cuda"
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    norm_json_path = args.data_dir / "normalization_hwa.json"
+    norm_json_path = args.norm_json if args.norm_json is not None else (args.data_dir / "normalization_hwa.json")
     norm = json.loads(norm_json_path.read_text(encoding="utf-8"))
     obs_mean = torch.tensor(norm["mean"], dtype=torch.float32, device=device)
     obs_std = torch.tensor(norm["std"], dtype=torch.float32, device=device).clamp_min(1e-5)
@@ -441,6 +469,7 @@ def main() -> None:
         fault_prob=0.30,
         obj_noise_prob=0.30,
         noise_profile_path=args.noise_profile,
+        norm_json_path=norm_json_path,
         cache_in_memory=False,
         seed=args.seed,
     )
@@ -451,6 +480,7 @@ def main() -> None:
         perturb_prob=0.0,
         fault_prob=0.0,
         obj_noise_prob=0.0,
+        norm_json_path=norm_json_path,
         cache_in_memory=False,
         seed=args.seed + 1,
     )

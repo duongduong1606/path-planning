@@ -91,6 +91,10 @@ class SimHandler(BaseHTTPRequestHandler):
                     ENGINE.set_vehicle_profile(str(body.get("profile", "VP-0")))
                 elif action == "set_hwa_engine":
                     ENGINE.set_hwa_engine(str(body.get("engine", "hfsm_v28")))
+                elif action == "set_cilqr_tuning":
+                    ENGINE.set_cilqr_tuning(body.get("tuning", {}))
+                elif action == "reset_cilqr_tuning":
+                    ENGINE.reset_cilqr_tuning()
                 elif action == "reset":
                     ENGINE.reset()
                 elif action == "nudge":

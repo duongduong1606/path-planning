@@ -716,6 +716,19 @@ static void update_al_multipliers(const cilqr_prob_t *p,
     }
 }
 
+void cilqr_tuning_default(cilqr_tuning_t *t)
+{
+    if (t != NULL) {
+        t->w_d = 0.42F;
+        t->w_psi = 3.20F;
+        t->w_u = 0.10F;
+        t->w_ay = 3.60F;
+        t->nn_weight = 4.00F;
+        t->ay_limit = 2.50F;
+        t->jerk_limit = 5.00F;
+    }
+}
+
 void cilqr_warm_start_reset(cilqr_warm_start_t *warm)
 {
     if (warm != NULL) {
@@ -742,7 +755,14 @@ void neural_cilqr_solve(const neural_cilqr_input_t *in,
     const double del_max = cilqr_clampd((double)in->max_wheel_angle_rad, 0.15, 0.85);
     const double sw_rate = cilqr_clampd((double)in->max_steering_wheel_rate_rps, 1.0, 20.0);
     const double u_max = cilqr_clampd(sw_rate / steer_ratio, 0.10, 1.50);
-    const double ay_lim = cilqr_fmaxd((double)in->ay_limit_mps2, 1.5);
+    const double ay_lim_in = (in->has_tuning && isfinite(in->tuning.ay_limit) && in->tuning.ay_limit > 0.0F)
+                             ? cilqr_clampd((double)in->tuning.ay_limit, 0.5, 6.0)
+                             : cilqr_fmaxd((double)in->ay_limit_mps2, 1.5);
+    const double ay_lim = ay_lim_in;
+    const double jerk_lim = (in->has_tuning && isfinite(in->tuning.jerk_limit) && in->tuning.jerk_limit > 0.0F)
+                            ? cilqr_clampd((double)in->tuning.jerk_limit, 0.5, 15.0)
+                            : ((isfinite(in->jerk_limit_mps3) && in->jerk_limit_mps3 > 0.0F)
+                               ? cilqr_clampd((double)in->jerk_limit_mps3, 0.5, 15.0) : 5.0);
     const double lane_w = (isfinite(in->lane_width_m) && in->lane_width_m > 2.0F && in->lane_width_m < 6.0F)
                           ? (double)in->lane_width_m : 3.5;
     const double veh_w = cilqr_clampd((double)in->vehicle_width_m, 1.4, 2.6);
@@ -763,6 +783,13 @@ void neural_cilqr_solve(const neural_cilqr_input_t *in,
     prob.ay_lim = ay_lim;
     prob.del_max = del_max;
     prob.u_max = 0.95 * u_max;
+    if (in->has_tuning && jerk_lim < 4.99) {
+        const double v_init = cilqr_fmaxd(isfinite(in->v_pts[0]) ? (double)in->v_pts[0] : 10.0, 4.0);
+        const double u_jerk_cap = cilqr_clampd(jerk_lim * L / (v_init * v_init), 0.008, 1.50);
+        if (u_jerk_cap < prob.u_max) {
+            prob.u_max = u_jerk_cap;
+        }
+    }
 
     /* 2. Uncertainty-adaptive TCN tracking weight */
     const double log_sig = cilqr_clampd((double)in->tcn_log_sigma_y, -3.0, 2.0);
@@ -772,17 +799,27 @@ void neural_cilqr_solve(const neural_cilqr_input_t *in,
     const double sig_ratio = sigma_y / 0.85;
     const double disp_ratio = cilqr_clampd(fabs((double)in->d0) / half_free, 0.0, 1.5);
     const double urgency_gain = 1.0 + 1.40 * disp_ratio * disp_ratio;
-    prob.w_nn_base = cilqr_fmaxd(1.4, 4.0 / (1.0 + sig_ratio * sig_ratio)) * urgency_gain;
+    const double nn_base_cfg = (in->has_tuning && isfinite(in->tuning.nn_weight))
+                               ? cilqr_clampd((double)in->tuning.nn_weight, 0.0, 20.0) : 4.0;
+    if (nn_base_cfg <= 1e-6) {
+        prob.w_nn_base = 0.0;
+    } else {
+        prob.w_nn_base = cilqr_fmaxd(0.35 * nn_base_cfg, nn_base_cfg / (1.0 + sig_ratio * sig_ratio)) * urgency_gain;
+    }
     out->nn_weight_used = (float)prob.w_nn_base;
 
     /* Critically-damped spectral-factorization LQR weights (zeta >= 0.85, zero overshoot):
        |p(jw)|^2 = w^6 + 3*w0^2*w^4 + 3*w0^4*w^2 + w0^6 with w0 ~ 1.25 rad/s */
-    prob.w_c = 0.42;
-    prob.w_psi = 3.20;
-    prob.w_ay_frenet = 3.60;
+    prob.w_c = (in->has_tuning && isfinite(in->tuning.w_d))
+               ? cilqr_clampd((double)in->tuning.w_d, 0.0, 50.0) : 0.42;
+    prob.w_psi = (in->has_tuning && isfinite(in->tuning.w_psi))
+                 ? cilqr_clampd((double)in->tuning.w_psi, 0.0, 50.0) : 3.20;
+    prob.w_ay_frenet = (in->has_tuning && isfinite(in->tuning.w_ay))
+                       ? cilqr_clampd((double)in->tuning.w_ay, 0.0, 50.0) : 3.60;
     prob.w_lag = 0.35;
-    prob.w_u = 0.10;
-    prob.w_jerk = 0.75;
+    prob.w_u = (in->has_tuning && isfinite(in->tuning.w_u))
+               ? cilqr_clampd((double)in->tuning.w_u, 0.001, 20.0) : 0.10;
+    prob.w_jerk = 0.75 * (5.0 / jerk_lim);
 
     /* 3. Road geometry, horizon over-limit S-bend indicator, clothoid u_ff, & TCN 5-waypoint reference */
     double max_abs_ay_road = 0.0;

@@ -39,6 +39,7 @@ class HwaWindowDataset(Dataset):
         fault_prob: float = 0.0,
         obj_noise_prob: float = 0.0,
         noise_profile_path: Path | None = None,
+        norm_json_path: Path | None = None,
         cache_in_memory: bool = False,
         seed: int = 2026,
     ) -> None:
@@ -51,7 +52,8 @@ class HwaWindowDataset(Dataset):
         self.cache_in_memory = bool(cache_in_memory)
         self._rng = np.random.default_rng(seed)
 
-        norm = json.loads((self.unified_dir / "normalization_hwa.json").read_text(encoding="utf-8"))
+        norm_path = Path(norm_json_path) if norm_json_path is not None else (self.unified_dir / "normalization_hwa.json")
+        norm = json.loads(norm_path.read_text(encoding="utf-8"))
         self.clip_low = np.asarray(norm["clip_low"], dtype=np.float32)
         self.clip_high = np.asarray(norm["clip_high"], dtype=np.float32)
         self.mean = np.asarray(norm["mean"], dtype=np.float32)

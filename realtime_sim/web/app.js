@@ -12,6 +12,10 @@
   const btnHwaToggle = el("btn-hwa-toggle");
   const btnNudgeLeft = el("btn-nudge-left");
   const btnNudgeRight = el("btn-nudge-right");
+  const cilqrTuningCard = el("cilqr-tuning-card");
+  const cilqrSpinboxList = el("cilqr-spinbox-list");
+  const cilqrLiveBadge = el("cilqr-live-badge");
+  const btnCilqrReset = el("btn-cilqr-reset");
 
   const roadCanvas = el("road-canvas");
   const chartD = el("chart-d");
@@ -22,6 +26,150 @@
   let state = null;
   let playing = true;
   let speedMul = 1.0;
+  const CILQR_PARAMS = [
+    { key: "w_d",        label: "w_d",        desc: "Bám tâm làn",      unit: "",     min: 0.0,   max: 50.0, def: 0.42, step: 0.05 },
+    { key: "w_psi",      label: "w_psi",      desc: "Bám góc hướng",    unit: "",     min: 0.0,   max: 50.0, def: 3.20, step: 0.20 },
+    { key: "w_u",        label: "w_u",        desc: "Độ mượt đánh lái", unit: "",     min: 0.001, max: 20.0, def: 0.10, step: 0.02 },
+    { key: "w_ay",       label: "w_ay",       desc: "Trọng số a_y",     unit: "",     min: 0.0,   max: 50.0, def: 3.60, step: 0.20 },
+    { key: "nn_weight",  label: "nn_weight",  desc: "Tin tưởng NN",     unit: "",     min: 0.0,   max: 20.0, def: 4.00, step: 0.25 },
+    { key: "ay_limit",   label: "ay_limit",   desc: "Giới hạn a_y",     unit: "m/s²", min: 0.5,   max: 6.0,  def: 2.50, step: 0.10 },
+    { key: "jerk_limit", label: "jerk_limit", desc: "Giới hạn Jerk",    unit: "m/s³", min: 0.5,   max: 15.0, def: 5.00, step: 0.25 },
+  ];
+  const cilqrInputs = {};
+  let cilqrValues = Object.fromEntries(CILQR_PARAMS.map((p) => [p.key, p.def]));
+
+  function formatSpinVal(val, unit) {
+    const numStr = Number(val).toFixed(2);
+    return unit ? `${numStr} ${unit}` : numStr;
+  }
+
+  function parseSpinVal(raw, fallback) {
+    const m = String(raw).replace(",", ".").match(/-?\d+(\.\d+)?/);
+    if (!m) return fallback;
+    const v = parseFloat(m[0]);
+    return Number.isFinite(v) ? v : fallback;
+  }
+
+  async function commitCilqrParam(param, rawVal) {
+    const clamped = Math.max(param.min, Math.min(param.max, Math.round(rawVal * 10000) / 10000));
+    cilqrValues[param.key] = clamped;
+    if (cilqrInputs[param.key]) {
+      cilqrInputs[param.key].value = formatSpinVal(clamped, param.unit);
+    }
+    state = await apiPost("/api/control", {
+      action: "set_cilqr_tuning",
+      tuning: { [param.key]: clamped },
+    });
+    updateUI();
+  }
+
+  function buildCilqrSpinboxes() {
+    if (!cilqrSpinboxList) return;
+    cilqrSpinboxList.innerHTML = "";
+    for (const p of CILQR_PARAMS) {
+      const row = document.createElement("div");
+      row.className = "spinbox-row";
+
+      const meta = document.createElement("div");
+      meta.className = "spinbox-meta";
+      meta.innerHTML = `<span class="spinbox-name">${p.label}</span><span class="spinbox-desc">${p.desc}</span>`;
+
+      const box = document.createElement("div");
+      box.className = "win-spinbox";
+
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "win-spinbox-input";
+      inp.value = formatSpinVal(cilqrValues[p.key], p.unit);
+      inp.setAttribute("aria-label", p.label);
+      cilqrInputs[p.key] = inp;
+
+      const arrows = document.createElement("div");
+      arrows.className = "win-spinbox-arrows";
+
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "win-spinbox-btn";
+      btnUp.textContent = "▲";
+      btnUp.title = `+${p.step}`;
+
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "win-spinbox-btn";
+      btnDown.textContent = "▼";
+      btnDown.title = `-${p.step}`;
+
+      btnUp.addEventListener("click", () => {
+        commitCilqrParam(p, cilqrValues[p.key] + p.step);
+      });
+      btnDown.addEventListener("click", () => {
+        commitCilqrParam(p, cilqrValues[p.key] - p.step);
+      });
+
+      inp.addEventListener("keydown", (ev) => {
+        if (ev.key === "ArrowUp") {
+          ev.preventDefault();
+          commitCilqrParam(p, cilqrValues[p.key] + p.step);
+        } else if (ev.key === "ArrowDown") {
+          ev.preventDefault();
+          commitCilqrParam(p, cilqrValues[p.key] - p.step);
+        } else if (ev.key === "Enter") {
+          ev.preventDefault();
+          commitCilqrParam(p, parseSpinVal(inp.value, cilqrValues[p.key]));
+          inp.blur();
+        }
+      });
+
+      inp.addEventListener("blur", () => {
+        const parsed = parseSpinVal(inp.value, cilqrValues[p.key]);
+        if (Math.abs(parsed - cilqrValues[p.key]) > 1e-6) {
+          commitCilqrParam(p, parsed);
+        } else {
+          inp.value = formatSpinVal(cilqrValues[p.key], p.unit);
+        }
+      });
+
+      inp.addEventListener("wheel", (ev) => {
+        if (document.activeElement !== inp) return;
+        ev.preventDefault();
+        const dir = ev.deltaY < 0 ? 1 : -1;
+        commitCilqrParam(p, cilqrValues[p.key] + dir * p.step);
+      }, { passive: false });
+
+      arrows.appendChild(btnUp);
+      arrows.appendChild(btnDown);
+      box.appendChild(inp);
+      box.appendChild(arrows);
+      row.appendChild(meta);
+      row.appendChild(box);
+      cilqrSpinboxList.appendChild(row);
+    }
+  }
+
+  function syncCilqrSpinboxesFromState() {
+    if (!state || !state.cilqr_tuning) return;
+    for (const p of CILQR_PARAMS) {
+      if (state.cilqr_tuning[p.key] != null) {
+        cilqrValues[p.key] = state.cilqr_tuning[p.key];
+        const inp = cilqrInputs[p.key];
+        if (inp && document.activeElement !== inp) {
+          inp.value = formatSpinVal(cilqrValues[p.key], p.unit);
+        }
+      }
+    }
+    if (cilqrTuningCard) {
+      cilqrTuningCard.style.display = state.cilqr_tuning_supported ? "" : "none";
+    }
+    if (cilqrLiveBadge) {
+      if (state.cilqr_tuning_supported) {
+        cilqrLiveBadge.textContent = "LIVE C11";
+        cilqrLiveBadge.classList.remove("inactive");
+      } else {
+        cilqrLiveBadge.textContent = "Chọn Nano v4 / TCN v11";
+        cilqrLiveBadge.classList.add("inactive");
+      }
+    }
+  }
   let history = [];
   const MAX_HIST = 320; // ~8 seconds @ 40 Hz
   let inFlight = false;
@@ -83,6 +231,8 @@
     const meta = scenariosMeta.find((s) => s.key === state.scenario_key);
     scenarioDesc.textContent = meta ? meta.description : "";
     renderVariantsUI(meta, state.variants);
+    buildCilqrSpinboxes();
+    syncCilqrSpinboxesFromState();
     updateUI();
     requestAnimationFrame(loop);
   }
@@ -153,6 +303,14 @@
     });
   });
 
+  if (btnCilqrReset) {
+    btnCilqrReset.addEventListener("click", async () => {
+      state = await apiPost("/api/control", { action: "reset_cilqr_tuning" });
+      syncCilqrSpinboxesFromState();
+      updateUI();
+    });
+  }
+
   function pushHistory(s) {
     history.push({
       t: s.t_s,
@@ -198,6 +356,7 @@
     const vEl = el("val-vlat");
     dEl.textContent = Math.abs(state.d_center).toFixed(3) + " m";
     vEl.textContent = Math.abs(state.v_lat).toFixed(3) + " m/s";
+    syncCilqrSpinboxesFromState();
     dEl.parentElement.className = "cutoff-item" + (Math.abs(state.d_center) < 0.10 ? " ok" : "");
     vEl.parentElement.className = "cutoff-item" + (Math.abs(state.v_lat) < 0.15 ? " ok" : "");
 

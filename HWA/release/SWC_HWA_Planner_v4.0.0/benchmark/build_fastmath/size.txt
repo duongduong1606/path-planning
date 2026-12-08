@@ -1,5 +1,0 @@
-﻿   text	   data	    bss	    dec	    hex	filename
-  83788	      0	      0	  83788	  1474c	C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\pp_planner_hfsm_tcn.o
-  39596	      0	      0	  39596	   9aac	C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\hwa_tcn_inference.o
- 607952	      0	      0	 607952	  946d0	C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\hwa_tcn_weights.o
-  29220	      0	      0	  29220	   7224	C:\Users\PC\Path_planning\HWA\release\SWC_HWA_Planner_v4.0.0\benchmark\build_fastmath\neural_cilqr_opt.o

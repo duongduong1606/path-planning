@@ -187,6 +187,20 @@ class RealtimeSimEngine:
                 self.bridge.set_hwa_engine(engine_key)
                 self.reset(self.scenario_key, self.variants, self.vehicle_profile)
 
+    def set_cilqr_tuning(self, tuning: dict[str, float]) -> None:
+        with self.lock:
+            self.bridge.apply_cilqr_tuning(tuning)
+            if isinstance(self.last_snapshot, dict):
+                self.last_snapshot["cilqr_tuning"] = {k: round(v, 4) for k, v in self.bridge.cilqr_tuning.items()}
+                self.last_snapshot["cilqr_tuning_supported"] = self.bridge.supports_cilqr_tuning()
+
+    def reset_cilqr_tuning(self) -> None:
+        with self.lock:
+            self.bridge.reset_cilqr_tuning()
+            if isinstance(self.last_snapshot, dict):
+                self.last_snapshot["cilqr_tuning"] = {k: round(v, 4) for k, v in self.bridge.cilqr_tuning.items()}
+                self.last_snapshot["cilqr_tuning_supported"] = self.bridge.supports_cilqr_tuning()
+
     def set_variants(self, variants: dict[str, str]) -> None:
         with self.lock:
             merged = dict(self.variants)
@@ -663,6 +677,8 @@ class RealtimeSimEngine:
             "vehicle_profiles": VEHICLE_PROFILES,
             "hwa_engine": self.bridge.hwa_engine_key,
             "hwa_enabled": self.hwa_enabled,
+            "cilqr_tuning": {k: round(v, 4) for k, v in self.bridge.cilqr_tuning.items()},
+            "cilqr_tuning_supported": self.bridge.supports_cilqr_tuning(),
             "elk_scanning": True,
             "elk_active_mode": self.elk_mode,
             "active_function": active_function,

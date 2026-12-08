@@ -82,8 +82,7 @@
             <select id="hwa-engine-select" class="m3-select compact">
               <option value="hfsm_v28">HFSM v28 (Rule-Based C11)</option>
               <option value="tcn_v11">TCN v11 + CILQR (C11)</option>
-              <option value="nano_v3">HWA Nano v3 + CILQR (C11)</option>
-              <option value="holistic_v2">HWA Holistic v2 + CILQR (C11)</option>
+              <option value="nano_v4">HWA Nano v4 + CILQR (C11)</option>
             </select>
           </div>
         </div>
@@ -112,6 +111,18 @@
           <button id="btn-nudge-left" class="m3-btn warn">← Đẩy lệch Trái</button>
           <button id="btn-nudge-right" class="m3-btn warn">Đẩy lệch Phải →</button>
         </div>
+      </section>
+
+      <section class="m3-card" id="cilqr-tuning-card" style="display: none;">
+        <div class="card-head tuning-head">
+          <h2>AL-CILQR Calibration</h2>
+          <div class="tuning-head-actions">
+            <span id="cilqr-live-badge" class="tuning-badge">LIVE C11</span>
+            <button id="btn-cilqr-reset" class="tuning-reset-btn" title="Khôi phục mặc định">↺ Mặc định</button>
+          </div>
+        </div>
+
+        <div id="cilqr-spinbox-list" class="spinbox-grid"></div>
       </section>
 
       <section class="m3-card">
